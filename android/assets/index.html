@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#14162c">
-<meta name="app-version" content="1.0.00">
+<meta name="app-version" content="1.0.01">
 <title>타코톡톡</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/g7.webp">
@@ -176,7 +176,12 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 @keyframes ai-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.ai-sheet .ai-chk.spin svg{animation:none}}
 .shx{position:absolute;top:6px;right:6px;width:48px;height:48px;font-size:24px;color:var(--sub);background:none;border:0;cursor:pointer}
+#rot{position:fixed;inset:0;background:#14162c;color:#fff4dc;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
+#rot b{font-size:19px}#rot .ph{width:56px;height:96px;border:4px solid #fff4dc;border-radius:12px;animation:rt 2s infinite}
+@keyframes rt{50%{transform:rotate(-90deg)}}
+@media (orientation:portrait){#rot{display:flex}}
 </style></head><body>
+<div id="rot"><div class="ph"></div><b>휴대폰을 가로로 돌려 주세요</b></div>
 <div id="app">
  <div id="top">
   <span class="pill" id="day">1일차</span>
@@ -227,7 +232,7 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 </div></div>
 <div class="ov" id="ovDex"><div class="card"><h2>단골 도감</h2><div id="dexBody"></div><button class="btn" id="bDexX">닫기</button></div></div>
 
-<script src="config.js?v=1.0.00"></script>
-<script src="app-info.js?v=1.0.00"></script>
-<script src="game.js?v=1.0.00"></script>
+<script src="config.js?v=1.0.01"></script>
+<script src="app-info.js?v=1.0.01"></script>
+<script src="game.js?v=1.0.01"></script>
 </body></html>

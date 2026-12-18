@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#14162c">
-<meta name="app-version" content="1.0.01">
+<meta name="app-version" content="1.1.00">
 <title>타코톡톡</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/g7.webp">
@@ -18,7 +18,9 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 .bar{height:10px;border:1px solid #c9a66b;border-radius:5px;background:#2c2f55;overflow:hidden}
 .bar i{display:block;height:100%}
 #timebar{flex:1}#timebar i{background:#ffb347}
-#goal{width:90px}#goal i{background:#7be36b;width:0}
+#goal{width:90px;flex:0 1 90px;min-width:36px}#top .pill{flex:none}#goal i{background:#7be36b;width:0}
+.cust.angry .bubble{box-shadow:0 0 0 3px #e5533d}.cust.angry .pat i{background:#e5533d}.cust.crit .bubble{background:#ffe0e8}.cust.crit .bubble::after{border-top-color:#ffe0e8}
+.mis{font-size:12px;text-align:left;margin:4px auto;display:inline-block}.mis p{margin:1px 0}.mis small{opacity:.7}
 #combo{color:#ffd23c;font-weight:900;font-size:13px;white-space:nowrap;min-width:40px}
 .ibtn{width:32px;height:32px;border:1px solid #c9a66b;border-radius:8px;background:#2c2f55;display:grid;place-items:center;cursor:pointer;flex:none}
 #main{flex:1;display:flex;gap:8px;padding:8px 8px 26px;min-height:0}
@@ -188,6 +190,7 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
   <span class="pill" id="area">동네 골목</span>
   <span class="pill"><span class="coin"></span> <span id="coins">0</span></span>
   <div class="bar" id="goal" aria-label="오늘 목표"><i id="goalI"></i></div>
+  <span class="pill" id="mis">🎯 0/3</span>
   <span id="combo"></span>
   <div class="bar" id="timebar"><i id="timeI" style="width:100%"></i></div>
   <button class="ibtn" id="sndBtn" aria-label="소리"><img src="img/u_snd1.webp" alt=""></button><button class="ibtn" id="pauseBtn" aria-label="일시정지"><svg width="14" height="16"><rect x="1" y="1" width="4" height="14" fill="#fff4dc"/><rect x="9" y="1" width="4" height="14" fill="#fff4dc"/></svg></button>
@@ -224,7 +227,7 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
  <p>④ 내주기! 완벽하게 8번 연속 굽기 → <img class="ui" src="img/u_fire.webp" alt=""> 피버</p>
  <button class="btn" id="bHelp">시작</button>
 </div></div>
-<div class="ov" id="ovPause"><div class="card"><h2>일시정지</h2><div class="set"><button class="btn sub" id="bSfx"></button><button class="btn sub" id="bBgm"></button></div><button class="btn" id="bResume">계속</button><button class="btn sub" id="bQuit">처음으로</button></div></div>
+<div class="ov" id="ovPause"><div class="card"><h2>일시정지</h2><div id="pMis"></div><div class="set"><button class="btn sub" id="bSfx"></button><button class="btn sub" id="bBgm"></button></div><button class="btn" id="bResume">계속</button><button class="btn sub" id="bQuit">처음으로</button></div></div>
 <div class="ov" id="ovEnd"><div class="card">
  <h2 id="endT">마감</h2><div id="endS"></div>
  <div class="tabs" id="tabs"></div><div id="tabBody" style="max-height:42vh;overflow:auto"></div>
@@ -232,7 +235,7 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 </div></div>
 <div class="ov" id="ovDex"><div class="card"><h2>단골 도감</h2><div id="dexBody"></div><button class="btn" id="bDexX">닫기</button></div></div>
 
-<script src="config.js?v=1.0.01"></script>
-<script src="app-info.js?v=1.0.01"></script>
-<script src="game.js?v=1.0.01"></script>
+<script src="config.js?v=1.1.00"></script>
+<script src="app-info.js?v=1.1.00"></script>
+<script src="game.js?v=1.1.00"></script>
 </body></html>

@@ -47,9 +47,17 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 .hole.need .ball::after{content:"속";position:absolute;font-size:11px;font-weight:900;color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:6px;padding:0 3px;top:-6px;right:-8px}
 
 #side{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
-#awn{position:absolute;left:0;right:0;top:0;z-index:2;height:18px;border-radius:0 0 10px 10px;background:repeating-linear-gradient(90deg,var(--aw) 0 38px,rgba(0,0,0,.18) 38px 40px);box-shadow:0 4px 0 rgba(0,0,0,.35);display:flex;align-items:center;justify-content:flex-end;gap:4px;padding:0 6px;font-size:13px}
+#awn{position:absolute;left:0;right:0;top:0;z-index:2;height:18px;border-radius:0 0 10px 10px;background:repeating-linear-gradient(90deg,var(--aw) 0 38px,var(--aw2,rgba(0,0,0,.18)) 38px var(--sw,40px));box-shadow:0 4px 0 rgba(0,0,0,.35);display:flex;align-items:center;justify-content:flex-end;gap:4px;padding:0 6px;font-size:13px}
 #awn img{height:18px}
 #awn span{background:#fff4dc;color:var(--ink);border-radius:6px;padding:0 4px;font-size:11px;font-weight:800;margin-right:auto}
+.sgp{display:inline-block;border-radius:6px;padding:0 5px;font-size:11px;font-weight:800}
+.sg-wood{background:#8b5a2b!important;color:#fff1d6!important;border:1px solid #5a3a1a}
+.sg-chalk{background:#2f3b33!important;color:#f4f1e8!important;border:2px solid #9a6b3f}
+.sg-lantern{background:#c0392b!important;color:#ffe9a8!important;box-shadow:0 0 8px #f5b041}
+.sg-cloth{background:#1f2a4d!important;color:#fff!important;border-bottom:3px double #fff4dc}
+.sg-neon{background:#1a1424!important;color:#ff7ad9!important;text-shadow:0 0 4px #ff7ad9,0 0 8px #ff3fb0;border:1px solid #ff7ad9}
+.sg-gold{background:linear-gradient(#f7dc6f,#c9971c)!important;color:#4a2f05!important;border:1px solid #8a6510}
+.sg-basic,.sgp.sg-basic{background:#fff4dc;color:var(--ink)}
 #scene{flex:1;position:relative;min-height:0;border-radius:10px;overflow:hidden;background:#1a1f45 center bottom/cover no-repeat}
 @media (max-height:380px){.who{height:15vh}#ctr{height:12%!important}#custs{bottom:3%!important}}
 #ctr{position:absolute;left:0;right:0;bottom:0;height:17%;z-index:2;pointer-events:none;background:center top/100% auto no-repeat;filter:drop-shadow(0 -2px 3px rgba(0,0,0,.35))}

@@ -17,7 +17,8 @@ const AUTO=[{k:"a_burn",w:10,n:"청소 알바",d:"탄 칸을 바로 치워요",c
  {k:"a_top",w:35,n:"토핑 알바",d:"주문한 토핑을 뿌려요",c:3200,s:24,need:"a_sauce"},{k:"a_box",w:60,n:"포장 알바",d:"준비된 주문을 상자에 담아요",c:4500,s:40},
  {k:"a_serve",w:90,n:"계산 알바",d:"다 된 상자를 내줘요",c:7000,s:50,need:"a_box"}];
 const on=k=>!!(S.own[k]&&!S.off[k]);
-const AWN=[{k:"red",n:"빨강 천막",c:"#c0392b",cost:0},{k:"blue",n:"남색 천막",c:"#2e4a8b",cost:100},{k:"green",n:"초록 천막",c:"#4fb36a",cost:100},{k:"pink",n:"분홍 천막",c:"#f28bb5",cost:150}];
+const AWN=[{k:"red",n:"빨강 천막",c:"#c0392b",cost:0},{k:"blue",n:"남색 천막",c:"#2e4a8b",cost:100},{k:"green",n:"초록 천막",c:"#4fb36a",cost:100},{k:"pink",n:"분홍 천막",c:"#f28bb5",cost:150},{k:"yellow",n:"노랑 천막",c:"#f2c230",cost:200},{k:"sky",n:"하늘 천막",c:"#5dade2",cost:200},{k:"purple",n:"보라 천막",c:"#7d4fa8",cost:300},{k:"black",n:"검정 천막",c:"#2b2622",cost:400},{k:"rw",n:"빨강 줄무늬",c:"#c0392b",c2:"#fff4dc",cost:600},{k:"bw",n:"남색 줄무늬",c:"#2e4a8b",c2:"#fff4dc",cost:600},{k:"gw",n:"초록 줄무늬",c:"#3e9a58",c2:"#fff4dc",cost:600},{k:"orange",n:"귤빛 줄무늬",c:"#e67e22",c2:"#f6d365",cost:1000},{k:"night",n:"밤하늘 줄무늬",c:"#1f2a4d",c2:"#f2c230",cost:2000},{k:"gold",n:"금빛 천막",c:"#c9971c",c2:"#f7dc6f",cost:4000}];
+const SIGN=[{k:"basic",n:"종이 간판",cost:0},{k:"wood",n:"나무 간판",cost:300},{k:"chalk",n:"칠판 간판",cost:600},{k:"lantern",n:"등불 간판",cost:1200},{k:"cloth",n:"노렌 간판",cost:2000},{k:"neon",n:"네온 간판",cost:3500},{k:"gold",n:"금박 간판",cost:6000}];
 const DECO=[{k:"lamp",n:"등불",e:"🏮",cost:200},{k:"plant",n:"화분",e:"🪴",cost:150},{k:"bell",n:"풍경",e:"🎐",cost:250},{k:"cat",n:"마스코트 고양이",e:"🐈",cost:400}];
 // 라운드(일차)마다 자동으로 열리는 것
 const UNL=[[2,"mayo"],[3,"chz"],[4,"ramune"],[5,"ar_school"],[6,"rice"],[7,"katsuo"],[8,"shr"],[9,"tea"],[10,"ar_fest"],[11,"hot"],[12,"aonori"],[15,"ar_osaka"]];
@@ -42,7 +43,7 @@ const EVT={rain:{n:"비 오는 날",e:"☔",d:"팁이 2배예요"},busy:{n:"손�
 const CRIT={id:"crit",img:"o5",a:"",n:"음식 평론가",f:"🧐",t:"gour",fav:"oct",say:"맛을 평가하러 왔어요"};
 const evt=()=>S.day<3||S.day%3?null:EVT[["rain","busy","crit"][(S.day/3|0)%3]];
 const STAGES=[{n:"노점",s:0,seat:3},{n:"푸드트럭",s:6,seat:3},{n:"가게",s:15,seat:4}];
-const OWNKEYS=[...TOOLS.map(t=>t.k),...AUTO.map(t=>t.k),...Object.keys(FIL),...Object.keys(TOP),...Object.keys(DRK),...AWN.map(a=>"aw_"+a.k),...DECO.map(d=>"de_"+d.k),...AREAS.map(a=>"ar_"+a.k)];
+const OWNKEYS=[...TOOLS.map(t=>t.k),...AUTO.map(t=>t.k),...Object.keys(FIL),...Object.keys(TOP),...Object.keys(DRK),...AWN.map(a=>"aw_"+a.k),...SIGN.map(a=>"sg_"+a.k),...DECO.map(d=>"de_"+d.k),...AREAS.map(a=>"ar_"+a.k)];
 const $=id=>document.getElementById(id);
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 let S,G,paused=true,last=0,selF="oct",selT="sauce",tab="shop";
@@ -63,7 +64,7 @@ function bgmStart(){if(!SND.bgm||!ac())return;bgNext=Math.max(bgNext,AC.currentT
 function sndSave(){try{localStorage.setItem(SKEY,JSON.stringify(SND))}catch(e){}renderSnd()}
 function renderSnd(){$("sndBtn").innerHTML=UI(SND.sfx||SND.bgm?"snd1":"snd0");$("bSfx").textContent="효과음 "+(SND.sfx?"켜짐":"꺼짐");$("bBgm").textContent="배경음 "+(SND.bgm?"켜짐":"꺼짐")}
 const UI=k=>`<img class="ui" src="img/u_${k}.webp" alt="">`,STAR=(n,t)=>UI("star").repeat(n)+(t?UI("star0").repeat(t-n):"");
-const fresh=()=>({day:1,coins:0,stars:0,area:"alley",awn:"red",own:{oct:true,sauce:true,aw_red:true,ar_alley:true},dex:{},st:{served:0,sold:0,perf:0,combo:0,days:0,crit:0},ach:{},att:{d:"",n:0},off:{}});
+const fresh=()=>({day:1,coins:0,stars:0,area:"alley",awn:"red",sign:"basic",own:{oct:true,sauce:true,aw_red:true,sg_basic:true,ar_alley:true},dex:{},st:{served:0,sold:0,perf:0,combo:0,days:0,crit:0},ach:{},att:{d:"",n:0},off:{}});
 function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(!r||typeof r!=="object")return null;
  const s=fresh();s.day=Math.max(1,Math.min(9999,r.day|0));s.coins=Math.max(0,Math.min(1e9,r.coins|0));s.stars=Math.max(0,Math.min(99999,r.stars|0));
  if(r.own&&typeof r.own==="object")for(const k of OWNKEYS)if(has(r.own,k)&&r.own[k]===true)s.own[k]=true;
@@ -74,6 +75,7 @@ function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(!r||typeof 
  if(r.att&&typeof r.att==="object"&&typeof r.att.d==="string"&&/^\d{4}-\d\d-\d\d$/.test(r.att.d)){s.att.d=r.att.d;s.att.n=Math.max(0,Math.min(9999,r.att.n|0))}
  if(AREAS.some(a=>a.k===r.area)&&s.own["ar_"+r.area])s.area=r.area;
  if(AWN.some(a=>a.k===r.awn)&&s.own["aw_"+r.awn])s.awn=r.awn;
+ s.own.sg_basic=true;if(SIGN.some(a=>a.k===r.sign)&&s.own["sg_"+r.sign])s.sign=r.sign;
  return s}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function grantUnl(mv){const nw=[];for(const [d,k] of UNL)if(d<=S.day&&!S.own[k]){S.own[k]=true;nw.push(k);if(mv&&k.startsWith("ar_")){S.area=k.slice(3);moved=AR().n}}return nw}
@@ -88,11 +90,11 @@ const fils=()=>Object.keys(FIL).filter(k=>S.own[k]);
 const seats=()=>Math.min(6,stage().seat+(S.own.seat1?1:0)+(S.own.seat2?1:0));
 const drinks=()=>Object.keys(DRK).filter(k=>S.own[k]);
 const extras=()=>["mayo","katsuo","aonori"].filter(k=>S.own[k]);
-const decoN=()=>DECO.filter(d=>S.own["de_"+d.k]).length;
+const decoN=()=>Math.min(6,DECO.filter(d=>S.own["de_"+d.k]).length);
 function regsOpen(){const rs=REGS.filter(r=>r.a===S.area);const n=Math.min(5,3+rs.filter(r=>(S.dex[r.id]|0)>=3).length);return rs.slice(0,n)}
 
 function applyTheme(){const g=`linear-gradient(${AR().bg},#14162c)`;document.body.style.background=AR().bg;$("app").style.background=g;
- $("awn").style.setProperty("--aw",AWN.find(a=>a.k===S.awn).c);
+ {const a=AWN.find(a=>a.k===S.awn);$("awn").style.setProperty("--aw",a.c);$("awn").style.setProperty("--aw2",a.c2||"rgba(0,0,0,.18)");$("awn").style.setProperty("--sw",a.c2?"76px":"40px")}$("stage").className="sg-"+(S.sign||"basic");
  $("decs").innerHTML=DECO.filter(d=>S.own["de_"+d.k]).map(d=>`<img src="img/d_${d.k}.webp" alt="">`).join("");$("scene").style.backgroundImage=`url(img/bg_${S.area}.webp)`;$("ctr").style.backgroundImage=`url(img/st_${STAGES.indexOf(stage())}.webp)`}
 function startDay(){
  G={t:DAY_LEN,h:Array.from({length:holes()},()=>({s:0,t:0,q:0,f:null})),tray:[],c:Array(seats()).fill(null),spawn:1.5,box:null,ab:0,abx:0,asv:0,earn:0,served:0,lost:0,perfect:0,combo:0,best:0,fever:0,rush:false};
@@ -327,10 +329,12 @@ function renderTabs(){$("tabs").innerHTML=TABS.map(t=>`<button class="tab${t[0]=
   <div class="sec">토핑</div><div class="grid">${Object.keys(TOP).filter(k=>TOP[k].cost).map(k=>item(k,`<img class="ico" src="img/t_${k}.webp" alt=""> `+TOP[k].n,"더 비싸게 팔려요",0,0,0,S.own[k]?"열림":"🔒 "+unlDay(k)+"일차")).join("")}</div>`;
   B.querySelectorAll("button[data-key]").forEach(b=>{if(S.off[b.dataset.key])b.style.cssText="background:#d8cfc0;color:#6b5a48"});B.querySelectorAll("button[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key,au=AUTO.find(x=>x.k===k);if(au&&S.own[k]){if(S.off[k])delete S.off[k];else S.off[k]=true;save();renderTabs();return}const t=TOOLS.find(x=>x.k===k)||au;if(t&&(t.s||0)>S.stars)return;if(!t)return;const c=t.c;if(S.own[k]||S.coins<c)return;S.coins-=c;S.own[k]=true;save();renderTabs()})}
  if(tab==="deco"){
-  B.innerHTML=`<div class="sec">천막 색</div><div class="grid">${AWN.map(a=>item("aw_"+a.k,a.n,`<span class="dot" style="background:${a.c}"></span>`,a.cost,S.own["aw_"+a.k]?S.awn!==a.k:S.coins>=a.cost,0,S.awn===a.k?"사용 중":S.own["aw_"+a.k]?"쓰기":0)).join("")}</div>
-  <div class="sec">장식 (하나마다 손님이 3% 더 기다려요)</div><div class="grid">${DECO.map(d=>item("de_"+d.k,`<img class="ico" src="img/d_${d.k}.webp" alt=""> `+d.n,"가게에 놓여요",d.cost,!S.own["de_"+d.k]&&S.coins>=d.cost,0,S.own["de_"+d.k]?"보유":0)).join("")}</div>`;
+  B.innerHTML=`<div class="sec">천막 색</div><div class="grid">${AWN.map(a=>item("aw_"+a.k,a.n,`<span class="dot" style="background:${a.c2?`linear-gradient(90deg,${a.c} 50%,${a.c2} 50%)`:a.c}"></span>`,a.cost,S.own["aw_"+a.k]?S.awn!==a.k:S.coins>=a.cost,0,S.awn===a.k?"사용 중":S.own["aw_"+a.k]?"쓰기":0)).join("")}</div>
+  <div class="sec">간판</div><div class="grid">${SIGN.map(a=>item("sg_"+a.k,a.n,`<span class="sg-${a.k} sgp">타코톡톡</span>`,a.cost,S.own["sg_"+a.k]?S.sign!==a.k:S.coins>=a.cost,0,S.sign===a.k?"사용 중":S.own["sg_"+a.k]?"쓰기":0)).join("")}</div>
+  <div class="sec">장식 (6개까지 하나마다 손님이 3% 더 기다려요)</div><div class="grid">${DECO.map(d=>item("de_"+d.k,`<img class="ico" src="img/d_${d.k}.webp" alt=""> `+d.n,"가게에 놓여요",d.cost,!S.own["de_"+d.k]&&S.coins>=d.cost,0,S.own["de_"+d.k]?"보유":0)).join("")}</div>`;
   B.querySelectorAll("button[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key;
    if(k.startsWith("aw_")){const a=AWN.find(x=>"aw_"+x.k===k);if(!S.own[k]){if(S.coins<a.cost)return;S.coins-=a.cost;S.own[k]=true}S.awn=a.k}
+   else if(k.startsWith("sg_")){const a=SIGN.find(x=>"sg_"+x.k===k);if(!S.own[k]){if(S.coins<a.cost)return;S.coins-=a.cost;S.own[k]=true}S.sign=a.k}
    else{const d=DECO.find(x=>"de_"+x.k===k);if(S.own[k]||S.coins<d.cost)return;S.coins-=d.cost;S.own[k]=true}
    save();renderTabs()})}
  if(tab==="area"){

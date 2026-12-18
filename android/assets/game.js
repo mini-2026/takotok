@@ -4,12 +4,12 @@ const FIL={oct:{n:"문어",c:"#b0507a",cost:0},chz:{n:"치즈",c:"#ffd84a",cost:
 const TOP={sauce:{n:"소스",c:"#5a2f12",m:"line",w:5,cost:0},mayo:{n:"마요",c:"#fffbe8",m:"line",w:2.5,cost:100},katsuo:{n:"가쓰오",c:"#e8a58c",m:"flake",cost:250,need:"mayo"},aonori:{n:"파래",c:"#3d8b37",m:"dot",cost:400,need:"katsuo"}};
 const DRK={ramune:{n:"라무네",e:"🥤",cost:300},tea:{n:"녹차",e:"🍵",cost:500}};
 const TOOLS=[
- {k:"h9",n:"불판 넓히기",d:"9칸",c:300},{k:"h12",n:"불판 넓히기 II",d:"12칸",c:800,need:"h9"},
+ {k:"h9",n:"불판 9칸",d:"더 많이 구워요",c:300},{k:"h12",n:"불판 12칸",d:"더 많이 구워요",c:800,need:"h9"},
  {k:"box8",n:"큰 상자",d:"8개 주문 손님",c:200},{k:"flyer",n:"전단지",d:"손님이 더 자주 와요",c:500},
  {k:"fan",n:"부채",d:"피버 5초 더",c:350},
- {k:"seat1",n:"자리 늘리기",d:"손님 자리 +1",c:700},{k:"seat2",n:"자리 늘리기 II",d:"손님 자리 +1",c:1600,need:"seat1"},
+ {k:"seat1",n:"자리 늘리기",d:"손님 자리 +1",c:700},{k:"seat2",n:"자리 늘리기 2",d:"손님 자리 +1",c:1600,need:"seat1"},
  {k:"fire",n:"센 불",d:"굽는 속도 15%↑",c:900,s:6},{k:"chair",n:"푹신한 의자",d:"손님이 15% 더 기다려요",c:800,s:4},{k:"plate",n:"큰 접시",d:"접시에 36개까지",c:600,s:3},
- {k:"h16",n:"불판 넓히기 III",d:"16칸",c:2500,need:"h12",s:20},{k:"vip2",n:"단골 쿠폰",d:"VIP 손님이 더 자주 와요",c:1800,s:14}];
+ {k:"h16",n:"불판 16칸",d:"더 많이 구워요",c:2500,need:"h12",s:20},{k:"vip2",n:"단골 쿠폰",d:"VIP 손님이 더 자주 와요",c:1800,s:14}];
 // 자동화 (해금하면 켜고 끌 수 있어요)
 const AUTO=[{k:"a_burn",w:10,n:"청소 알바",d:"탄 칸을 바로 치워요",c:300,s:2},{k:"helper",w:20,n:"뒤집기 알바",d:"속 넣은 칸을 뒤집어요",c:1000,s:3,need:"h9"},
  {k:"a_bat",w:25,n:"반죽 기계",d:"빈 칸에 반죽·속을 넣어요",c:1200,s:5},{k:"a_pick",w:30,n:"집게 알바",d:"다 익은 걸 접시에 옮겨요",c:1500,s:8},
@@ -312,7 +312,7 @@ function renderTabs(){$("tabs").innerHTML=TABS.map(t=>`<button class="tab${t[0]=
  const B=$("tabBody");
  const item=(key,n,d,c,ok,act,label)=>`<div class="it"><div><b>${n}</b><small>${d}</small></div><button data-key="${key}" ${ok?"":"disabled"}>${label||'<span class="coin"></span> '+c}</button></div>`;
  if(tab==="shop"){
-  const lk=t=>(t.s||0)>S.stars,ICO=["a_burn","helper","a_bat","a_pick","a_sauce","a_drink","a_top","a_box","a_serve","fire","chair","plate","vip2"],tl=(t,auto)=>item(t.k,(ICO.includes(t.k)?`<img class="ico" src="img/i_${t.k}.webp" alt=""> `:"")+t.n,auto?`${t.d} · 하루 알바비 ${t.w}`:t.d,t.c,auto&&S.own[t.k]?1:!S.own[t.k]&&!lk(t)&&S.coins>=t.c,0,S.own[t.k]?(auto?(S.off[t.k]?"꺼짐":"켜짐"):"보유"):lk(t)?`${UI("star")} ${t.s}`:0);
+  const lk=t=>(t.s||0)>S.stars,tl=(t,auto)=>item(t.k,`<img class="ico" src="img/i_${t.k}.webp" alt=""> `+t.n,auto?`${t.d} · 하루 알바비 ${t.w}`:t.d,t.c,auto&&S.own[t.k]?1:!S.own[t.k]&&!lk(t)&&S.coins>=t.c,0,S.own[t.k]?(auto?(S.off[t.k]?"꺼짐":"켜짐"):"보유"):lk(t)?`${UI("star")} ${t.s}`:0);
   B.innerHTML=`<div class="sec">도구</div><div class="grid">${TOOLS.filter(t=>!t.need||S.own[t.need]||S.own[t.k]).map(t=>tl(t)).join("")}</div>
   <div class="sec">자동화 · 산 뒤에 누르면 켜고 꺼요</div><div class="grid">${AUTO.filter(t=>!t.need||S.own[t.need]||S.own[t.k]).map(t=>tl(t,1)).join("")}</div>
   <div class="sec">속재료</div><div class="grid">${Object.keys(FIL).filter(k=>FIL[k].cost).map(k=>item(k,FIL[k].n,"새 주문이 생겨요",FIL[k].cost,!S.own[k]&&S.coins>=FIL[k].cost,0,S.own[k]?"보유":0)).join("")}</div>

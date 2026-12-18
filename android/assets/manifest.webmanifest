@@ -1,0 +1,8 @@
+{
+ "name": "타코톡톡",
+ "short_name": "타코톡톡",
+ "description": "타코야끼 노점을 키우는 가로 화면 타이쿤 게임",
+ "background_color": "#14162c",
+ "theme_color": "#14162c",
+ "orientation": "landscape"
+}

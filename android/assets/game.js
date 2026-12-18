@@ -6,8 +6,17 @@ const DRK={ramune:{n:"라무네",e:"🥤",cost:300},tea:{n:"녹차",e:"🍵",cos
 const TOOLS=[
  {k:"h9",n:"불판 넓히기",d:"9칸",c:300},{k:"h12",n:"불판 넓히기 II",d:"12칸",c:800,need:"h9"},
  {k:"box8",n:"큰 상자",d:"8개 주문 손님",c:200},{k:"flyer",n:"전단지",d:"손님이 더 자주 와요",c:500},
- {k:"fan",n:"부채",d:"피버 5초 더",c:350},{k:"helper",n:"알바",d:"속 넣은 칸 자동 뒤집기",c:1000,need:"h9"},
- {k:"seat1",n:"자리 늘리기",d:"손님 자리 +1",c:700},{k:"seat2",n:"자리 늘리기 II",d:"손님 자리 +1",c:1600,need:"seat1"}];
+ {k:"fan",n:"부채",d:"피버 5초 더",c:350},
+ {k:"seat1",n:"자리 늘리기",d:"손님 자리 +1",c:700},{k:"seat2",n:"자리 늘리기 II",d:"손님 자리 +1",c:1600,need:"seat1"},
+ {k:"fire",n:"센 불",d:"굽는 속도 15%↑",c:900,s:6},{k:"chair",n:"푹신한 의자",d:"손님이 15% 더 기다려요",c:800,s:4},{k:"plate",n:"큰 접시",d:"접시에 36개까지",c:600,s:3},
+ {k:"h16",n:"불판 넓히기 III",d:"16칸",c:2500,need:"h12",s:20},{k:"vip2",n:"단골 쿠폰",d:"VIP 손님이 더 자주 와요",c:1800,s:14}];
+// 자동화 (해금하면 켜고 끌 수 있어요)
+const AUTO=[{k:"a_burn",w:10,n:"청소 알바",d:"탄 칸을 바로 치워요",c:300,s:2},{k:"helper",w:20,n:"뒤집기 알바",d:"속 넣은 칸을 뒤집어요",c:1000,s:3,need:"h9"},
+ {k:"a_bat",w:25,n:"반죽 기계",d:"빈 칸에 반죽·속을 넣어요",c:1200,s:5},{k:"a_pick",w:30,n:"집게 알바",d:"다 익은 걸 접시에 옮겨요",c:1500,s:8},
+ {k:"a_sauce",w:20,n:"소스 기계",d:"상자에 소스를 뿌려요",c:1200,s:11},{k:"a_drink",w:20,n:"음료 기계",d:"음료를 딱 맞게 따라요",c:1500,s:14},
+ {k:"a_top",w:35,n:"토핑 알바",d:"주문한 토핑을 뿌려요",c:2500,s:18,need:"a_sauce"},{k:"a_box",w:45,n:"포장 알바",d:"준비된 주문을 상자에 담아요",c:3500,s:24},
+ {k:"a_serve",w:60,n:"계산 알바",d:"다 된 상자를 내줘요",c:5000,s:30,need:"a_box"}];
+const on=k=>!!(S.own[k]&&!S.off[k]);
 const AWN=[{k:"red",n:"빨강 천막",c:"#c0392b",cost:0},{k:"blue",n:"남색 천막",c:"#2e4a8b",cost:100},{k:"green",n:"초록 천막",c:"#4fb36a",cost:100},{k:"pink",n:"분홍 천막",c:"#f28bb5",cost:150}];
 const DECO=[{k:"lamp",n:"등불",e:"🏮",cost:200},{k:"plant",n:"화분",e:"🪴",cost:150},{k:"bell",n:"풍경",e:"🎐",cost:250},{k:"cat",n:"마스코트 고양이",e:"🐈",cost:400}];
 const AREAS=[
@@ -30,7 +39,7 @@ const EVT={rain:{n:"비 오는 날",e:"☔",d:"손님은 적지만 팁 2배"},bu
 const CRIT={id:"crit",img:"o5",a:"",n:"음식 평론가",f:"🧐",t:"gour",fav:"oct",say:"맛을 평가하러 왔어요"};
 const evt=()=>S.day<3||S.day%3?null:EVT[["rain","busy","crit"][(S.day/3|0)%3]];
 const STAGES=[{n:"노점",s:0,seat:3},{n:"푸드트럭",s:6,seat:3},{n:"가게",s:15,seat:4}];
-const OWNKEYS=[...TOOLS.map(t=>t.k),...Object.keys(FIL),...Object.keys(TOP),...Object.keys(DRK),...AWN.map(a=>"aw_"+a.k),...DECO.map(d=>"de_"+d.k),...AREAS.map(a=>"ar_"+a.k)];
+const OWNKEYS=[...TOOLS.map(t=>t.k),...AUTO.map(t=>t.k),...Object.keys(FIL),...Object.keys(TOP),...Object.keys(DRK),...AWN.map(a=>"aw_"+a.k),...DECO.map(d=>"de_"+d.k),...AREAS.map(a=>"ar_"+a.k)];
 const $=id=>document.getElementById(id);
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 let S,G,paused=true,last=0,selF="oct",selT="sauce",tab="shop";
@@ -51,10 +60,11 @@ function bgmStart(){if(!SND.bgm||!ac())return;bgNext=Math.max(bgNext,AC.currentT
 function sndSave(){try{localStorage.setItem(SKEY,JSON.stringify(SND))}catch(e){}renderSnd()}
 function renderSnd(){$("sndBtn").innerHTML=UI(SND.sfx||SND.bgm?"snd1":"snd0");$("bSfx").textContent="효과음 "+(SND.sfx?"켜짐":"꺼짐");$("bBgm").textContent="배경음 "+(SND.bgm?"켜짐":"꺼짐")}
 const UI=k=>`<img class="ui" src="img/u_${k}.webp" alt="">`,STAR=(n,t)=>UI("star").repeat(n)+(t?UI("star0").repeat(t-n):"");
-const fresh=()=>({day:1,coins:0,stars:0,area:"alley",awn:"red",own:{oct:true,sauce:true,aw_red:true,ar_alley:true},dex:{},st:{served:0,sold:0,perf:0,combo:0,days:0,crit:0},ach:{},att:{d:"",n:0}});
+const fresh=()=>({day:1,coins:0,stars:0,area:"alley",awn:"red",own:{oct:true,sauce:true,aw_red:true,ar_alley:true},dex:{},st:{served:0,sold:0,perf:0,combo:0,days:0,crit:0},ach:{},att:{d:"",n:0},off:{}});
 function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(!r||typeof r!=="object")return null;
  const s=fresh();s.day=Math.max(1,Math.min(9999,r.day|0));s.coins=Math.max(0,Math.min(1e9,r.coins|0));s.stars=Math.max(0,Math.min(99999,r.stars|0));
  if(r.own&&typeof r.own==="object")for(const k of OWNKEYS)if(has(r.own,k)&&r.own[k]===true)s.own[k]=true;
+ if(r.off&&typeof r.off==="object")for(const t of AUTO)if(has(r.off,t.k)&&r.off[t.k]===true)s.off[t.k]=true;
  if(r.dex&&typeof r.dex==="object")for(const g of REGS)if(has(r.dex,g.id)){const v=r.dex[g.id]|0;if(v>=0&&v<=3)s.dex[g.id]=v}
  if(r.st&&typeof r.st==="object")for(const k of STK)if(has(r.st,k))s.st[k]=Math.max(0,Math.min(1e9,r.st[k]|0));
  if(r.ach&&typeof r.ach==="object")for(const a of ACH)if(has(r.ach,a.k)&&r.ach[a.k]===true)s.ach[a.k]=true;
@@ -64,7 +74,7 @@ function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(!r||typeof 
  return s}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const AR=()=>AREAS.find(a=>a.k===S.area);
-const holes=()=>S.own.h12?12:S.own.h9?9:6;
+const holes=()=>S.own.h16?16:S.own.h12?12:S.own.h9?9:6;
 const stage=()=>{let r=STAGES[0];for(const x of STAGES)if(S.stars>=x.s)r=x;return r};
 const goal=()=>Math.round((300+(S.day-1)*100)*AR().mult*(evt()===EVT.busy?1.2:1)/10)*10;
 const fils=()=>Object.keys(FIL).filter(k=>S.own[k]);
@@ -78,7 +88,7 @@ function applyTheme(){const g=`linear-gradient(${AR().bg},#14162c)`;document.bod
  $("awn").style.setProperty("--aw",AWN.find(a=>a.k===S.awn).c);
  $("decs").innerHTML=DECO.filter(d=>S.own["de_"+d.k]).map(d=>`<img src="img/d_${d.k}.webp" alt="">`).join("");$("scene").style.backgroundImage=`url(img/bg_${S.area}.webp)`;$("ctr").style.backgroundImage=`url(img/st_${STAGES.indexOf(stage())}.webp)`}
 function startDay(){
- G={t:DAY_LEN,h:Array.from({length:holes()},()=>({s:0,t:0,q:0,f:null})),tray:[],c:Array(seats()).fill(null),spawn:1.5,box:null,earn:0,served:0,lost:0,perfect:0,combo:0,best:0,fever:0,rush:false};
+ G={t:DAY_LEN,h:Array.from({length:holes()},()=>({s:0,t:0,q:0,f:null})),tray:[],c:Array(seats()).fill(null),spawn:1.5,box:null,ab:0,abx:0,asv:0,earn:0,served:0,lost:0,perfect:0,combo:0,best:0,fever:0,rush:false};
  if(!S.own[selF])selF="oct";if(!S.own[selT])selT="sauce";
  G.ev=evt();G.m=mkMis();G.crit=G.ev===EVT.crit?1:0;
  applyTheme();buildGrill();buildFils();buildDrk();buildTops();renderTop();renderC();renderTray();clearBox();
@@ -100,7 +110,7 @@ const misHTML=()=>G&&G.m?`<div class="mis">${G.m.map(m=>`<p>${m.done?"✅":"⬜"
 function stat(k,a,set){S.st[k]=set?Math.max(S.st[k],a):S.st[k]+a}
 function checkAch(){for(const a of ACH)if(!S.ach[a.k]&&a.f(S.st)){S.ach[a.k]=true;S.coins+=a.r;banner(`🏅 업적 '${a.n}' +${a.r}`)}renderTop()}
 function buildGrill(){
- const n=holes(),cols=n===12?4:3,rows=n/cols;
+ const n=holes(),cols=n>=12?4:3,rows=n/cols;
  const g=$("grill");g.innerHTML="";g.style.gridTemplateColumns=`repeat(${cols},auto)`;
  const avH=innerHeight-42-34-50-rows*7-(drinks().length?34:0),avW=innerWidth*0.46-22-cols*7;
  g.style.setProperty("--hs",Math.max(38,Math.min(avH/rows,avW/cols,92))+"px");
@@ -134,7 +144,7 @@ function tapHole(i){
   else{if(h.t<1.5)return;h.q=h.t>=W1[0]?2:1;h.s=2;h.t=0;sfx("flip")}}
  else if(h.s===2){
   if(h.t<1.2)return;
-  if(G.tray.length>=24){pop(el,"접시가 가득!");return}
+  if(G.tray.length>=(S.own.plate?36:24)){pop(el,"접시가 가득!");return}
   const q=h.q+(h.t>=W2[0]?2:1);G.tray.push({f:h.f,q});
   if(q===4){G.perfect++;G.combo++;G.best=Math.max(G.best,G.combo);stat("perf",1);stat("combo",G.combo,1);mis("perf",1);mis("combo",G.combo,1);pop(el,G.combo>1?`완벽 ×${G.combo}`:"완벽!");sfx("ok");
    if(G.combo>=8&&!G.fever){G.fever=S.own.fan?15:10;G.combo=0;banner(UI("fire")+" 피버! 돈 2배");sfx("fever")}}
@@ -155,7 +165,7 @@ function drawHole(h){
 }
 // 손님
 function newCust(){
- const here=G.c.filter(c=>c&&c.r).map(c=>c.r.id),all=regsOpen(),pool=all.filter(r=>!here.includes(r.id)),src=pool.length?pool:all;let r=src[Math.random()*src.length|0];
+ const here=G.c.filter(c=>c&&c.r).map(c=>c.r.id),all=regsOpen(),pool=all.filter(r=>!here.includes(r.id)),src=pool.length?pool:all;let r=src[Math.random()*src.length|0];if(S.own.vip2&&r.t!=="vip"&&Math.random()<.3){const v=src.find(x=>x.t==="vip");if(v)r=v}
  if(G.crit===1&&G.t<DAY_LEN-25){G.crit=2;r=CRIT;setTimeout(()=>banner("🧐 평론가가 왔어요! 완벽하게 대접해 보세요"),300)}
  const counts=S.own.box8?[4,6,8]:[4,6],own=fils();
  const n=r.t==="kid"?4:r.t==="vip"?counts[counts.length-1]:counts[Math.random()*counts.length|0];
@@ -163,7 +173,7 @@ function newCust(){
  const other=own.filter(k=>k!==fav);
  if(other.length&&Math.random()<.45&&r.t!=="kid"){const o=other[Math.random()*other.length|0],m=2*(1+(Math.random()*(n/2-1)|0));fil[fav]=n-m;fil[o]=m}else fil[fav]=n;
  const ex=extras();const top=["sauce",...(r.t==="kid"?[]:r.t==="gour"?ex:ex.filter(()=>Math.random()<.5))];
- const strict=S.area==="osaka"?.8:1,deco=1+decoN()*.03;
+ const strict=S.area==="osaka"?.8:1,deco=1+decoN()*.03+(S.own.chair?.15:0);
  const max=((r.t==="rush"?20:32)+Math.random()*6)*strict*deco;
  const dk=drinks(),dr=dk.length&&Math.random()<.4?dk[Math.random()*dk.length|0]:null;
  return{r,n,fil,top,dr,pat:1,max:r===CRIT?max*1.3:max,born:G.t,anim:true}
@@ -187,7 +197,7 @@ function tapCust(i){
  if(lack.length){pop(c.el,lack.map(x=>`${FIL[x[0]].n} ${x[1]}개`).join(" · ")+" 더!");return}
  const balls=[];for(const k in c.fil){const mine=G.tray.filter(b=>b.f===k).sort((a,b)=>b.q-a.q).slice(0,c.fil[k]);for(const b of mine){G.tray.splice(G.tray.indexOf(b),1);balls.push(b)}}
  G.box={ci:i,balls,amt:{sauce:0,mayo:0,katsuo:0,aonori:0}};
- renderTray();renderC();drawBox();renderMeters();renderDrk();sfx("box");$("serveBtn").disabled=false;$("boxMsg").textContent="";
+ renderTray();renderC();drawBox();autoBox();renderMeters();renderDrk();sfx("box");$("serveBtn").disabled=false;$("boxMsg").textContent="";
 }
 // 상자 & 토핑
 const cv=$("boxC"),cx=cv.getContext("2d");let rub=null;
@@ -258,11 +268,13 @@ function step(dt){
  if(pour){pour.v+=dt*55;if(pour.v>=110)endPour();else renderDrk()}
  if(G.fever){G.fever=Math.max(0,G.fever-dt);renderCombo()}
  gw.classList.toggle("fever",G.fever>0);
- const cook=G.fever?dt*1.3:dt;
- for(const h of G.h){if(!h.s||h.s===9)continue;h.t+=cook;
-  if(h.s===1&&h.f&&S.own.helper&&h.t>=4.4){h.q=2;h.s=2;h.t=0}
-  if(h.s===1&&h.t>W1[2]||h.s===2&&h.t>W2[2]){h.s=9;sfx("burn");if(G.combo){G.combo=0;renderCombo()}}
+ const cook=(G.fever?dt*1.3:dt)*(S.own.fire?1.15:1);
+ for(const [i,h] of G.h.entries()){if(h.s===9&&on("a_burn")){h.t+=dt;if(h.t>.8)tapHole(i);continue}if(!h.s||h.s===9)continue;h.t+=cook;
+  if(h.s===1&&h.f&&on("helper")&&h.t>=4.4){h.q=2;h.s=2;h.t=0}
+  if(h.s===2&&on("a_pick")&&h.t>=W2[0]+.4&&G.tray.length<(S.own.plate?36:24)){G.tray.push({f:h.f,q:h.q+1});h.s=0;h.t=0;h.f=null;drawHole(h);renderTray();continue}
+  if(h.s===1&&h.t>W1[2]||h.s===2&&h.t>W2[2]){h.s=9;h.t=0;sfx("burn");if(G.combo){G.combo=0;renderCombo()}}
   drawHole(h)}
+ autoRun(dt);
  const rl=S.area==="fest"?16:12,rush=G.t<50&&G.t>50-rl;if(rush&&!G.rush){G.rush=true;banner("🏃 손님이 몰려와요!")}
  G.spawn-=dt;
  if(G.spawn<=0&&G.t>6){const k=G.c.indexOf(null);if(k>=0){G.c[k]=newCust();renderC();sfx("bell")}G.spawn=rush?1.8:(S.own.flyer?4:6)+Math.random()*3}
@@ -276,11 +288,22 @@ function step(dt){
 }
 let infoP=false;function loop(ts){const dt=Math.min(.1,(ts-last)/1000||0);last=ts;if(window.AppInfo){const o=AppInfo.isOpen();if(o&&G&&!paused){paused=true;infoP=true}else if(!o&&infoP){infoP=false;if(G)paused=false}}if(!paused&&G)step(dt);requestAnimationFrame(loop)}
 
+function autoRun(dt){
+ if(on("a_bat")){G.ab-=dt;if(G.ab<=0){G.ab=.9;const i=G.h.findIndex(h=>h.s===0);if(i>=0){const nd={};G.c.forEach(c=>{if(c&&!c.leaving)for(const k in c.fil)nd[k]=(nd[k]||0)+c.fil[k]});for(const b of G.tray)if(nd[b.f])nd[b.f]--;for(const h of G.h)if(h.f&&nd[h.f])nd[h.f]--;
+  let bk=null;for(const k in nd)if(nd[k]>0&&S.own[k]&&(!bk||nd[k]>nd[bk]))bk=k;const sv=selF;selF=bk||sv;tapHole(i);tapHole(i);selF=sv}}}
+ if(on("a_box")&&!G.box){G.abx-=dt;if(G.abx<=0){G.abx=1.2;let bi=-1;G.c.forEach((c,i)=>{if(c&&!c.leaving&&canFill(c)&&(bi<0||c.pat<G.c[bi].pat))bi=i});if(bi>=0)tapCust(bi)}}
+ if(on("a_serve")&&G.box&&!pour){const c=G.c[G.box.ci],a=G.box.amt;if(c&&c.top.every(k=>!S.own[k]||a[k]>=70)&&(!c.dr||G.box.dr)){G.asv+=dt;if(G.asv>.8){G.asv=0;serve()}}else G.asv=0}}
+function autoBox(){const c=G.c[G.box.ci];if(!c)return;
+ for(const k of c.top){if(!S.own[k]||!(k==="sauce"?on("a_sauce"):on("a_top")))continue;const T=TOP[k],W=cv.width,H=cv.height;
+  if(T.m==="line"){cx.strokeStyle=T.c;cx.lineWidth=T.w*2;cx.lineCap="round";cx.beginPath();for(let j=0;j<=8;j++){const x=W*.15+W*.7*j/8,y=H/2+(j%2?-1:1)*H*.22;j?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke()}
+  else{cx.fillStyle=T.c;for(let j=0;j<36;j++){const x=W*(.15+.7*Math.random()),y=H*(.15+.7*Math.random());if(T.m==="flake"){cx.save();cx.translate(x,y);cx.rotate(Math.random()*3);cx.fillRect(-5,-3,10,6);cx.restore()}else{cx.beginPath();cx.arc(x,y,2.5,0,7);cx.fill()}}}
+  G.box.amt[k]=100}
+ if(c.dr&&on("a_drink"))G.box.dr={k:c.dr,q:1};renderMeters();renderDrk()}
 function endDay(){
- paused=true;if(G.lost===0&&G.served>0)mis("nolost",1);stat("days",1);checkAch();const g=goal(),st=G.earn>=g*1.5?3:G.earn>=g?2:G.earn>=g*.6?1:0;
+ paused=true;if(G.lost===0&&G.served>0)mis("nolost",1);stat("days",1);checkAch();const wage=AUTO.filter(t=>on(t.k)).reduce((a,t)=>a+t.w,0);if(wage){G.earn=Math.max(0,G.earn-wage);S.coins=Math.max(0,S.coins-wage)}const g=goal(),st=G.earn>=g*1.5?3:G.earn>=g?2:G.earn>=g*.6?1:0;
  const before=stage().n;S.stars+=st;const after=stage().n;
  $("endT").textContent=`${S.day}일차 마감 · ${AR().n}`;
- $("endS").innerHTML=`<div class="stars">${STAR(st,3)}</div><p>번 돈 <span class="coin"></span> ${G.earn} / 목표 ${g}</p><p>손님 ${G.served}명 · 놓친 손님 ${G.lost}명 · 최고 연속 완벽 ${G.best}</p>${before!==after?`<p><b>🎉 ${after}(으)로 성장했어요!</b>${after==="가게"&&seats()<6?" 손님 자리 +1":""}</p>`:""}${G.ev?`<p>${G.ev.e} ${G.ev.n}</p>`:""}${misHTML()}<p style="opacity:.7">모은 별 ${S.stars} · 출석 ${S.att.n}일째</p>`;
+ $("endS").innerHTML=`<div class="stars">${STAR(st,3)}</div><p>번 돈 <span class="coin"></span> ${G.earn} / 목표 ${g}</p>${wage?`<p>알바비 -${wage} (번 돈에서 빠졌어요)</p>`:""}<p>손님 ${G.served}명 · 놓친 손님 ${G.lost}명 · 최고 연속 완벽 ${G.best}</p>${before!==after?`<p><b>🎉 ${after}(으)로 성장했어요!</b>${after==="가게"&&seats()<6?" 손님 자리 +1":""}</p>`:""}${G.ev?`<p>${G.ev.e} ${G.ev.n}</p>`:""}${misHTML()}<p style="opacity:.7">모은 별 ${S.stars} · 출석 ${S.att.n}일째</p>`;
  S.day++;G=null;save();tab="shop";renderTabs();$("ovEnd").classList.add("show");
 }
 const TABS=[["shop","상점"],["deco","꾸미기"],["area","지역"],["dex","도감"],["ach","업적"]];
@@ -289,11 +312,13 @@ function renderTabs(){$("tabs").innerHTML=TABS.map(t=>`<button class="tab${t[0]=
  const B=$("tabBody");
  const item=(key,n,d,c,ok,act,label)=>`<div class="it"><div><b>${n}</b><small>${d}</small></div><button data-key="${key}" ${ok?"":"disabled"}>${label||'<span class="coin"></span> '+c}</button></div>`;
  if(tab==="shop"){
-  B.innerHTML=`<div class="sec">도구</div><div class="grid">${TOOLS.filter(t=>!t.need||S.own[t.need]||S.own[t.k]).map(t=>item(t.k,t.n,t.d,t.c,!S.own[t.k]&&S.coins>=t.c,0,S.own[t.k]?"보유":0)).join("")}</div>
+  const lk=t=>(t.s||0)>S.stars,tl=(t,auto)=>item(t.k,t.n,auto?`${t.d} · 하루 알바비 ${t.w}`:t.d,t.c,auto&&S.own[t.k]?1:!S.own[t.k]&&!lk(t)&&S.coins>=t.c,0,S.own[t.k]?(auto?(S.off[t.k]?"꺼짐":"켜짐"):"보유"):lk(t)?`${UI("star")} ${t.s}`:0);
+  B.innerHTML=`<div class="sec">도구</div><div class="grid">${TOOLS.filter(t=>!t.need||S.own[t.need]||S.own[t.k]).map(t=>tl(t)).join("")}</div>
+  <div class="sec">자동화 · 산 뒤에 누르면 켜고 꺼요</div><div class="grid">${AUTO.filter(t=>!t.need||S.own[t.need]||S.own[t.k]).map(t=>tl(t,1)).join("")}</div>
   <div class="sec">속재료</div><div class="grid">${Object.keys(FIL).filter(k=>FIL[k].cost).map(k=>item(k,FIL[k].n,"새 주문이 생겨요",FIL[k].cost,!S.own[k]&&S.coins>=FIL[k].cost,0,S.own[k]?"보유":0)).join("")}</div>
   <div class="sec">음료</div><div class="grid">${Object.keys(DRK).map(k=>item(k,`<img class="ico" src="img/k_${k}.webp" alt=""> `+DRK[k].n,"음료 주문이 생겨요",DRK[k].cost,!S.own[k]&&S.coins>=DRK[k].cost,0,S.own[k]?"보유":0)).join("")}</div>
   <div class="sec">토핑</div><div class="grid">${Object.keys(TOP).filter(k=>TOP[k].cost&&(!TOP[k].need||S.own[TOP[k].need]||S.own[k])).map(k=>item(k,TOP[k].n,"손님 단가↑",TOP[k].cost,!S.own[k]&&S.coins>=TOP[k].cost,0,S.own[k]?"보유":0)).join("")}</div>`;
-  B.querySelectorAll("button[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key,t=TOOLS.find(x=>x.k===k),c=t?t.c:FIL[k]?FIL[k].cost:DRK[k]?DRK[k].cost:TOP[k].cost;if(S.own[k]||S.coins<c)return;S.coins-=c;S.own[k]=true;save();renderTabs()})}
+  B.querySelectorAll("button[data-key]").forEach(b=>{if(S.off[b.dataset.key])b.style.cssText="background:#d8cfc0;color:#6b5a48"});B.querySelectorAll("button[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key,au=AUTO.find(x=>x.k===k);if(au&&S.own[k]){if(S.off[k])delete S.off[k];else S.off[k]=true;save();renderTabs();return}const t=TOOLS.find(x=>x.k===k)||au;if(t&&(t.s||0)>S.stars)return;const c=t?t.c:FIL[k]?FIL[k].cost:DRK[k]?DRK[k].cost:TOP[k].cost;if(S.own[k]||S.coins<c)return;S.coins-=c;S.own[k]=true;save();renderTabs()})}
  if(tab==="deco"){
   B.innerHTML=`<div class="sec">천막 색</div><div class="grid">${AWN.map(a=>item("aw_"+a.k,a.n,`<span class="dot" style="background:${a.c}"></span>`,a.cost,S.own["aw_"+a.k]?S.awn!==a.k:S.coins>=a.cost,0,S.awn===a.k?"사용 중":S.own["aw_"+a.k]?"쓰기":0)).join("")}</div>
   <div class="sec">장식 (하나마다 손님이 3% 더 기다려요)</div><div class="grid">${DECO.map(d=>item("de_"+d.k,`<img class="ico" src="img/d_${d.k}.webp" alt=""> `+d.n,"가게에 놓여요",d.cost,!S.own["de_"+d.k]&&S.coins>=d.cost,0,S.own["de_"+d.k]?"보유":0)).join("")}</div>`;

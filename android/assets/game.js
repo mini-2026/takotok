@@ -290,6 +290,11 @@ $("bHelp").onclick=()=>{try{localStorage.setItem(HKEY,"1")}catch(e){}$("ovHelp")
 $("pauseBtn").onclick=()=>{if(!G||paused)return;paused=true;$("ovPause").classList.add("show")};
 $("bResume").onclick=()=>{$("ovPause").classList.remove("show");paused=false;if(SND.bgm)bgmStart()};
 $("bQuit").onclick=()=>{$("ovPause").classList.remove("show");G=null;$("ovTitle").classList.add("show");$("bCont").style.display=load()?"":"none"};
+const portQ=matchMedia("(orientation:portrait)");
+const tryLock=()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock("landscape").catch(()=>{})}catch(e){}};
+addEventListener("pointerdown",tryLock,{once:true,capture:true});
+const onPort=()=>{if(portQ.matches)window.onAppPause();else if(G)buildGrill()};
+if(portQ.addEventListener)portQ.addEventListener("change",onPort);else portQ.addListener(onPort);
 window.onAppPause=()=>{if(G&&!paused){paused=true;$("ovPause").classList.add("show")}};
 document.addEventListener("visibilitychange",()=>{if(document.hidden)window.onAppPause()});
 window.onBackKey=()=>{if(window.AppInfo&&AppInfo.close())return true;

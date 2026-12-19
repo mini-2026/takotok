@@ -38,7 +38,7 @@ const ACH=[{k:"sv50",n:"손님 50명",d:"손님 50명 대접",f:s=>s.served>=50,
  {k:"cb15",n:"손이 안 보여",d:"연속 완벽 15번",f:s=>s.combo>=15,m:15,v:s=>s.combo,r:300},{k:"d10",n:"10일 장사",d:"10일 마감하기",f:s=>s.days>=10,m:10,v:s=>s.days,r:200},
  {k:"d30",n:"한 달 장사",d:"30일 마감하기",f:s=>s.days>=30,m:30,v:s=>s.days,r:600},{k:"cr3",n:"평론가 인정",d:"평론가에게 별 3개 3번",f:s=>s.crit>=3,m:3,v:s=>s.crit,r:500}];
 const STK=["served","sold","perf","combo","days","crit"];
-const EVT={rain:{n:"비 오는 날",e:"☔",d:"손님은 적지만 팁 2배 · 목표 -15%"},busy:{n:"손님 많은 날",e:"🎆",d:"손님이 훨씬 자주 와요 · 목표 +15%"},crit:{n:"평론가 오는 날",e:"🧐",d:"별 3개면 보너스 3배"}};
+const EVT={rain:{n:"비 오는 날",e:"☔",d:"손님은 적지만 팁 2배 · 목표 +10%"},busy:{n:"손님 많은 날",e:"🎆",d:"손님이 훨씬 자주 와요 · 목표 -10%"},crit:{n:"평론가 오는 날",e:"🧐",d:"별 3개면 보너스 3배"}};
 const CRIT={id:"crit",img:"o5",a:"",n:"음식 평론가",f:"🧐",t:"gour",fav:"oct",say:"맛을 평가하러 왔어요"};
 let RD=0;const D=()=>RD||S.day;const evt=()=>D()<3||D()%3?null:EVT[["rain","busy","crit"][(D()/3|0)%3]];
 const STAGES=[{n:"노점",s:0,seat:3},{n:"푸드트럭",s:6,seat:3},{n:"가게",s:15,seat:4}];
@@ -83,7 +83,7 @@ const nextUnl=()=>UNL.find(x=>x[0]>S.day);
 const AR=()=>AREAS.find(a=>a.k===S.area);
 const holes=()=>S.own.h16?16:S.own.h12?12:S.own.h9?9:6;
 const stage=()=>{let r=STAGES[0];for(const x of STAGES)if(S.stars>=x.s)r=x;return r};
-const goal=()=>Math.round((300+(D()-1)*100)*AR().mult*(evt()===EVT.busy?1.15:evt()===EVT.rain?.85:1)/10)*10;
+const goal=()=>Math.round((300+Math.min(D()-1,9)*70)*(1+(AR().mult-1)*.5)*(evt()===EVT.busy?.9:evt()===EVT.rain?1.1:1)/10)*10;
 const fils=()=>Object.keys(FIL).filter(k=>S.own[k]);
 const seats=()=>Math.min(6,stage().seat+(S.own.seat1?1:0)+(S.own.seat2?1:0));
 const drinks=()=>Object.keys(DRK).filter(k=>S.own[k]);
@@ -154,7 +154,7 @@ function tapHole(i){
   if(G.tray.length>=(S.own.plate?36:24)){pop(el,"접시가 가득!");return}
   const q=h.q+(h.t>=W2[0]?2:1);G.tray.push({f:h.f,q});
   if(q===4){G.perfect++;G.combo++;G.best=Math.max(G.best,G.combo);stat("perf",1);stat("combo",G.combo,1);mis("perf",1);mis("combo",G.combo,1);pop(el,G.combo>1?`완벽 ×${G.combo}`:"완벽!");sfx("ok");
-   if(G.combo>=8&&!G.fever){G.fever=S.own.fan?15:10;G.combo=0;banner(UI("fire")+" 피버! 돈 2배");sfx("fever")}}
+   if(G.combo>=8&&!G.fever){G.fever=S.own.fan?15:10;G.combo=0;banner(UI("fire")+" 피버! 코인 2배");sfx("fever")}}
   else{G.combo=0;sfx("box")}
   h.s=0;h.t=0;h.f=null;renderTray()}
  else if(h.s===9){h.s=0;h.t=0;h.f=null;pop(el,"버렸어요")}
@@ -312,7 +312,7 @@ function endDay(){
  const before=stage().n;S.stars+=gain;const after=stage().n;
  if(RP){if(has(S.ds,RP)||st===3)S.ds[RP]=Math.max(has(S.ds,RP)?S.ds[RP]:0,st)}else S.ds[S.day]=st;
  $("endT").textContent=RP?`${RP}일차 다시 하기 · ${AR().n}`:`${S.day}일차 마감 · ${AR().n}`;
- $("endS").innerHTML=`<div class="stars">${STAR(st,3)}</div>${RP?`<p><b>${gain?`${UI("star")} +${gain} 더 모았어요!`:"지난 기록보다 별이 많아야 더 모여요"}</b></p>`:""}<p>번 돈 <span class="coin"></span> ${G.earn} / 목표 ${g}</p>${wage?`<p>알바비 -${wage} (번 돈에서 빠졌어요)</p>`:""}<p>손님 ${G.served}명 · 놓친 손님 ${G.lost}명 · 최고 연속 완벽 ${G.best}</p>${before!==after?`<p><b>🎉 ${after}(으)로 성장했어요!</b>${after==="가게"&&seats()<6?" 손님 자리 +1":""}</p>`:""}${G.ev?`<p>${G.ev.e} ${G.ev.n}</p>`:""}${misHTML()}<p style="opacity:.7">모은 별 ${S.stars} · 출석 ${S.att.n}일째</p>`;
+ $("endS").innerHTML=`<div class="stars">${STAR(st,3)}</div>${RP?`<p><b>${gain?`${UI("star")} +${gain} 더 모았어요!`:"지난 기록보다 별이 많아야 더 모여요"}</b></p>`:""}<p>번 코인 <span class="coin"></span> ${G.earn} / 목표 ${g}</p>${wage?`<p>알바비 -${wage} (번 코인에서 빠졌어요)</p>`:""}<p>손님 ${G.served}명 · 놓친 손님 ${G.lost}명 · 최고 연속 완벽 ${G.best}</p>${before!==after?`<p><b>🎉 ${after}(으)로 성장했어요!</b>${after==="가게"&&seats()<6?" 손님 자리 +1":""}</p>`:""}${G.ev?`<p>${G.ev.e} ${G.ev.n}</p>`:""}${misHTML()}<p style="opacity:.7">모은 별 ${S.stars} · 출석 ${S.att.n}일째</p>`;
  RD=0;if(!RP)S.day++;const nw=RP?[]:grantUnl(1),nx=nextUnl();$("endS").querySelector(".stars").insertAdjacentHTML("afterend",(nw.length?`<p style="color:#c0392b"><b>🎁 새로 열렸어요: ${nw.map(unlName).join(" · ")}</b></p>`:"")+(nx?`<p style="opacity:.7">다음 해금 ${nx[0]}일차 · ${unlName(nx[1])}</p>`:""));G=null;save();tab="shop";renderTabs();$("ovEnd").classList.add("show");
 }
 const TABS=[["shop","상점"],["past","지난 날"],["deco","꾸미기"],["area","지역"],["dex","도감"],["ach","업적"]];
@@ -324,7 +324,7 @@ function renderTabs(){$("tabs").innerHTML=TABS.map(t=>`<button class="tab${t[0]=
   const lk=t=>(t.s||0)>S.stars,tl=(t,auto)=>item(t.k,t.n,auto?`${t.d} · 하루 알바비 ${t.w}`:t.d,t.c,auto&&S.own[t.k]?1:!S.own[t.k]&&!lk(t)&&S.coins>=t.c,0,S.own[t.k]?(auto?(S.off[t.k]?"꺼짐":"켜짐"):"보유"):lk(t)?`${UI("star")} ${t.s}`:0);
   B.innerHTML=`<div class="sec">도구</div><div class="grid">${TOOLS.filter(t=>!t.need||S.own[t.need]||S.own[t.k]).map(t=>tl(t)).join("")}</div>
   <div class="sec">자동화 · 산 뒤에 누르면 켜고 꺼요</div><div class="grid">${AUTO.filter(t=>!t.need||S.own[t.need]||S.own[t.k]).map(t=>tl(t,1)).join("")}</div>
-  <div class="sec">속재료 · 라운드마다 열려요</div><div class="grid">${Object.keys(FIL).filter(k=>FIL[k].cost).map(k=>item(k,FIL[k].n,"새 주문이 생겨요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차")).join("")}</div>
+  <div class="sec">속재료 · 하루 지날 때마다 열려요</div><div class="grid">${Object.keys(FIL).filter(k=>FIL[k].cost).map(k=>item(k,FIL[k].n,"새 주문이 생겨요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차")).join("")}</div>
   <div class="sec">음료</div><div class="grid">${Object.keys(DRK).map(k=>item(k,`<img class="ico" src="img/k_${k}.webp" alt=""> `+DRK[k].n,"음료 주문이 생겨요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차")).join("")}</div>
   <div class="sec">토핑</div><div class="grid">${Object.keys(TOP).filter(k=>TOP[k].cost).map(k=>item(k,TOP[k].n,"손님 단가↑",0,0,0,S.own[k]?"보유":unlDay(k)+"일차")).join("")}</div>`;
   B.querySelectorAll("button[data-key]").forEach(b=>{if(S.off[b.dataset.key])b.style.cssText="background:#d8cfc0;color:#6b5a48"});B.querySelectorAll("button[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key,au=AUTO.find(x=>x.k===k);if(au&&S.own[k]){if(S.off[k])delete S.off[k];else S.off[k]=true;save();renderTabs();return}const t=TOOLS.find(x=>x.k===k)||au;if(t&&(t.s||0)>S.stars)return;const c=t?t.c:FIL[k]?FIL[k].cost:DRK[k]?DRK[k].cost:TOP[k].cost;if(S.own[k]||S.coins<c)return;S.coins-=c;S.own[k]=true;save();renderTabs()})}

@@ -38,7 +38,7 @@ const ACH=[{k:"sv50",n:"손님 50명",d:"손님 50명 대접",f:s=>s.served>=50,
  {k:"cb15",n:"손이 안 보여",d:"연속 완벽 15번",f:s=>s.combo>=15,m:15,v:s=>s.combo,r:300},{k:"d10",n:"10일 장사",d:"10일 마감하기",f:s=>s.days>=10,m:10,v:s=>s.days,r:200},
  {k:"d30",n:"한 달 장사",d:"30일 마감하기",f:s=>s.days>=30,m:30,v:s=>s.days,r:600},{k:"cr3",n:"평론가 인정",d:"평론가에게 별 3개 3번",f:s=>s.crit>=3,m:3,v:s=>s.crit,r:500}];
 const STK=["served","sold","perf","combo","days","crit"];
-const EVT={rain:{n:"비 오는 날",e:"☔",d:"손님은 적지만 팁 2배"},busy:{n:"손님 많은 날",e:"🎆",d:"손님이 자주 와요 · 목표 +20%"},crit:{n:"평론가 오는 날",e:"🧐",d:"별 3개면 보너스 3배"}};
+const EVT={rain:{n:"비 오는 날",e:"☔",d:"손님은 적지만 팁 2배 · 목표 -15%"},busy:{n:"손님 많은 날",e:"🎆",d:"손님이 훨씬 자주 와요 · 목표 +15%"},crit:{n:"평론가 오는 날",e:"🧐",d:"별 3개면 보너스 3배"}};
 const CRIT={id:"crit",img:"o5",a:"",n:"음식 평론가",f:"🧐",t:"gour",fav:"oct",say:"맛을 평가하러 왔어요"};
 const evt=()=>S.day<3||S.day%3?null:EVT[["rain","busy","crit"][(S.day/3|0)%3]];
 const STAGES=[{n:"노점",s:0,seat:3},{n:"푸드트럭",s:6,seat:3},{n:"가게",s:15,seat:4}];
@@ -82,7 +82,7 @@ const nextUnl=()=>UNL.find(x=>x[0]>S.day);
 const AR=()=>AREAS.find(a=>a.k===S.area);
 const holes=()=>S.own.h16?16:S.own.h12?12:S.own.h9?9:6;
 const stage=()=>{let r=STAGES[0];for(const x of STAGES)if(S.stars>=x.s)r=x;return r};
-const goal=()=>Math.round((300+(S.day-1)*100)*AR().mult*(evt()===EVT.busy?1.2:1)/10)*10;
+const goal=()=>Math.round((300+(S.day-1)*100)*AR().mult*(evt()===EVT.busy?1.15:evt()===EVT.rain?.85:1)/10)*10;
 const fils=()=>Object.keys(FIL).filter(k=>S.own[k]);
 const seats=()=>Math.min(6,stage().seat+(S.own.seat1?1:0)+(S.own.seat2?1:0));
 const drinks=()=>Object.keys(DRK).filter(k=>S.own[k]);
@@ -283,7 +283,7 @@ function step(dt){
  autoRun(dt);
  const rl=S.area==="fest"?16:12,rush=G.t<50&&G.t>50-rl;if(rush&&!G.rush){G.rush=true;banner("🏃 손님이 몰려와요!")}
  G.spawn-=dt;
- if(G.spawn<=0&&G.t>6){const k=G.c.indexOf(null);if(k>=0){G.c[k]=newCust();renderC();sfx("bell")}G.spawn=rush?1.8:(S.own.flyer?4:6)+Math.random()*3}
+ if(G.spawn<=0&&G.t>6){const k=G.c.indexOf(null);if(k>=0){G.c[k]=newCust();renderC();sfx("bell")}G.spawn=(rush?1.8:(S.own.flyer?4:6)+Math.random()*3)*(G.ev===EVT.busy?.65:G.ev===EVT.rain?1.35:1)}
  let ch=false;G.c.forEach((c,i)=>{if(!c||c.leaving)return;c.pat-=dt/c.max;
   if(c.pat<=0){if(G.box&&G.box.ci===i){G.tray.push(...G.box.balls);clearBox();renderTray()}G.lost++;leave(c,i)}
   else if(c.pat<.3&&!c.ang){c.ang=true;if(c.el)c.el.classList.add("angry")}

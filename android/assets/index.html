@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#14162c">
-<meta name="app-version" content="1.2.6">
+<meta name="app-version" content="1.2.7">
 <title>타코톡톡</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/g7.webp">
@@ -47,9 +47,9 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 .hole.need .ball::after{content:"속";position:absolute;font-size:11px;font-weight:900;color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:6px;padding:0 3px;top:-6px;right:-8px}
 
 #side{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
-#awn{position:absolute;left:0;right:0;top:0;z-index:2;height:18px;border-radius:0 0 10px 10px;background:repeating-linear-gradient(90deg,var(--aw) 0 38px,rgba(0,0,0,.18) 38px 40px);box-shadow:0 4px 0 rgba(0,0,0,.35);display:flex;align-items:center;justify-content:flex-end;gap:4px;padding:0 6px;font-size:13px}
+#awn{position:absolute;left:0;right:0;top:0;z-index:2;height:32px;background:var(--awimg) 0 0/56px 32px repeat-x;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4));display:flex;align-items:flex-start;padding-top:3px!important;justify-content:flex-end;gap:4px;padding:0 6px;font-size:13px}
 #awn img{height:18px}
-#awn span{background:#fff4dc;color:var(--ink);border-radius:6px;padding:0 4px;font-size:11px;font-weight:800;margin-right:auto}
+#awn span{background:#fff4dc;border:1.5px solid var(--ink);line-height:1.35;white-space:nowrap;color:var(--ink);border-radius:6px;padding:0 4px;font-size:11px;font-weight:800;margin-right:auto}
 #scene{flex:1;position:relative;min-height:0;border-radius:10px;overflow:hidden;background:#1a1f45 center bottom/cover no-repeat}
 @media (max-height:380px){.who{height:15vh}#ctr{height:12%!important}#custs{bottom:3%!important}}
 #ctr{position:absolute;left:0;right:0;bottom:0;height:17%;z-index:2;pointer-events:none;background:center top/100% auto no-repeat;filter:drop-shadow(0 -2px 3px rgba(0,0,0,.35))}
@@ -243,7 +243,7 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 </div></div>
 <div class="ov" id="ovDex"><div class="card"><h2>단골 도감</h2><div id="dexBody"></div><button class="btn" id="bDexX">닫기</button></div></div>
 
-<script src="config.js?v=1.2.6"></script>
-<script src="app-info.js?v=1.2.6"></script>
-<script src="game.js?v=1.2.6"></script>
+<script src="config.js?v=1.2.7"></script>
+<script src="app-info.js?v=1.2.7"></script>
+<script src="game.js?v=1.2.7"></script>
 </body></html>

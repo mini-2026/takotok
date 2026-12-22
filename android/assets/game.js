@@ -93,8 +93,11 @@ const extras=()=>["mayo","katsuo","aonori"].filter(k=>S.own[k]);
 const decoN=()=>DECO.filter(d=>S.own["de_"+d.k]).length;
 function regsOpen(){const rs=REGS.filter(r=>r.a===S.area);const n=Math.min(5,3+rs.filter(r=>(S.dex[r.id]|0)>=3).length);return rs.slice(0,n)}
 
+// 천막: 줄무늬 2칸(색·크림)에 아래가 둥근 물결 모양, 옆으로 이어 붙여요
+const awnImg=c=>{const p=(x,f)=>`<path d="M${x} -2v22a14 11 0 0 0 28 0v-22z" fill="${f}" stroke="#4a2c1a" stroke-width="1.6"/><path d="M${x+1} 17h26v3a13 10 0 0 1-26 0z" fill="#000" opacity=".1"/>`;
+ return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 32">${p(0,c)}${p(28,"#fff4dc")}<path d="M0 1h56" stroke="#fff" stroke-width="2" opacity=".35"/></svg>`)}")`};
 function applyTheme(){const g=`linear-gradient(${AR().bg},#14162c)`;document.body.style.background=AR().bg;$("app").style.background=g;
- $("awn").style.setProperty("--aw",AWN.find(a=>a.k===S.awn).c);
+ $("awn").style.setProperty("--awimg",awnImg(AWN.find(a=>a.k===S.awn).c));
  $("decs").innerHTML=DECO.filter(d=>S.own["de_"+d.k]).map(d=>`<img src="img/d_${d.k}.webp" alt="">`).join("");$("scene").style.backgroundImage=`url(img/bg_${S.area}.webp)`;$("ctr").style.backgroundImage=`url(img/st_${STAGES.indexOf(stage())}.webp)`}
 function startDay(){
  G={t:DAY_LEN,h:Array.from({length:holes()},()=>({s:0,t:0,q:0,f:null})),tray:[],c:Array(seats()).fill(null),spawn:1.5,box:null,ab:0,abx:0,asv:0,earn:0,served:0,lost:0,perfect:0,combo:0,best:0,fever:0,rush:false};

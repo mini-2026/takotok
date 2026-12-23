@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#14162c">
-<meta name="app-version" content="1.2.11">
+<meta name="app-version" content="1.2.12">
 <title>타코톡톡</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/g7.webp">
@@ -44,7 +44,7 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 .hole .ring{position:absolute;inset:-3px;opacity:.85;border-radius:50%;background:conic-gradient(var(--y) calc(var(--p)*1%),transparent 0);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%);mask:radial-gradient(circle,transparent 62%,#000 63%)}
 .hole.ready .ring{background:#7be36b}.hole.ready{box-shadow:0 0 0 3px #7be36b}
 .hole.late .ring{background:#ff6b4a}
-.hole.need .ball::after{content:"속";position:absolute;font-size:11px;font-weight:900;color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:6px;padding:0 3px;top:-6px;right:-8px}
+.hole.need::after{content:"속";position:absolute;font-size:11px;font-weight:900;color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:6px;padding:0 3px;top:-6px;right:-8px}
 
 #side{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
 #awn{position:absolute;left:0;right:0;top:0;z-index:2;height:32px;background:var(--awimg) 0 0/56px 32px repeat-x;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4));display:flex;align-items:flex-start;padding-top:3px!important;justify-content:flex-end;gap:4px;padding:0 6px;font-size:13px}
@@ -74,7 +74,7 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 .pat{width:56px;height:5px;border-radius:3px;overflow:hidden;background:rgba(58,36,24,.18);flex:none}
 .pat i{display:block;height:100%;background:#7be36b}
 .badge{font-size:12px}
-.re{font-size:12px;font-weight:900;text-align:center}.re img{width:30px;height:30px;display:block;margin:0 auto 1px}
+.re{font-size:12px;font-weight:900;text-align:center}.re>img:not(.ui){width:30px;height:30px;display:block;margin:0 auto 1px}
 #bottom{display:flex;gap:6px;height:118px;flex:none}
 #trayBox{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
 #tray{flex:1;border:solid transparent;border-width:7px 7px 8px;border-image:url(img/tray.webp) 24 28 26 fill/7px 7px 8px stretch;padding:2px;display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start;position:relative;overflow:hidden}
@@ -195,6 +195,26 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 .who{flex:0 1 clamp(50px,21vh,100px);height:auto;min-height:26px;max-width:100%;object-fit:contain}
 @media (max-height:380px){.who{flex-basis:15vh;height:auto}}
 .card.hc{width:min(700px,95vw);padding:10px 14px}.hg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0}.hg img{display:block;width:100%;height:auto;max-height:36vh;object-fit:contain;border-radius:12px;background:#ffe9bd}.hg p{margin:5px 0 0;font-size:13px;line-height:1.35;word-break:keep-all}.hg b{display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;line-height:18px;text-align:center}.hn{margin:4px 0 6px;font-size:13px}
+/* 팀 테스트 12/23 */
+#banner{color:var(--ink);pointer-events:none}
+/* calc: 손님이 많을 땐 글자 크기 설정에서 빼서 주문이 안 잘리게 */.crowd .ord{font-size:calc(13px);line-height:1.2;flex-wrap:wrap;row-gap:0;column-gap:3px}.crowd .tops{gap:1px;align-items:center}.crowd .tops .ico,.crowd .tops .ui{width:13px;height:13px}
+#tray.many{gap:2px}#tray.many .b{width:15px;height:15px}#tray.many .b i{width:7px;height:7px}
+.ck{display:inline-block;width:13px;height:13px;border:2px solid var(--ink);border-radius:4px;background:#fff;vertical-align:-2px;position:relative}.ck.on{background:#7be36b}.ck.on::after{content:"";position:absolute;left:2.5px;top:0;width:3px;height:6px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.nw{white-space:nowrap}.have{font-weight:900;font-size:14px;align-self:center;margin-right:4px;white-space:nowrap}
+.ibtn,.chip,.tab,.it button{position:relative}.ibtn::after{content:"";position:absolute;inset:-6px -3px}.chip::after{content:"";position:absolute;inset:-5px -2px}.tab{min-height:36px}.it button{min-height:36px}.it button::after{content:"";position:absolute;inset:-6px -4px}
+#serveBtn{min-height:40px}
+.pn{font-size:12px!important;opacity:.75}
+/* 마감 창: 왼쪽 결과, 오른쪽 가게 — '다음 날'은 늘 보여요 */
+.card.ec{width:min(900px,96vw);height:94vh;overflow:hidden;padding:10px 12px;display:grid;grid-template-columns:minmax(0,36fr) minmax(0,64fr);gap:12px}
+.ec>div{display:flex;flex-direction:column;min-height:0;min-width:0}.ec .el{align-items:center}
+#endS,#tabBody{flex:1;min-height:0;overflow:auto;width:100%}.ec .btn{flex:none;margin-top:6px}.ec .tabs{flex:none;margin:0 0 6px;flex-wrap:nowrap}.ec .tab{padding:4px 7px;white-space:nowrap}
+/* 화면 비율: 카메라 구멍 피하기, 높은 화면에서 철판이 안 늘어나고 손님이 안 가려지게 */
+#app,.ov{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+#left{justify-content:center}#grillWrap{flex:0 1 auto}
+@media (max-height:380px){.crowd .bubble{margin-bottom:3px;padding:1px 3px 2px;gap:0}.crowd .ord{font-size:calc(12px)}.crowd .ord .ico{width:15px;height:15px}}
+@media (min-height:381px){#custs{bottom:calc(17% - 16px)}#ctr{height:17%}}
+@media (min-height:480px){#bottom{height:150px}#boxWrap{width:142px}.who{flex-basis:120px;height:auto}#ctr{height:60px}#custs{bottom:44px}}
+.ec .grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
 </style></head><body>
 <div id="rot"><div class="ph"></div><b>휴대폰을 가로로 돌려 주세요</b></div>
 <div id="app">
@@ -235,15 +255,14 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
  <p class="hn">테두리가 빨강이 되면 타요 · 음료는 버튼을 꾹 눌러 초록 칸에서 떼요</p>
  <button class="btn" id="bHelp">시작</button>
 </div></div>
-<div class="ov" id="ovPause"><div class="card"><h2>일시정지</h2><div id="pMis"></div><div class="set"><button class="btn sub" id="bSfx"></button><button class="btn sub" id="bBgm"></button></div><button class="btn" id="bResume">계속하기</button><button class="btn sub" id="bQuit">처음 화면으로</button></div></div>
-<div class="ov" id="ovEnd"><div class="card">
- <h2 id="endT">마감</h2><div id="endS"></div>
- <div class="tabs" id="tabs"></div><div id="tabBody" style="max-height:42vh;overflow:auto"></div>
- <button class="btn" id="bNext">다음 날</button>
+<div class="ov" id="ovPause"><div class="card"><h2>일시정지</h2><div id="pMis"></div><div class="set"><button class="btn sub" id="bSfx"></button><button class="btn sub" id="bBgm"></button></div><button class="btn" id="bResume">계속하기</button><button class="btn sub" id="bQuit">처음 화면으로</button><p class="pn">처음 화면으로 가면 오늘 번 코인은 저장되지 않아요</p></div></div>
+<div class="ov" id="ovEnd"><div class="card ec">
+ <div class="el"><h2 id="endT">마감</h2><div id="endS"></div><button class="btn" id="bNext">다음 날</button></div>
+ <div><div class="tabs" id="tabs"></div><div id="tabBody"></div></div>
 </div></div>
 <div class="ov" id="ovDex"><div class="card"><h2>단골 도감</h2><div id="dexBody"></div><button class="btn" id="bDexX">닫기</button></div></div>
 
-<script src="config.js?v=1.2.11"></script>
-<script src="app-info.js?v=1.2.11"></script>
-<script src="game.js?v=1.2.11"></script>
+<script src="config.js?v=1.2.12"></script>
+<script src="app-info.js?v=1.2.12"></script>
+<script src="game.js?v=1.2.12"></script>
 </body></html>

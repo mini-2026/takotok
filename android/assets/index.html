@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#14162c">
-<meta name="app-version" content="1.2.14">
+<meta name="app-version" content="1.2.15">
 <title>타코톡톡</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/g7.webp">
@@ -131,7 +131,7 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 .set{display:flex;gap:6px;justify-content:center;margin-top:6px}
 .ui{width:1.1em;height:1.1em;object-fit:contain;vertical-align:-.18em;display:inline-block}
 .stars .ui{width:30px;height:30px;margin:0 2px}
-#sndBtn img{width:22px;height:22px}
+#sndBtn img{width:22px;height:auto}
 .dex.lock .f img{filter:brightness(0);opacity:.45}
 
 #ver{position:fixed;left:calc(8px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));font-size:12px;color:#4a2c17;background:none;border:0;padding:8px;z-index:10;cursor:pointer}
@@ -256,6 +256,7 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 <div class="ov show" id="ovTitle"><div class="tt"><h1>타코톡톡</h1><p>골목 노점에서 시작해 오사카까지!</p></div>
  <div class="tb"><button class="btn" id="bNew">새로 시작</button><button class="btn sub" id="bCont">이어하기</button><button class="btn sub" id="bDex0">도감</button></div>
 </div>
+<div class="ov" id="ovBak"><div class="card"><h2 id="bakT"></h2><p id="bakP"></p><button class="btn" id="bBakY"></button><button class="btn sub" id="bBakN">닫기</button></div></div>
 <div class="ov" id="ovNew"><div class="card"><h2>저장된 가게를 지우고 새로 시작할까요?</h2><button class="btn" id="bNewY">새로 시작</button><button class="btn sub" id="bNewN">취소</button></div></div>
 <div class="ov" id="ovHelp"><div class="card hc">
  <h2>이렇게 해요</h2>
@@ -270,7 +271,7 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 </div></div>
 <div class="ov" id="ovDex"><div class="card"><h2>단골 도감</h2><div id="dexBody"></div><button class="btn" id="bDexX">닫기</button></div></div>
 
-<script src="config.js?v=1.2.14"></script>
-<script src="app-info.js?v=1.2.14"></script>
-<script src="game.js?v=1.2.14"></script>
+<script src="config.js?v=1.2.15"></script>
+<script src="app-info.js?v=1.2.15"></script>
+<script src="game.js?v=1.2.15"></script>
 </body></html>

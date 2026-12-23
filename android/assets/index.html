@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#14162c">
-<meta name="app-version" content="1.2.12">
+<meta name="app-version" content="1.2.13">
 <title>타코톡톡</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/g7.webp">
@@ -214,6 +214,13 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 @media (max-height:380px){.crowd .bubble{margin-bottom:3px;padding:1px 3px 2px;gap:0}.crowd .ord{font-size:calc(12px)}.crowd .ord .ico{width:15px;height:15px}}
 @media (min-height:381px){#custs{bottom:calc(17% - 16px)}#ctr{height:17%}}
 @media (min-height:480px){#bottom{height:150px}#boxWrap{width:142px}.who{flex-basis:120px;height:auto}#ctr{height:60px}#custs{bottom:44px}}
+/* 1일차 따라 하기 */
+#tut{display:none}#tut.show{display:block}
+#tutT{position:fixed;z-index:7;max-width:200px;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:7px 11px;font-size:14px;font-weight:900;line-height:1.35;word-break:keep-all;text-align:center;pointer-events:none}
+#tutT::after{content:"";position:absolute;border:9px solid transparent}
+#tutT.l::after{right:-20px;top:50%;margin-top:-9px;border-left-color:var(--ink)}#tutT.r::after{left:-20px;top:50%;margin-top:-9px;border-right-color:var(--ink)}#tutT.t::after{bottom:-20px;left:50%;margin-left:-9px;border-top-color:var(--ink)}
+#tutX{position:fixed;z-index:7;right:calc(10px + env(safe-area-inset-right));bottom:8px;border:2px solid var(--ink);border-radius:999px;background:#fff4dc;color:var(--ink);font-size:12px;font-weight:800;padding:0 12px;min-height:34px;cursor:pointer}#tutX::after{content:"";position:absolute;inset:-7px}
+.tg{outline:4px solid #ffd23c;outline-offset:1px}.hole.tg{border-radius:50%}
 .ec .grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
 </style></head><body>
 <div id="rot"><div class="ph"></div><b>휴대폰을 가로로 돌려 주세요</b></div>
@@ -243,6 +250,7 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
  </div>
 </div>
 <div id="banner"></div>
+<div id="tut"><div id="tutT" role="status"></div><button id="tutX" type="button">건너뛰기</button></div>
 <button id="ver" type="button">v1.0</button>
 
 <div class="ov show" id="ovTitle"><div class="tt"><h1>타코톡톡</h1><p>골목 노점에서 시작해 오사카까지!</p></div>
@@ -251,18 +259,18 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 <div class="ov" id="ovNew"><div class="card"><h2>저장된 가게를 지우고 새로 시작할까요?</h2><button class="btn" id="bNewY">새로 시작</button><button class="btn sub" id="bNewN">취소</button></div></div>
 <div class="ov" id="ovHelp"><div class="card hc">
  <h2>이렇게 해요</h2>
- <div class="hg"><div><img src="img/help1.webp" alt="" width="130" height="130"><p><b>1</b> 불판을 쓸어 반죽을 붓고 속재료를 넣어요</p></div><div><img src="img/help2.webp" alt="" width="130" height="130"><p><b>2</b> 초록 테두리일 때 다시 쓸어 뒤집고 담아요</p></div><div><img src="img/help3.webp" alt="" width="130" height="130"><p><b>3</b> 손님을 누르면 상자에 담겨요. 토핑을 문질러 초록 칸만큼 뿌려요</p></div><div><img src="img/help4.webp" alt="" width="130" height="130"><p><b>4</b> 내주기를 누르면 끝! 8번 연속 완벽하면 피버</p></div></div>
+ <div class="hg"><div><img src="img/help1.webp" alt="" width="130" height="130"><p><b>1</b> 불판을 쓸어 반죽을 붓고 속재료를 넣어요</p></div><div><img src="img/help2.webp" alt="" width="130" height="130"><p><b>2</b> 초록 테두리일 때 다시 쓸어 뒤집고 담아요</p></div><div><img src="img/help3.webp" alt="" width="130" height="130"><p><b>3</b> 손님을 누르면 상자에 담겨요. 토핑을 문질러 초록 칸만큼 뿌려요</p></div><div><img src="img/help4.webp" alt="" width="130" height="130"><p><b>4</b> 내주기를 누르면 끝! 완벽 15번이면 피버</p></div></div>
  <p class="hn">테두리가 빨강이 되면 타요 · 음료는 버튼을 꾹 눌러 초록 칸에서 떼요</p>
  <button class="btn" id="bHelp">시작</button>
 </div></div>
-<div class="ov" id="ovPause"><div class="card"><h2>일시정지</h2><div id="pMis"></div><div class="set"><button class="btn sub" id="bSfx"></button><button class="btn sub" id="bBgm"></button></div><button class="btn" id="bResume">계속하기</button><button class="btn sub" id="bQuit">처음 화면으로</button><p class="pn">처음 화면으로 가면 오늘 번 코인은 저장되지 않아요</p></div></div>
+<div class="ov" id="ovPause"><div class="card"><h2>일시정지</h2><div id="pMis"></div><div class="set"><button class="btn sub" id="bSfx"></button><button class="btn sub" id="bBgm"></button><button class="btn sub" id="bHow">이렇게 해요</button></div><button class="btn" id="bResume">계속하기</button><button class="btn sub" id="bQuit">처음 화면으로</button><p class="pn">처음 화면으로 가면 오늘 번 코인은 저장되지 않아요</p></div></div>
 <div class="ov" id="ovEnd"><div class="card ec">
  <div class="el"><h2 id="endT">마감</h2><div id="endS"></div><button class="btn" id="bNext">다음 날</button></div>
  <div><div class="tabs" id="tabs"></div><div id="tabBody"></div></div>
 </div></div>
 <div class="ov" id="ovDex"><div class="card"><h2>단골 도감</h2><div id="dexBody"></div><button class="btn" id="bDexX">닫기</button></div></div>
 
-<script src="config.js?v=1.2.12"></script>
-<script src="app-info.js?v=1.2.12"></script>
-<script src="game.js?v=1.2.12"></script>
+<script src="config.js?v=1.2.13"></script>
+<script src="app-info.js?v=1.2.13"></script>
+<script src="game.js?v=1.2.13"></script>
 </body></html>

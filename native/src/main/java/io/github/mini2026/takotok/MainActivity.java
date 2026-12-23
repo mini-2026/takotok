@@ -42,6 +42,10 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setSupportMultipleWindows(false);
+        // 화면 비율 맞추기(폴드·태블릿·분할 화면), 휴대폰 글자 크기를 키워도 게임 화면이 안 깨지게
+        s.setUseWideViewPort(true);
+        s.setLoadWithOverviewMode(true);
+        s.setTextZoom(100);
         s.setMediaPlaybackRequiresUserGesture(true);
         web.setWebViewClient(new Client());
         web.addJavascriptInterface(new Bridge(), "Bridge");

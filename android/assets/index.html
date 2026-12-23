@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#14162c">
-<meta name="app-version" content="1.2.13">
+<meta name="app-version" content="1.2.14">
 <title>타코톡톡</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/g7.webp">
@@ -134,11 +134,11 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 #sndBtn img{width:22px;height:22px}
 .dex.lock .f img{filter:brightness(0);opacity:.45}
 
-#ver{position:fixed;left:calc(6px + env(safe-area-inset-left));bottom:2px;font-size:12px;color:#4a2c17;background:none;border:0;padding:8px;z-index:10;cursor:pointer}
+#ver{position:fixed;left:calc(8px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));font-size:12px;color:#4a2c17;background:none;border:0;padding:8px;z-index:10;cursor:pointer}
 #ver{display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;height:26px!important;min-height:26px!important;width:auto!important;min-width:0!important;padding:0 10px!important;border:0!important;border-radius:999px!important;background:#FFFFFF!important;color:#6B6F76!important;box-shadow:inset 0 0 0 1.5px #D9DCE1!important;font:700 12px/1 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif!important;letter-spacing:0!important;text-decoration:none!important;text-shadow:none!important;opacity:1!important}
 #ver.new{background:#FFE58A!important;color:#7A4F00!important;box-shadow:inset 0 0 0 1.5px #F5B400!important}
 #ver::after{content:"";position:absolute;inset:-11px -8px}
-#ver{left:calc(6px + env(safe-area-inset-left))!important;bottom:4px!important;z-index:11!important}
+#ver{left:calc(8px + env(safe-area-inset-left))!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;z-index:11!important}
 :root{--panel:#201a33;--line:#3a3156;--txt:#f3efe6;--sub:#aaa3c4;--gold:#F5B400}
 .sheet{background:var(--panel);width:min(94vw,640px);border-radius:16px;border:3px solid var(--line);padding:12px 14px 14px;max-height:94vh;overflow:auto}
 .sheet{position:relative}.xb{position:sticky;top:0;float:right;width:40px;height:40px;margin:-6px -8px 0 6px;border-radius:50%;border:2px solid var(--line);background:var(--panel);color:var(--txt);font-size:18px;cursor:pointer;z-index:2}.mth{width:100%;height:46px;object-fit:cover;border-radius:8px;display:block}.hd{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.hd h2{flex:1}.sheet .btn.sm{width:auto;margin-top:0;padding:6px 10px;min-height:40px;font-size:13px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -270,7 +270,7 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 </div></div>
 <div class="ov" id="ovDex"><div class="card"><h2>단골 도감</h2><div id="dexBody"></div><button class="btn" id="bDexX">닫기</button></div></div>
 
-<script src="config.js?v=1.2.13"></script>
-<script src="app-info.js?v=1.2.13"></script>
-<script src="game.js?v=1.2.13"></script>
+<script src="config.js?v=1.2.14"></script>
+<script src="app-info.js?v=1.2.14"></script>
+<script src="game.js?v=1.2.14"></script>
 </body></html>

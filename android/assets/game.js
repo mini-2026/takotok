@@ -1,4 +1,15 @@
 {
+/* 화면에 글을 넣을 때 쓰는 함수 — innerHTML을 직접 쓰지 않고,
+   script·onclick 같은 위험한 것은 걸러 낸 뒤에 넣어요 (값이 숫자·고정 문구여도 한 겹 더 막아 둠) */
+const SAFE_OUT="script,style,iframe,object,embed,link,meta,base,form";
+function safeNodes(h){
+ const body=new DOMParser().parseFromString("<body>"+h,"text/html").body;
+ body.querySelectorAll(SAFE_OUT).forEach(n=>n.remove());
+ body.querySelectorAll("*").forEach(n=>{[...n.attributes].forEach(a=>{const k=a.name.toLowerCase();
+  if(k.indexOf("on")===0||((k==="src"||k==="href"||k==="xlink:href")&&/^\s*(javascript|vbscript|data:text)/i.test(a.value)))n.removeAttribute(a.name)})});
+ return [...body.childNodes];
+}
+function setHTML(el,h){if(!el)return;el.replaceChildren(...(Array.isArray(h)?h.map(n=>n.cloneNode(true)):safeNodes(h==null?"":String(h))))}
 const FEV=15,KEY="tako_save",BKEY="tako_save_bak",HKEY="tako_help",DAY_LEN=90;
 const FIL={oct:{n:"문어",c:"#b0507a",cost:0},chz:{n:"치즈",c:"#ffd84a",cost:150},shr:{n:"새우",c:"#ff8a65",cost:300},rice:{n:"떡",c:"#ffffff",cost:300},hot:{n:"불닭",c:"#e53935",cost:500}};
 const TOP={sauce:{n:"소스",c:"#5a2f12",m:"line",w:5,cost:0},mayo:{n:"마요",c:"#fffbe8",m:"line",w:2.5,cost:100},katsuo:{n:"가쓰오",c:"#e8a58c",m:"flake",cost:250,need:"mayo"},aonori:{n:"파래",c:"#3d8b37",m:"dot",cost:400,need:"katsuo"}};
@@ -61,7 +72,7 @@ const MEL=[659,784,880,784,659,587,523,587,659,0,523,440,523,587,659,0];
 function bgmTick(){if(!AC||!SND.bgm||paused||!G)return;if(bgNext<AC.currentTime)bgNext=AC.currentTime+.05;while(bgNext<AC.currentTime+.4){const f=MEL[bgI%MEL.length];if(f)tone(f,.3,"triangle",.035,bgNext);if(bgI%4===0)tone(MEL[bgI%MEL.length]?131:110,.35,"sine",.04,bgNext);bgI++;bgNext+=.28}}
 function bgmStart(){if(!SND.bgm||!ac())return;bgNext=Math.max(bgNext,AC.currentTime+.05);clearInterval(bgT);bgT=setInterval(bgmTick,150)}
 function sndSave(){try{localStorage.setItem(SKEY,JSON.stringify(SND))}catch(e){}renderSnd()}
-function renderSnd(){$("sndBtn").innerHTML=UI(SND.sfx||SND.bgm?"snd1":"snd0");$("bSfx").textContent="효과음 "+(SND.sfx?"켜짐":"꺼짐");$("bBgm").textContent="배경음 "+(SND.bgm?"켜짐":"꺼짐")}
+function renderSnd(){setHTML($("sndBtn"), UI(SND.sfx||SND.bgm?"snd1":"snd0"));$("bSfx").textContent="효과음 "+(SND.sfx?"켜짐":"꺼짐");$("bBgm").textContent="배경음 "+(SND.bgm?"켜짐":"꺼짐")}
 const IC=k=>`<img class="ui" src="img/${k}.webp" alt="">`,PIC=k=>`<img class="pc${k.startsWith("bg_")?" bgp":""}" src="img/${k}.webp" alt="">`;
 const TPIC=k=>/^h\d/.test(k)?"s_grill":/^seat/.test(k)?"s_seat":"s_"+k;
 const UI=k=>`<img class="ui" src="img/u_${k}.webp" alt="">`,STAR=(n,t)=>UI("star").repeat(n)+(t?UI("star0").repeat(t-n):"");
@@ -102,7 +113,7 @@ const awnImg=c=>{const p=(x,f)=>`<path d="M${x} -2v22a14 11 0 0 0 28 0v-22z" fil
  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 32">${p(0,c)}${p(28,"#fff4dc")}<path d="M0 1h56" stroke="#fff" stroke-width="2" opacity=".35"/></svg>`)}")`};
 function applyTheme(){const g=`linear-gradient(${AR().bg},#14162c)`;document.body.style.background=AR().bg;$("app").style.background=g;
  $("awn").style.setProperty("--awimg",awnImg(AWN.find(a=>a.k===S.awn).c));
- $("decs").innerHTML=DECO.filter(d=>S.own["de_"+d.k]).map(d=>`<img src="img/d_${d.k}.webp" alt="">`).join("");$("scene").style.backgroundImage=`url(img/bg_${S.area}.webp)`;$("ctr").style.backgroundImage=`url(img/st_${STAGES.indexOf(stage())}.webp)`}
+ setHTML($("decs"), DECO.filter(d=>S.own["de_"+d.k]).map(d=>`<img src="img/d_${d.k}.webp" alt="">`).join(""));$("scene").style.backgroundImage=`url(img/bg_${S.area}.webp)`;$("ctr").style.backgroundImage=`url(img/st_${STAGES.indexOf(stage())}.webp)`}
 function startDay(){
  G={t:DAY_LEN,h:Array.from({length:holes()},()=>({s:0,t:0,q:0,f:null})),tray:[],c:Array(seats()).fill(null),spawn:1.5,box:null,ab:0,abx:0,asv:0,earn:0,served:0,lost:0,perfect:0,combo:0,fv:0,best:0,fever:0,rush:false};
  if(!S.own[selF])selF="oct";if(!S.own[selT])selT="sauce";
@@ -123,27 +134,27 @@ function mkMis(){const d=Math.min(D(),20),r=30+d*5,P=[["serve",5+(d/3|0),"손님
  return P.slice(0,3).map(([k,v,n])=>({k,v,n:n.replace("{v}",v),r,c:0,done:false}))}
 function mis(k,a,set){if(!G||!G.m)return;for(const m of G.m){if(m.done||m.k!==k)continue;m.c=set?Math.max(m.c,a):m.c+a;
  if(m.c>=m.v){m.done=true;S.coins+=m.r;renderTop();banner(`${IC("v_goal")} 미션 완료! +${m.r}`);sfx("coin")}}renderMis()}
-function renderMis(){if(G&&G.m)$("mis").style.display=G.m.length?"":"none";if(G&&G.m)$("mis").innerHTML=IC("v_goal")+" "+G.m.filter(m=>m.done).length+"/3"}
+function renderMis(){if(G&&G.m)$("mis").style.display=G.m.length?"":"none";if(G&&G.m)setHTML($("mis"), IC("v_goal")+" "+G.m.filter(m=>m.done).length+"/3")}
 const misHTML=()=>G&&G.m&&G.m.length?`<div class="mis">${G.m.map(m=>`<p><i class="ck${m.done?" on":""}"></i> ${m.n}${m.k!=="nolost"?` <small>${Math.min(m.c,m.v)}/${m.v}</small>`:""} <small>+${m.r}</small></p>`).join("")}</div>`:"";
 function stat(k,a,set){S.st[k]=set?Math.max(S.st[k],a):S.st[k]+a}
 function checkAch(){for(const a of ACH)if(!S.ach[a.k]&&a.f(S.st)){S.ach[a.k]=true;S.coins+=a.r;banner(`${IC("m_"+a.k)} 업적 '${a.n}' +${a.r}`)}renderTop()}
 function buildGrill(){
  const n=holes(),cols=n>=12?4:3,rows=n/cols;
- const g=$("grill");g.innerHTML="";g.style.gridTemplateColumns=`repeat(${cols},auto)`;
+ const g=$("grill");setHTML(g, "");g.style.gridTemplateColumns=`repeat(${cols},auto)`;
  const avH=innerHeight-42-34-50-rows*7-(drinks().length?34:0),avW=innerWidth*0.46-22-cols*7;
  g.style.setProperty("--hs",Math.max(38,Math.min(avH/rows,avW/cols,92))+"px");
- G.h.forEach((h,i)=>{const d=document.createElement("div");d.className="hole";d.dataset.i=i;d.innerHTML='<div class="ring"></div><img class="fi" alt="" hidden>';g.appendChild(d);h.el=d});
+ G.h.forEach((h,i)=>{const d=document.createElement("div");d.className="hole";d.dataset.i=i;setHTML(d, '<div class="ring"></div><img class="fi" alt="" hidden>');g.appendChild(d);h.el=d});
 }
-function buildFils(){const b=$("fils");b.innerHTML=fils().map(k=>`<div class="chip${k===selF?" on":""}" data-f="${k}"><img class="ico" src="img/f_${k}.webp" alt="">${FIL[k].n}</div>`).join("");
+function buildFils(){const b=$("fils");setHTML(b, fils().map(k=>`<div class="chip${k===selF?" on":""}" data-f="${k}"><img class="ico" src="img/f_${k}.webp" alt="">${FIL[k].n}</div>`).join(""));
  b.querySelectorAll(".chip").forEach(c=>c.addEventListener("pointerdown",()=>{selF=c.dataset.f;buildFils()}))}
-function buildDrk(){const b=$("drk");b.innerHTML=drinks().map(k=>`<div class="chip dk" data-d="${k}"><span style="display:flex;align-items:center;gap:3px"><img class="ico" src="img/k_${k}.webp" alt="">${DRK[k].n}</span><div class="m"><i></i></div></div>`).join("");
+function buildDrk(){const b=$("drk");setHTML(b, drinks().map(k=>`<div class="chip dk" data-d="${k}"><span style="display:flex;align-items:center;gap:3px"><img class="ico" src="img/k_${k}.webp" alt="">${DRK[k].n}</span><div class="m"><i></i></div></div>`).join(""));
  b.querySelectorAll(".dk").forEach(c=>c.addEventListener("pointerdown",e=>{if(paused||!G)return;if(!G.box){pop(c,"손님부터 눌러요");return}if(pour)return;pour={k:c.dataset.d,v:0,el:c,id:e.pointerId};sfx("pour")}));renderDrk()}
 let pour=null;
 function endPour(){if(!pour)return;const v=pour.v,q=v>=60&&v<=85?1:v>=40&&v<100?.6:.25;if(G&&G.box){G.box.dr={k:pour.k,q,v:Math.min(100,Math.round(v))};pop(pour.el,q===1?"딱 좋아요!":v>=85?"넘쳤어요":"조금 모자라요");sfx(q===1?"ok":"bad")}pour=null;renderDrk()}
 function renderDrk(){const cu=G&&G.box?G.c[G.box.ci]:null;document.querySelectorAll(".dk").forEach(c=>{const k=c.dataset.d;
  c.querySelector(".m i").style.width=(pour&&pour.k===k?Math.min(100,pour.v):G&&G.box&&G.box.dr&&G.box.dr.k===k?(G.box.dr.v==null?60:G.box.dr.v):0)+"%";
  c.classList.toggle("req",!!(cu&&cu.dr===k));c.classList.toggle("done",!!(G&&G.box&&G.box.dr&&G.box.dr.k===k))})}
-function buildTops(){const b=$("tops");b.innerHTML=Object.keys(TOP).map(k=>`<div class="tc${S.own[k]?"":" lock"}${k===selT?" on":""}" data-t="${k}"><img src="img/t_${k}.webp" alt="">${TOP[k].n}<div class="m"><i></i></div></div>`).join("")+'<button id="serveBtn" disabled>내주기</button>';
+function buildTops(){const b=$("tops");setHTML(b, Object.keys(TOP).map(k=>`<div class="tc${S.own[k]?"":" lock"}${k===selT?" on":""}" data-t="${k}"><img src="img/t_${k}.webp" alt="">${TOP[k].n}<div class="m"><i></i></div></div>`).join("")+'<button id="serveBtn" disabled>내주기</button>');
  b.querySelectorAll(".tc").forEach(c=>c.addEventListener("pointerdown",()=>{if(!S.own[c.dataset.t])return;selT=c.dataset.t;b.querySelectorAll(".tc").forEach(x=>x.classList.toggle("on",x===c))}));
  $("serveBtn").onclick=()=>{if(G&&G.box)serve()};renderMeters()}
 
@@ -204,10 +215,10 @@ function renderC(){
  G.c.forEach((c,i)=>{if(c&&c.leaving&&c.el&&old[i]===c.el)return;
   const d=document.createElement("div"),put=()=>old[i]?box.replaceChild(d,old[i]):box.appendChild(d);
   if(!c){d.className="cust empty";put();return}
-  if(c.leaving){d.className="cust leave";d.innerHTML=c.html||"";put();c.el=d;return}
+  if(c.leaving){d.className="cust leave";setHTML(d, c.html||"");put();c.el=d;return}
   d.className="cust "+c.r.t+(c.r===CRIT?" crit":"")+(c.ang?" angry":"")+(c.anim?" enter":"")+(G.box&&G.box.ci===i?" box":canFill(c)?" can":"");
   const talk=G.t>c.born-3;
-  d.innerHTML=`<div class="bubble">${crowd?"":talk?`<div class="say">${c.r.say}</div>`:`<div class="nm">${c.r.t!=="n"?`<span class="badge">${UI(c.r.t)}</span> `:""}${c.r.n}</div>`}<div class="ord">${Object.keys(c.fil).map(k=>`<span><img class="ico" src="img/f_${k}.webp" alt="">${c.fil[k]}</span>`).join("")}${c.dr?`<span><img class="ico" src="img/k_${c.dr}.webp" alt="${DRK[c.dr].n}"></span>`:""}</div><div class="tops">${crowd&&c.r.t!=="n"?UI(c.r.t):""}${c.top.filter(t=>t!=="sauce").map(t=>crowd?`<img class="ico" src="img/t_${t}.webp" alt="${TOP[t].n}">`:`<span class="tag">${TOP[t].n}</span>`).join("")}${c.r.t==="gour"&&!crowd?'<span class="tag">완벽만</span>':""}</div><div class="pat"><i style="width:${c.pat*100}%"></i></div></div><img class="who" src="img/c_${c.r.img||c.r.id}.webp" alt="${c.r.n}">`;
+  setHTML(d, `<div class="bubble">${crowd?"":talk?`<div class="say">${c.r.say}</div>`:`<div class="nm">${c.r.t!=="n"?`<span class="badge">${UI(c.r.t)}</span> `:""}${c.r.n}</div>`}<div class="ord">${Object.keys(c.fil).map(k=>`<span><img class="ico" src="img/f_${k}.webp" alt="">${c.fil[k]}</span>`).join("")}${c.dr?`<span><img class="ico" src="img/k_${c.dr}.webp" alt="${DRK[c.dr].n}"></span>`:""}</div><div class="tops">${crowd&&c.r.t!=="n"?UI(c.r.t):""}${c.top.filter(t=>t!=="sauce").map(t=>crowd?`<img class="ico" src="img/t_${t}.webp" alt="${TOP[t].n}">`:`<span class="tag">${TOP[t].n}</span>`).join("")}${c.r.t==="gour"&&!crowd?'<span class="tag">완벽만</span>':""}</div><div class="pat"><i style="width:${c.pat*100}%"></i></div></div><img class="who" src="img/c_${c.r.img||c.r.id}.webp" alt="${c.r.n}">`);
   d.addEventListener("pointerdown",()=>tapCust(i));c.el=d;put();
   if(c.anim){c.anim=false;requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove("enter")))}});
 }
@@ -231,7 +242,7 @@ const GI=[0,1,2,3,4,5,6].map(k=>{const i=new Image();i.src=`img/g${k}.webp`;retu
 function drawBox(){sizeBox();cx.clearRect(0,0,cv.width,cv.height);
  if(!G||!G.box)return;const B=IMG.ball;ballPos(G.box.balls.length).forEach(([x,y,r])=>{if(B.complete&&B.naturalWidth)cx.drawImage(B,x-r,y-r,r*2,r*2);else{cx.fillStyle="#d98b35";cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}})}
 function redrawBox(){drawBox()}
-function clearBox(){G.box=null;drawBox();$("boxMsg").innerHTML="손님을 누르면<br>상자에 담아요";$("serveBtn").disabled=true;renderMeters();renderDrk()}
+function clearBox(){G.box=null;drawBox();setHTML($("boxMsg"), "손님을 누르면<br>상자에 담아요");$("serveBtn").disabled=true;renderMeters();renderDrk()}
 function renderMeters(){document.querySelectorAll(".tc").forEach(c=>{const k=c.dataset.t,a=G&&G.box?G.box.amt[k]:0;c.querySelector(".m i").style.width=Math.min(100,a/2)+"%";
  const cu=G&&G.box?G.c[G.box.ci]:null;c.classList.toggle("req",!!(cu&&cu.top.includes(k)))})}
 const bw=$("boxWrap");
@@ -265,30 +276,30 @@ function serve(){
    const tail=allDone?"이 지역 단골을 다 모았어요":open.length<5?"새 손님이 올 수 있어요":"";
    setTimeout(()=>banner(`${UI("star")} ${c.r.n} 단골 완성!`+(tail?" "+tail:"")),600)}}
  const R=[["e3","이게 뭐예요"],["e2","그럭저럭"],["e1","맛있어요"],["e0","최고예요!"]][st];
- const el=c.el;el.querySelector(".bubble").innerHTML=`<div class="re"><img src="img/${R[0]}.webp" alt="">${R[1]} ${STAR(st)}</div>`;c.leaving=true;c.html=el.innerHTML;el.classList.add("leave");pop(el,`+${got}`+(G.fever?" ×2":"")+(tipN>0&&!RD?` · 팁 ${tipN}`:""));flyCoin(el);
+ const el=c.el;setHTML(el.querySelector(".bubble"), `<div class="re"><img src="img/${R[0]}.webp" alt="">${R[1]} ${STAR(st)}</div>`);c.leaving=true;c.html=[...el.childNodes].map(n=>n.cloneNode(true));el.classList.add("leave");pop(el,`+${got}`+(G.fever?" ×2":"")+(tipN>0&&!RD?` · 팁 ${tipN}`:""));flyCoin(el);
  const i=b.ci;setTimeout(()=>{if(G&&G.c[i]===c){G.c[i]=null;renderC()}},1200);
  clearBox();renderTop();sfx(st>=2?"coin":"bad");checkAch();if(G.tut)tutEnd()
 }
 function leave(c,i){const el=c.el;c.leaving=true;sfx("bad");if(c.r===CRIT)banner(IC("c_crit")+" 평론가가 기다리다 떠났어요");
- if(el){el.querySelector(".bubble").innerHTML='<div class="re"><img src="img/e3.webp" alt="">너무 늦어요…</div>';c.html=el.innerHTML;el.classList.add("leave")}
+ if(el){setHTML(el.querySelector(".bubble"), '<div class="re"><img src="img/e3.webp" alt="">너무 늦어요…</div>');c.html=[...el.childNodes].map(n=>n.cloneNode(true));el.classList.add("leave")}
  setTimeout(()=>{if(G&&G.c[i]===c){G.c[i]=null;renderC()}},1200)}
 function renderTray(){const t=$("tray");t.querySelectorAll(".b").forEach(e=>e.remove());
- G.tray.forEach((b,i)=>{const d=document.createElement("div");d.className="b"+(b.q===4?" p":"");d.innerHTML=`<i style="background:${FIL[b.f].c}"></i>`;
+ G.tray.forEach((b,i)=>{const d=document.createElement("div");d.className="b"+(b.q===4?" p":"");setHTML(d, `<i style="background:${FIL[b.f].c}"></i>`);
   d.addEventListener("pointerdown",()=>{if(paused)return;G.tray.splice(i,1);renderTray()});t.insertBefore(d,$("trayN"))});
  $("trayN").textContent=G.tray.length;t.classList.toggle("many",G.tray.length>24);
  document.querySelectorAll(".cust").forEach((d,i)=>{const c=G.c[i];if(c&&!c.leaving&&!(G.box&&G.box.ci===i))d.classList.toggle("can",canFill(c))})}
-function renderCombo(){$("combo").innerHTML=G.fever?`${UI("fire")} ${Math.ceil(G.fever)}`:G.fv>1?`${UI("fire")} ${G.fv}/${FEV}`:""}
+function renderCombo(){setHTML($("combo"), G.fever?`${UI("fire")} ${Math.ceil(G.fever)}`:G.fv>1?`${UI("fire")} ${G.fv}/${FEV}`:"")}
 let dayH="";
-function renderTop(){const dh=D()+"일차"+(RD?" 다시":"")+(G&&G.ev?" "+IC(G.ev.e):"");if(dh!==dayH)$("day").innerHTML=dayH=dh;$("area").textContent=AR().n;$("stage").textContent=stage().n;$("coins").textContent=S.coins;
+function renderTop(){const dh=D()+"일차"+(RD?" 다시":"")+(G&&G.ev?" "+IC(G.ev.e):"");if(dh!==dayH)setHTML($("day"), dayH=dh);$("area").textContent=AR().n;$("stage").textContent=stage().n;$("coins").textContent=S.coins;
  $("timeI").style.width=(G?Math.max(0,G.t)/DAY_LEN*100:100)+"%";$("goalI").style.width=(G?Math.min(100,G.earn/goal()*100):0)+"%"}
 function pop(el,txt){const _n=performance.now();if(POPT[txt]&&_n-POPT[txt]<700)return;POPT[txt]=_n;const r=el.getBoundingClientRect();const p=document.createElement("div");p.className="pop";p.textContent=txt;
  p.style.left=Math.max(75,Math.min(innerWidth-75,r.left+r.width/2))+"px";p.style.top=(r.top+r.height/3)+"px";p.style.transform="translate(-50%,0)";document.body.appendChild(p);
  requestAnimationFrame(()=>{p.style.transform="translate(-50%,-30px)";p.style.opacity="0"});setTimeout(()=>p.remove(),850)}
-function flyCoin(el){const a=el.getBoundingClientRect(),b=$("coins").getBoundingClientRect();const p=document.createElement("div");p.className="pop";p.innerHTML='<span class="coin"></span>';
+function flyCoin(el){const a=el.getBoundingClientRect(),b=$("coins").getBoundingClientRect();const p=document.createElement("div");p.className="pop";setHTML(p, '<span class="coin"></span>');
  p.style.left=(a.left+a.width/2)+"px";p.style.top=(a.top+a.height/2)+"px";document.body.appendChild(p);
  requestAnimationFrame(()=>{p.style.transform=`translate(${b.left-a.left-a.width/2}px,${b.top-a.top-a.height/2}px)`});setTimeout(()=>p.remove(),800)}
 let bt=0,bq=[];function banner(t){bq.push(t);if(bq.length>6)bq.splice(1,1);if(bq.length===1)showB()}
-function showB(){const b=$("banner");b.innerHTML=bq[0];b.style.display="block";clearTimeout(bt);bt=setTimeout(()=>{bq.shift();if(bq.length)showB();else b.style.display="none"},1900)}
+function showB(){const b=$("banner");setHTML(b, bq[0]);b.style.display="block";clearTimeout(bt);bt=setTimeout(()=>{bq.shift();if(bq.length)showB();else b.style.display="none"},1900)}
 
 // 1일차 따라 하기: 손님 한 명만, 시간은 멈춘 채로 누를 곳을 하나씩 알려 줘요
 function tutStart(){G.tut={};const c=newCust();c.r=REGS[1];c.n=4;c.fil={oct:4};c.top=["sauce"];c.dr=null;G.c[0]=c;selF="oct";selT="sauce";renderC();paused=false;$("tut").classList.add("show");tutUI()}
@@ -354,38 +365,38 @@ function endDay(){
  const before=stage().n;S.stars+=gain;const after=stage().n;
  if(RP){if(has(S.ds,RP)||st===3)S.ds[RP]=Math.max(has(S.ds,RP)?S.ds[RP]:0,st)}else S.ds[S.day]=st;
  $("endT").textContent=RP?`${RP}일차 다시 하기 · ${AR().n}`:`${S.day}일차 마감 · ${AR().n}`;
- $("endS").innerHTML=`<div class="stars">${STAR(st,3)}</div>${RP?`<p><b>${gain?`${UI("star")} +${gain} 더 모았어요!`:"지난 기록보다 별이 많아야 더 모여요"}</b></p>`:""}<p>번 코인 <span class="coin"></span> ${G.earn} / 목표 ${g}</p>${wage?`<p>알바비 -${wage} (번 코인에서 빠졌어요)</p>`:""}<p>손님 ${G.served}명 · 놓친 손님 ${G.lost}명 · 최고 연속 완벽 ${G.best}</p>${before!==after?`<p><b>${IC("v_busy")} ${after}(으)로 성장했어요!</b>${after==="가게"?" 손님 자리 +1":""}</p>`:""}${G.ev?`<p>${IC(G.ev.e)} ${G.ev.n}</p>`:""}${misHTML()}<p style="opacity:.7">모은 별 ${S.stars} · 출석 ${S.att.n}일째</p>`;
+ setHTML($("endS"), `<div class="stars">${STAR(st,3)}</div>${RP?`<p><b>${gain?`${UI("star")} +${gain} 더 모았어요!`:"지난 기록보다 별이 많아야 더 모여요"}</b></p>`:""}<p>번 코인 <span class="coin"></span> ${G.earn} / 목표 ${g}</p>${wage?`<p>알바비 -${wage} (번 코인에서 빠졌어요)</p>`:""}<p>손님 ${G.served}명 · 놓친 손님 ${G.lost}명 · 최고 연속 완벽 ${G.best}</p>${before!==after?`<p><b>${IC("v_busy")} ${after}(으)로 성장했어요!</b>${after==="가게"?" 손님 자리 +1":""}</p>`:""}${G.ev?`<p>${IC(G.ev.e)} ${G.ev.n}</p>`:""}${misHTML()}<p style="opacity:.7">모은 별 ${S.stars} · 출석 ${S.att.n}일째</p>`);
  RD=0;if(!RP)S.day++;const nw=RP?[]:grantUnl(1),nx=nextUnl();$("endS").querySelector(".stars").insertAdjacentHTML("afterend",(nw.length?`<p style="color:#c0392b"><b>${UI("star")} 새로 열렸어요: ${nw.map(unlName).join(" · ")}</b></p>`:"")+(nx?`<p style="opacity:.7">다음 해금 ${nx[0]}일차 · ${unlName(nx[1])}</p>`:""));G=null;backup();save();tab="shop";renderTabs();$("ovEnd").classList.add("show");
 }
 const TABS=[["shop","상점"],["past","지난 날"],["deco","꾸미기"],["area","지역"],["dex","도감"],["ach","업적"]];
-function renderTabs(){$("tabs").innerHTML=`<span class="have" aria-label="가진 코인"><span class="coin"></span> ${S.coins}</span>`+TABS.map(t=>`<button class="tab${t[0]===tab?" on":""}" data-k="${t[0]}">${t[1]}</button>`).join("");
+function renderTabs(){setHTML($("tabs"), `<span class="have" aria-label="가진 코인"><span class="coin"></span> ${S.coins}</span>`+TABS.map(t=>`<button class="tab${t[0]===tab?" on":""}" data-k="${t[0]}">${t[1]}</button>`).join(""));
  $("tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.k;renderTabs()});
  const B=$("tabBody");
  const item=(key,n,d,c,ok,act,label,im)=>`<div class="it">${im?PIC(im):""}<div><b>${n}</b><small>${d}</small></div><button data-key="${key}" ${ok?"":"disabled"}>${label||'<span class="coin"></span> '+c}</button></div>`;
  if(tab==="shop"){
   const lk=t=>(t.s||0)>S.stars,tl=(t,auto)=>item(t.k,t.n,auto?`${t.d} · 하루 알바비 ${t.w}`:t.d,t.c,auto&&S.own[t.k]?1:!S.own[t.k]&&!lk(t)&&S.coins>=t.c,0,S.own[t.k]?(auto?(S.off[t.k]?"꺼짐":"켜짐"):"보유"):lk(t)?`${UI("star")} ${t.s}`:0,TPIC(t.k));
-  B.innerHTML=`<div class="sec">도구</div><div class="grid">${TOOLS.filter(t=>!t.need||S.own[t.need]||S.own[t.k]).map(t=>tl(t)).join("")}</div>
+  setHTML(B, `<div class="sec">도구</div><div class="grid">${TOOLS.filter(t=>!t.need||S.own[t.need]||S.own[t.k]).map(t=>tl(t)).join("")}</div>
   <div class="sec">자동화 · 산 뒤에 누르면 켜고 꺼요</div><div class="grid">${AUTO.filter(t=>!t.need||S.own[t.need]||S.own[t.k]).map(t=>tl(t,1)).join("")}</div>
   <div class="sec">속재료 · 하루 지날 때마다 열려요</div><div class="grid">${Object.keys(FIL).filter(k=>FIL[k].cost).map(k=>item(k,FIL[k].n,"새 주문이 생겨요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차","f_"+k)).join("")}</div>
   <div class="sec">음료</div><div class="grid">${Object.keys(DRK).map(k=>item(k,DRK[k].n,"음료 주문이 생겨요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차","k_"+k)).join("")}</div>
-  <div class="sec">토핑</div><div class="grid">${Object.keys(TOP).filter(k=>TOP[k].cost).map(k=>item(k,TOP[k].n,"코인을 더 받아요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차","t_"+k)).join("")}</div>`;
+  <div class="sec">토핑</div><div class="grid">${Object.keys(TOP).filter(k=>TOP[k].cost).map(k=>item(k,TOP[k].n,"코인을 더 받아요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차","t_"+k)).join("")}</div>`);
   B.querySelectorAll("button[data-key]").forEach(b=>{if(S.off[b.dataset.key])b.style.cssText="background:#d8cfc0;color:#6b5a48"});B.querySelectorAll("button[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key,au=AUTO.find(x=>x.k===k);if(au&&S.own[k]){if(S.off[k])delete S.off[k];else S.off[k]=true;save();renderTabs();return}const t=TOOLS.find(x=>x.k===k)||au;if(t&&(t.s||0)>S.stars)return;const c=t?t.c:FIL[k]?FIL[k].cost:DRK[k]?DRK[k].cost:TOP[k].cost;if(S.own[k]||S.coins<c)return;S.coins-=c;S.own[k]=true;save();renderTabs()})}
  if(tab==="deco"){
-  B.innerHTML=`<div class="sec">천막 색</div><div class="grid">${AWN.map(a=>item("aw_"+a.k,a.n,"",a.cost,S.own["aw_"+a.k]?S.awn!==a.k:S.coins>=a.cost,0,S.awn===a.k?"사용 중":S.own["aw_"+a.k]?"쓰기":0,"w_"+a.k)).join("")}</div>
-  <div class="sec">장식 (하나마다 손님이 3% 더 기다려요)</div><div class="grid">${DECO.map(d=>item("de_"+d.k,d.n,"가게에 놓여요",d.cost,!S.own["de_"+d.k]&&S.coins>=d.cost,0,S.own["de_"+d.k]?"보유":0,"d_"+d.k)).join("")}</div>`;
+  setHTML(B, `<div class="sec">천막 색</div><div class="grid">${AWN.map(a=>item("aw_"+a.k,a.n,"",a.cost,S.own["aw_"+a.k]?S.awn!==a.k:S.coins>=a.cost,0,S.awn===a.k?"사용 중":S.own["aw_"+a.k]?"쓰기":0,"w_"+a.k)).join("")}</div>
+  <div class="sec">장식 (하나마다 손님이 3% 더 기다려요)</div><div class="grid">${DECO.map(d=>item("de_"+d.k,d.n,"가게에 놓여요",d.cost,!S.own["de_"+d.k]&&S.coins>=d.cost,0,S.own["de_"+d.k]?"보유":0,"d_"+d.k)).join("")}</div>`);
   B.querySelectorAll("button[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key;
    if(k.startsWith("aw_")){const a=AWN.find(x=>"aw_"+x.k===k);if(!S.own[k]){if(S.coins<a.cost)return;S.coins-=a.cost;S.own[k]=true}S.awn=a.k}
    else{const d=DECO.find(x=>"de_"+x.k===k);if(S.own[k]||S.coins<d.cost)return;S.coins-=d.cost;S.own[k]=true}
    save();renderTabs()})}
  if(tab==="area"){
-  B.innerHTML=`<div class="grid">${AREAS.map(a=>{const own=S.own["ar_"+a.k];return item("ar_"+a.k,a.n,`코인 ×${a.mult}`,0,own&&S.area!==a.k,0,S.area===a.k?"여기서 장사 중":own?"가기":unlDay("ar_"+a.k)+"일차","bg_"+a.k)}).join("")}</div>`;
+  setHTML(B, `<div class="grid">${AREAS.map(a=>{const own=S.own["ar_"+a.k];return item("ar_"+a.k,a.n,`코인 ×${a.mult}`,0,own&&S.area!==a.k,0,S.area===a.k?"여기서 장사 중":own?"가기":unlDay("ar_"+a.k)+"일차","bg_"+a.k)}).join("")}</div>`);
   B.querySelectorAll("button[data-key]").forEach(b=>b.onclick=()=>{const a=AREAS.find(x=>"ar_"+x.k===b.dataset.key);
    if(!S.own["ar_"+a.k])return;S.area=a.k;save();renderTabs()})}
  if(tab==="past"){const L=[];for(let d=S.day-1;d>=Math.max(1,S.day-60);d--)L.push(d);
-  B.innerHTML=L.length?`<div class="sec">별 3개를 못 받은 날은 다시 할 수 있어요 · 늘어난 별만큼 더 모이고 코인은 절반만 받아요</div><div class="grid">${L.map(d=>{const k=has(S.ds,d),v=k?S.ds[d]:0;return `<div class="it"><div><b>${d}일차</b><small>${k?STAR(v,3):"기록 없음"}</small></div><button data-day="${d}" ${k&&v>=3?"disabled":""}>${k&&v>=3?"완료":"다시 하기"}</button></div>`}).join("")}</div>`:'<p style="opacity:.7">아직 지난 날이 없어요</p>';
+  setHTML(B, L.length?`<div class="sec">별 3개를 못 받은 날은 다시 할 수 있어요 · 늘어난 별만큼 더 모이고 코인은 절반만 받아요</div><div class="grid">${L.map(d=>{const k=has(S.ds,d),v=k?S.ds[d]:0;return `<div class="it"><div><b>${d}일차</b><small>${k?STAR(v,3):"기록 없음"}</small></div><button data-day="${d}" ${k&&v>=3?"disabled":""}>${k&&v>=3?"완료":"다시 하기"}</button></div>`}).join("")}</div>`:'<p style="opacity:.7">아직 지난 날이 없어요</p>');
   B.querySelectorAll("button[data-day]").forEach(b=>b.onclick=()=>{const d=b.dataset.day|0;if(d<1||d>=S.day||(has(S.ds,d)&&S.ds[d]>=3))return;$("ovEnd").classList.remove("show");RD=d;startDay()})}
- if(tab==="dex")B.innerHTML=dexHTML();
- if(tab==="ach")B.innerHTML=achHTML();
+ if(tab==="dex")setHTML(B, dexHTML());
+ if(tab==="ach")setHTML(B, achHTML());
 }
 const achHTML=()=>`<div class="grid">${ACH.map(a=>`<div class="it">${PIC("m_"+a.k).replace("pc",S.ach[a.k]?"pc":"pc off")}<div><b>${a.n}</b><small>${a.d} · <span class="nw"><span class="coin"></span> ${a.r}</span></small></div><button disabled>${S.ach[a.k]?"완료":Math.min(a.v(S.st),a.m)+"/"+a.m}</button></div>`).join("")}</div>`;
 function dexHTML(){return AREAS.map(a=>{const open=S.own["ar_"+a.k],cur=S.area;
@@ -399,11 +410,11 @@ $("bNext").onclick=()=>{$("ovEnd").classList.remove("show");RD=0;startDay()};
 const goNew=()=>{RD=0;$("ovNew").classList.remove("show");S=fresh();try{localStorage.removeItem(BKEY)}catch(e){}save();$("ovTitle").classList.remove("show");startDay()};
 $("bNew").onclick=()=>{if(load())$("ovNew").classList.add("show");else goNew()};$("bNewY").onclick=goNew;$("bNewN").onclick=()=>$("ovNew").classList.remove("show");
 $("bCont").onclick=()=>{const s=load();if(!s)return;RD=0;S=s;grantUnl();save();$("ovTitle").classList.remove("show");startDay()};
-$("bDex0").onclick=()=>{const s=load();if(s)S=s;$("dexBody").innerHTML=dexHTML();$("ovDex").classList.add("show")};
+$("bDex0").onclick=()=>{const s=load();if(s)S=s;setHTML($("dexBody"), dexHTML());$("ovDex").classList.add("show")};
 $("bDexX").onclick=()=>$("ovDex").classList.remove("show");
 let helpP=false;$("bHow").onclick=()=>{helpP=true;$("ovPause").classList.remove("show");$("ovHelp").classList.add("show")};
 $("bHelp").onclick=()=>{if(helpP){helpP=false;$("ovHelp").classList.remove("show");$("ovPause").classList.add("show");return}try{localStorage.setItem(HKEY,"1")}catch(e){}$("ovHelp").classList.remove("show");paused=false;if(G)intro()};
-$("pauseBtn").onclick=()=>{if(!G||paused)return;paused=true;$("pMis").innerHTML=misHTML();$("ovPause").classList.add("show")};
+$("pauseBtn").onclick=()=>{if(!G||paused)return;paused=true;setHTML($("pMis"), misHTML());$("ovPause").classList.add("show")};
 $("bResume").onclick=()=>{$("ovPause").classList.remove("show");paused=false;if(SND.bgm)bgmStart()};
 $("bQuit").onclick=()=>{RD=0;$("tut").classList.remove("show");$("ovPause").classList.remove("show");G=null;$("ovTitle").classList.add("show");titleBtns()};
 // 화면 비율 맞추기: 너무 작거나 큰 화면(분할 화면·폴드·태블릿)은 통째로 줄이거나 키워서 비율이 안 깨지게 해요
@@ -421,7 +432,7 @@ addEventListener("pointerdown",tryLock,{once:true,capture:true});
 const onPort=()=>{if(portQ.matches)window.onAppPause();else if(G)buildGrill()};
 if(portQ.addEventListener)portQ.addEventListener("change",onPort);else portQ.addListener(onPort);
 addEventListener("resize",()=>{if(G&&!portQ.matches)buildGrill()});
-window.onAppPause=()=>{if(AC&&AC.state==="running")AC.suspend().catch(()=>{});if(G&&!paused){paused=true;$("pMis").innerHTML=misHTML();$("ovPause").classList.add("show")}};
+window.onAppPause=()=>{if(AC&&AC.state==="running")AC.suspend().catch(()=>{});if(G&&!paused){paused=true;setHTML($("pMis"), misHTML());$("ovPause").classList.add("show")}};
 document.addEventListener("visibilitychange",()=>{if(document.hidden)window.onAppPause()});
 window.onBackKey=()=>{if(window.AppInfo&&AppInfo.close())return true;
  for(const id of ["ovBak","ovNew","ovDex","ovHelp"])if($(id).classList.contains("show")){if(id==="ovHelp")$("bHelp").click();else $(id).classList.remove("show");return true}

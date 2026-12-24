@@ -51,7 +51,10 @@ function shop(o,log){
    if((t.need&&!S.own[t.need])||(t.s||0)>S.stars)continue;
    if(S.coins<t.c)return;                       // 다음에 살 것을 정해 두고 모은다
    renderTabs();const b=$("tabBody").querySelector(`button[data-key="${k}"]`);if(!b||b.disabled)continue;
-   b.click();if(S.own[k]){log.buy[k]=S.day-1;any=true;break}}}
+   b.click();if(S.own[k]){log.buy[k]=S.day-1;any=true;break}}
+  if(!any&&typeof REC!=="undefined"){                // 상점을 다 샀으면 비법 연구: 싼 것부터
+   renderTabs();const L=REC.filter(x=>rl(x.k)<RMAX).sort((a,b)=>rl(a.k)-rl(b.k)),b=L[0]&&$("tabBody").querySelector(`button[data-key="${L[0].k}"]`);
+   if(b&&!b.disabled){const v=rl(L[0].k);b.click();if(rl(L[0].k)>v){log.rec=(log.rec||0)+1;log.recDay=S.day-1;any=true}}}}
 }
 /* 숨은 타이머: 게임 안 시간으로 돌린다 */
 let VT=0,TQ=[];
@@ -119,7 +122,7 @@ function play(o){
 for(const k in SFX)SFX[k]=[];
 const names={};for(const t of [...TOOLS,...AUTO])names[t.k]=[t.n,t.c,t.s||0];
 const state=()=>G?`${S.day}일차 ${Math.round(G.t)}초 번돈${G.earn} 손님${G.c.filter(Boolean).length} 쟁반${G.tray.length}`:"none";
-return{play,names,unl:UNL,state};})();
+return{play,names,unl:UNL,state,recMax:typeof REC==="undefined"?0:REC.length*RMAX};})();
 """
 
 
@@ -155,7 +158,7 @@ def run(A):
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html')
         pg.wait_for_function('window.__T')
-        info = pg.evaluate('({names:__T.names,unl:__T.unl})')
+        info = pg.evaluate('({names:__T.names,unl:__T.unl,recMax:__T.recMax})')
         for i, o in enumerate(jobs):
             res.append(pg.evaluate('o=>__T.play(o)', o))
             if i % 10 == 0: print(f'{i}/{len(jobs)} {time.time() - t0:.0f}초', file=sys.stderr, flush=True)
@@ -209,7 +212,9 @@ def report(D, A, base=None):
         print(f'| {n} | {c:,} | {need or "-"} | ' + ' | '.join(row) + ' |')
     skip = [] if A.auto else [k for k in D['names'] if k.startswith('a_') or k == 'helper']
     for s, rs in by.items():
-        done = [max(r['buy'].values()) for r in rs if len(r['buy']) == len(D['names']) - len(skip)]
+        rm = D.get('recMax', 0)
+        if rm: print(f"비법 연구({SKN[s]}): {last}일차까지 {st.median([r.get('rec', 0) for r in rs]):.0f}/{rm}단계")
+        done = [max([*r['buy'].values(), r.get('recDay', 0)]) for r in rs if len(r['buy']) == len(D['names']) - len(skip) and r.get('rec', 0) >= rm]
         if len(done) * 2 > len(rs):
             d = st.median(done); notes.append(f'{SKN[s]}: {d:.0f}일차쯤 상점을 다 사서 그 뒤로는 코인 쓸 곳이 없어요 ({last}일차에 {st.median([r["days"][-1]["left"] for r in rs]):,.0f}코인 남음)')
         if any('bad' in r for r in rs): notes.append(f'봇의 살 목록에 게임에 없는 물건이 있어요: {rs[0].get("bad")}')

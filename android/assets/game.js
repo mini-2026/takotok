@@ -28,6 +28,10 @@ const AUTO=[{k:"a_burn",w:10,n:"청소 알바",d:"탄 칸을 바로 치워요",c
  {k:"a_top",w:35,n:"토핑 알바",d:"주문한 토핑을 뿌려요",c:3200,s:24,need:"a_sauce"},{k:"a_box",w:60,n:"포장 알바",d:"준비된 주문을 상자에 담아요",c:4500,s:34},
  {k:"a_serve",w:90,n:"계산 알바",d:"다 된 상자를 내줘요",c:7000,s:44,need:"a_box"}];
 const on=k=>!!(S.own[k]&&!S.off[k]);
+// 비법 연구: 상점을 다 산 뒤에도 코인을 쓸 곳. 단계마다 값이 1.45배씩 올라요
+const REC=[{k:"r_dough",n:"비법 반죽",d:"손님이 내는 코인 +3%",im:"ball"},{k:"r_sauce",n:"비법 소스",d:"팁 +6%",im:"t_sauce"},{k:"r_wait",n:"시원한 대기석",d:"손님이 2% 더 기다려요",im:"s_seat"}];
+const RMAX=10,RSTAR=30,rl=k=>S.rec[k]|0,rCost=k=>Math.round(3000*Math.pow(1.45,rl(k))/100)*100;
+const wageNow=()=>AUTO.filter(t=>on(t.k)).reduce((a,t)=>a+t.w,0);
 const AWN=[{k:"red",n:"빨강 천막",c:"#c0392b",cost:0},{k:"blue",n:"남색 천막",c:"#2e4a8b",cost:100},{k:"green",n:"초록 천막",c:"#4fb36a",cost:100},{k:"pink",n:"분홍 천막",c:"#f28bb5",cost:150}];
 const DECO=[{k:"lamp",n:"등불",e:"🏮",cost:200},{k:"plant",n:"화분",e:"🪴",cost:150},{k:"bell",n:"풍경",e:"🎐",cost:250},{k:"cat",n:"마스코트 고양이",e:"🐈",cost:400}];
 // 라운드(일차)마다 자동으로 열리는 것
@@ -76,7 +80,7 @@ function renderSnd(){setHTML($("sndBtn"), UI(SND.sfx||SND.bgm?"snd1":"snd0"));$(
 const IC=k=>`<img class="ui" src="img/${k}.webp" alt="">`,PIC=k=>`<img class="pc${k.startsWith("bg_")?" bgp":""}" src="img/${k}.webp" alt="">`;
 const TPIC=k=>/^h\d/.test(k)?"s_grill":/^seat/.test(k)?"s_seat":"s_"+k;
 const UI=k=>`<img class="ui" src="img/u_${k}.webp" alt="">`,STAR=(n,t)=>UI("star").repeat(n)+(t?UI("star0").repeat(t-n):"");
-const fresh=()=>({day:1,coins:0,stars:0,area:"alley",awn:"red",own:{oct:true,sauce:true,aw_red:true,ar_alley:true},dex:{},st:{served:0,sold:0,perf:0,combo:0,days:0,crit:0},ach:{},att:{d:"",n:0},off:{},ds:{},ez:0,fl:0});
+const fresh=()=>({day:1,coins:0,stars:0,area:"alley",awn:"red",own:{oct:true,sauce:true,aw_red:true,ar_alley:true},dex:{},st:{served:0,sold:0,perf:0,combo:0,days:0,crit:0},ach:{},att:{d:"",n:0},off:{},ds:{},rec:{},ez:0,fl:0});
 const load=()=>loadK(KEY)||loadK(BKEY);
 function loadK(key){try{const r=JSON.parse(localStorage.getItem(key));if(!r||typeof r!=="object"||!(r.day>=1))return null;
  const s=fresh();s.day=Math.max(1,Math.min(9999,r.day|0));s.coins=Math.max(0,Math.min(1e9,Math.trunc(+r.coins)||0));s.stars=Math.max(0,Math.min(99999,r.stars|0));
@@ -87,6 +91,7 @@ function loadK(key){try{const r=JSON.parse(localStorage.getItem(key));if(!r||typ
  if(r.ach&&typeof r.ach==="object")for(const a of ACH)if(has(r.ach,a.k)&&r.ach[a.k]===true)s.ach[a.k]=true;
  if(r.att&&typeof r.att==="object"&&typeof r.att.d==="string"&&/^\d{4}-\d\d-\d\d$/.test(r.att.d)){s.att.d=r.att.d;s.att.n=Math.max(0,Math.min(9999,r.att.n|0))}
  if(r.ds&&typeof r.ds==="object")for(let d=Math.max(1,s.day-500);d<s.day;d++)if(has(r.ds,d)){const v=r.ds[d]|0;if(v>=0&&v<=3)s.ds[d]=v}
+ if(r.rec&&typeof r.rec==="object")for(const x of REC)if(has(r.rec,x.k))s.rec[x.k]=Math.max(0,Math.min(RMAX,r.rec[x.k]|0));
  s.ez=Math.max(0,Math.min(4,r.ez|0));s.fl=Math.max(0,Math.min(1,r.fl|0));
  if(AREAS.some(a=>a.k===r.area)&&s.own["ar_"+r.area])s.area=r.area;
  if(AWN.some(a=>a.k===r.awn)&&s.own["aw_"+r.awn])s.awn=r.awn;
@@ -100,7 +105,9 @@ const nextUnl=()=>UNL.find(x=>x[0]>S.day);
 const AR=()=>AREAS.find(a=>a.k===S.area);
 const holes=()=>S.own.h16?16:S.own.h12?12:S.own.h9?9:6;
 const stage=()=>{let r=STAGES[0];for(const x of STAGES)if(S.stars>=x.s)r=x;return r};
-const goal=()=>Math.round((300+Math.min(D()-1,9)*70)*(1+(AR().mult-1)*.5)*(evt()===EVT.busy?.9:evt()===EVT.rain?1.1:1)*(RD?1:1-.15*S.ez)/10)*10;
+// 목표: 10일차까지 빠르게, 그 뒤로는 60일차까지 천천히 올라요. 켜 둔 자동화만큼(알바비 기준, 30까지는 빼고)도 올라요 — 지난 날 다시 하기는 빼고
+const GDAY=10,GAUTO=.01;
+const goal=()=>Math.round((300+Math.min(D()-1,9)*70+Math.min(Math.max(0,D()-10),50)*GDAY)*(RD?1:1+Math.max(0,wageNow()-30)*GAUTO)*(1+(AR().mult-1)*.5)*(evt()===EVT.busy?.9:evt()===EVT.rain?1.1:1)*(RD?1:1-.15*S.ez)/10)*10;
 const fils=()=>Object.keys(FIL).filter(k=>S.own[k]);
 const seats=()=>Math.min(6,stage().seat+(S.own.seat1?1:0)+(S.own.seat2?1:0));
 const drinks=()=>Object.keys(DRK).filter(k=>S.own[k]);
@@ -205,7 +212,7 @@ function newCust(){
  const other=own.filter(k=>k!==fav);
  if(other.length&&Math.random()<.45&&r.t!=="kid"){const o=other[Math.random()*other.length|0],m=2*(1+(Math.random()*(n/2-1)|0));fil[fav]=n-m;fil[o]=m}else fil[fav]=n;
  const ex=extras();const top=["sauce",...(r.t==="kid"?[]:r.t==="gour"?ex:ex.filter(()=>Math.random()<.5))];
- const strict=S.area==="osaka"?.8:1,deco=1+decoN()*.03+(S.own.chair?.15:0);
+ const strict=S.area==="osaka"?.8:1,deco=1+decoN()*.03+(S.own.chair?.15:0)+rl("r_wait")*.02;
  const max=((r.t==="rush"?20:32)+Math.random()*6)*strict*deco;
  const dk=drinks(),dr=dk.length&&Math.random()<.4?dk[Math.random()*dk.length|0]:null;
  return{r,n,fil,top,dr,pat:1,max:r===CRIT?max*1.3:max,born:G.t,anim:true}
@@ -264,7 +271,7 @@ function serve(){
  const dq=c.dr?(b.dr&&b.dr.k===c.dr?b.dr.q:0):1;
  let sc=c.dr?.35*bake+.35*tp+.15*c.pat+.15*dq:.4*bake+.4*tp+.2*c.pat;const st=sc>=.88?3:sc>=.7?2:sc>=.45?1:0;
  const mult=AR().mult,ex=c.top.length-1;
- let pay=(c.n*8+ex*c.n*2+(c.dr&&dq>0?15:0))*mult,tip=pay*.6*sc*(c.r.t==="vip"?3:1);
+ let pay=(c.n*8+ex*c.n*2+(c.dr&&dq>0?15:0))*mult*(1+rl("r_dough")*.03),tip=pay*.6*sc*(c.r.t==="vip"?3:1)*(1+rl("r_sauce")*.06);
  if(c.r.t==="gour"){if(allP&&st===3)pay*=2;else{pay*=.3;tip=0}}
  if(c.r.t==="kid"&&st>=2)tip+=10;
  if(G.ev===EVT.rain)tip*=2;if(c.r===CRIT&&st===3){pay*=3;tip*=3;stat("crit",1)}
@@ -359,7 +366,7 @@ function autoBox(){const c=G.c[G.box.ci];if(!c)return;
  if(c.dr&&on("a_drink"))G.box.dr={k:c.dr,q:1};renderMeters();renderDrk()}
 function endDay(){
  if(G.box&&G.c[G.box.ci])serve();
- paused=true;pour=rub=null;drag.clear();if(G.lost<=2&&G.served>0)mis("nolost",1);if(!RD)stat("days",1);checkAch();const wage=AUTO.filter(t=>on(t.k)).reduce((a,t)=>a+t.w,0);if(wage){G.earn=Math.max(0,G.earn-wage);S.coins=Math.max(0,S.coins-(RD?Math.round(wage/2):wage))}const g=goal(),st=G.earn>=g*1.5?3:G.earn>=g?2:G.earn>=g*.6?1:0;
+ paused=true;pour=rub=null;drag.clear();if(G.lost<=2&&G.served>0)mis("nolost",1);if(!RD)stat("days",1);checkAch();const wage=wageNow();if(wage){G.earn=Math.max(0,G.earn-wage);S.coins=Math.max(0,S.coins-(RD?Math.round(wage/2):wage))}const g=goal(),st=G.earn>=g*1.5?3:G.earn>=g?2:G.earn>=g*.6?1:0;
  const RP=RD,old=RP?(has(S.ds,RP)?S.ds[RP]:2):0,gain=RP?Math.max(0,st-old):st;
  if(!RP){if(st<2){S.fl=0;S.ez=Math.min(4,S.ez+1)}else if(st===3&&S.ez){if(++S.fl>1){S.fl=0;S.ez--}}else S.fl=0}
  const before=stage().n;S.stars+=gain;const after=stage().n;
@@ -376,11 +383,13 @@ function renderTabs(){setHTML($("tabs"), `<span class="have" aria-label="가진 
  if(tab==="shop"){
   const lk=t=>(t.s||0)>S.stars,tl=(t,auto)=>item(t.k,t.n,auto?`${t.d} · 하루 알바비 ${t.w}`:t.d,t.c,auto&&S.own[t.k]?1:!S.own[t.k]&&!lk(t)&&S.coins>=t.c,0,S.own[t.k]?(auto?(S.off[t.k]?"꺼짐":"켜짐"):"보유"):lk(t)?`${UI("star")} ${t.s}`:0,TPIC(t.k));
   setHTML(B, `<div class="sec">도구</div><div class="grid">${TOOLS.filter(t=>!t.need||S.own[t.need]||S.own[t.k]).map(t=>tl(t)).join("")}</div>
-  <div class="sec">자동화 · 산 뒤에 누르면 켜고 꺼요</div><div class="grid">${AUTO.filter(t=>!t.need||S.own[t.need]||S.own[t.k]).map(t=>tl(t,1)).join("")}</div>
+  <div class="sec">자동화 · 산 뒤에 누르면 켜고 꺼요 · 많이 켜면 하루 목표도 올라요</div><div class="grid">${AUTO.filter(t=>!t.need||S.own[t.need]||S.own[t.k]).map(t=>tl(t,1)).join("")}</div>
+  <div class="sec">비법 연구 · 단계마다 효과가 쌓여요</div><div class="grid">${REC.map(x=>{const v=rl(x.k),c=rCost(x.k);return item(x.k,x.n,`${x.d} · ${v}/${RMAX}단계`,c,v<RMAX&&S.stars>=RSTAR&&S.coins>=c,0,v>=RMAX?"완료":S.stars<RSTAR?`${UI("star")} ${RSTAR}`:0,x.im)}).join("")}</div>
   <div class="sec">속재료 · 하루 지날 때마다 열려요</div><div class="grid">${Object.keys(FIL).filter(k=>FIL[k].cost).map(k=>item(k,FIL[k].n,"새 주문이 생겨요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차","f_"+k)).join("")}</div>
   <div class="sec">음료</div><div class="grid">${Object.keys(DRK).map(k=>item(k,DRK[k].n,"음료 주문이 생겨요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차","k_"+k)).join("")}</div>
   <div class="sec">토핑</div><div class="grid">${Object.keys(TOP).filter(k=>TOP[k].cost).map(k=>item(k,TOP[k].n,"코인을 더 받아요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차","t_"+k)).join("")}</div>`);
-  B.querySelectorAll("button[data-key]").forEach(b=>{if(S.off[b.dataset.key])b.style.cssText="background:#d8cfc0;color:#6b5a48"});B.querySelectorAll("button[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key,au=AUTO.find(x=>x.k===k);if(au&&S.own[k]){if(S.off[k])delete S.off[k];else S.off[k]=true;save();renderTabs();return}const t=TOOLS.find(x=>x.k===k)||au;if(t&&(t.s||0)>S.stars)return;const c=t?t.c:FIL[k]?FIL[k].cost:DRK[k]?DRK[k].cost:TOP[k].cost;if(S.own[k]||S.coins<c)return;S.coins-=c;S.own[k]=true;save();renderTabs()})}
+  B.querySelectorAll("button[data-key]").forEach(b=>{if(S.off[b.dataset.key])b.style.cssText="background:#d8cfc0;color:#6b5a48"});B.querySelectorAll("button[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key,au=AUTO.find(x=>x.k===k);
+   if(REC.some(x=>x.k===k)){const c=rCost(k);if(rl(k)>=RMAX||S.stars<RSTAR||S.coins<c)return;S.coins-=c;S.rec[k]=rl(k)+1;save();renderTabs();return}if(au&&S.own[k]){if(S.off[k])delete S.off[k];else S.off[k]=true;save();renderTabs();return}const t=TOOLS.find(x=>x.k===k)||au;if(t&&(t.s||0)>S.stars)return;const c=t?t.c:FIL[k]?FIL[k].cost:DRK[k]?DRK[k].cost:TOP[k].cost;if(S.own[k]||S.coins<c)return;S.coins-=c;S.own[k]=true;save();renderTabs()})}
  if(tab==="deco"){
   setHTML(B, `<div class="sec">천막 색</div><div class="grid">${AWN.map(a=>item("aw_"+a.k,a.n,"",a.cost,S.own["aw_"+a.k]?S.awn!==a.k:S.coins>=a.cost,0,S.awn===a.k?"사용 중":S.own["aw_"+a.k]?"쓰기":0,"w_"+a.k)).join("")}</div>
   <div class="sec">장식 (하나마다 손님이 3% 더 기다려요)</div><div class="grid">${DECO.map(d=>item("de_"+d.k,d.n,"가게에 놓여요",d.cost,!S.own["de_"+d.k]&&S.coins>=d.cost,0,S.own["de_"+d.k]?"보유":0,"d_"+d.k)).join("")}</div>`);

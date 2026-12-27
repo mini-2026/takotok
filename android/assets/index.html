@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#14162c">
 <meta name="color-scheme" content="only light">
-<meta name="app-version" content="1.2.29">
+<meta name="app-version" content="1.2.30">
 <title>타코톡톡</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/g7.webp">
@@ -251,8 +251,8 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 #ovPause .set,#ovGive .set{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:10px 0 4px}#ovPause .set .btn,#ovGive .set .btn{margin:0;min-height:44px;padding:6px 4px;white-space:nowrap;grid-column:span 2}#ovPause #bResume,#ovPause #bGive{grid-column:span 3}#ovGive .card{width:min(480px,94vw)}#gvP{word-break:keep-all}
 /* 마감 창 위에서도 버전 글자가 읽히게 진갈색 테두리만 둘러요 (색·크기·자리는 공통 그대로) */
 /* 게임 중에는 버전 표시를 숨겨요 (처음 화면·일시정지·마감 창에서만 보임) */
-body:not(:has(.ov.show)) #ver{display:none!important}
-body:has(#ovEnd.show) #ver{text-shadow:-1px 0 #4a2c17,1px 0 #4a2c17,0 -1px #4a2c17,0 1px #4a2c17,-1px -1px #4a2c17,1px 1px #4a2c17,1px -1px #4a2c17,-1px 1px #4a2c17!important}
+body:not(:has(.ov.show)) #ver,body:has(#ovEnd.show) #ver,body:has(#ovDex.show) #ver,body:has(#ovHelp.show) #ver{display:none!important}
+#ovDex .card{display:flex;flex-direction:column;overflow:hidden}#dexBody{flex:1;min-height:0;overflow:auto}#bDexX{flex:none;align-self:center}@media(max-height:340px){#ovHelp .hg img{max-height:27vh}#ovHelp .btn{margin-top:4px}}.dex b{word-break:keep-all}.it .nw{white-space:nowrap}
 .gv{display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px 0 8px;word-break:keep-all}.gv img{width:52px;height:52px;object-fit:contain}.gv b{font-size:14px}.gv span{font-size:12px;opacity:.8}
 .ec .mis{text-align:left;margin-top:6px}.ec .mis p{margin:2px 4px;font-size:12px}
 .ec .tabs{gap:5px;justify-content:flex-start}.ec .tab{flex:1}@media(max-width:680px){.ec .tabs{gap:3px}.ec .tab{padding:4px 2px;font-size:12px}}.ec .it small{display:block;line-height:1.3}.ec .it button{min-width:54px}
@@ -306,7 +306,7 @@ body:has(#ovEnd.show) #ver{text-shadow:-1px 0 #4a2c17,1px 0 #4a2c17,0 -1px #4a2c
 </div></div>
 <div class="ov" id="ovDex"><div class="card"><h2>단골 도감</h2><div id="dexBody"></div><button class="btn" id="bDexX">닫기</button></div></div>
 
-<script src="config.js?v=1.2.29"></script>
-<script src="app-info.js?v=1.2.29"></script>
-<script src="game.js?v=1.2.29"></script>
+<script src="config.js?v=1.2.30"></script>
+<script src="app-info.js?v=1.2.30"></script>
+<script src="game.js?v=1.2.30"></script>
 </body></html>

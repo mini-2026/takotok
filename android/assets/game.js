@@ -406,7 +406,7 @@ function endDay(){
  if(!RP){if(st<2){S.fl=0;S.ez=Math.min(4,S.ez+1)}else if(st===3&&S.ez){if(++S.fl>1){S.fl=0;S.ez--}}else S.fl=0}
  const before=stage().n;S.stars+=gain;const after=stage().n;
  if(RP){if(has(S.ds,RP)||st===3)S.ds[RP]=Math.max(has(S.ds,RP)?S.ds[RP]:0,st)}else S.ds[S.day]=st;
- $("endT").textContent=RP?`${RP}일차 다시 하기 · ${AR().n}`:`${S.day}일차 마감 · ${AR().n}`;
+ $("bNext").textContent="다음 날";$("endT").textContent=RP?`${RP}일차 다시 하기 · ${AR().n}`:`${S.day}일차 마감 · ${AR().n}`;
  setHTML($("endS"), `<div class="stars">${STAR(st,3)}</div>${RP?`<p><b>${gain?`${UI("star")} +${gain} 더 모았어요!`:"지난 기록보다 별이 많아야 더 모여요"}</b></p>`:""}<div class="eg"><span>번 코인</span><b><span class="coin"></span> ${G.earn} <small>/ 목표 ${g}</small></b></div><div class="es">${[["손님",G.served+"명"],["놓친 손님",G.lost+"명"],["연속 완벽",G.best+"번"],["알바비",wage?"-"+wage:"0"]].map(x=>`<p><span>${x[0]}</span><b>${x[1]}</b></p>`).join("")}</div>${rvHTML()}${before!==after?`<p><b>${IC("v_busy")} ${after}(으)로 성장했어요!</b>${after==="가게"?" 손님 자리 +1":""}</p>`:""}${G.ev?`<p>${IC(G.ev.e)} ${G.ev.n}</p>`:""}${misHTML()}`);
  RD=0;if(!RP)S.day++;const nw=RP?[]:grantUnl(1),nx=nextUnl();$("endS").querySelector(".stars").insertAdjacentHTML("afterend",(nw.length?`<p style="color:#c0392b"><b>${UI("star")} 새로 열렸어요: ${nw.map(unlName).join(" · ")}</b></p>`:"")+(nx?`<p style="opacity:.7">다음 해금 ${nx[0]}일차 · ${unlName(nx[1])}</p>`:""));G=null;backup();save();tab="shop";renderTabs();$("ovEnd").classList.add("show");fitEnd()}
 // 마감 화면 왼쪽: 다 안 보이면 줄 간격·별을 줄이고, 그래도 넘치면 스크롤
@@ -464,6 +464,11 @@ $("bResume").onclick=()=>{$("ovPause").classList.remove("show");paused=false;if(
 // 포기하기: 확인 창에서 처음 화면으로 나가요. 오늘 장사는 저장 전으로 돌아가요
 $("bGive").onclick=()=>{if(!G)return;$("gvP").textContent=RD?`${RD}일차 다시 하기를 그만둬요. 전에 받은 별은 그대로예요`:`오늘 번 코인은 저장되지 않아요. 다음에 ${S.day}일차부터 다시 해요`;$("ovPause").classList.remove("show");$("ovGive").classList.add("show")};
 $("bGiveN").onclick=()=>{$("ovGive").classList.remove("show");$("ovPause").classList.add("show")};
+// 포기하고 상점으로: 오늘 장사를 저장 전으로 되돌리고 마감 화면을 열어요. 노란 버튼은 '다시 하기'(그날을 처음부터)
+$("bGiveS").onclick=()=>{if(!G)return;const RP=RD,g=goal(),s=load();G=null;RD=0;pour=rub=null;drag.clear();if(s)S=s;$("tut").classList.remove("show");$("ovGive").classList.remove("show");
+ $("endT").textContent=`${RP||S.day}일차 포기 · ${AR().n}`;
+ setHTML($("endS"), `<div class="gv"><img src="img/e2.webp" alt=""><b>${RP?"다시 하기를 그만뒀어요":"오늘 장사를 포기했어요"}</b><span>${RP?"전에 받은 별은 그대로예요":"번 코인은 저장되지 않았어요"}</span></div><div class="eg"><span>${RP?RP+"일차 목표":"오늘 목표"}</span><b><span class="coin"></span> ${g}</b></div><p class="pn">상점에서 준비하고 다시 도전해요</p>`);
+ $("bNext").textContent=RP?`${S.day}일차 시작`:"다시 하기";renderTop();tab=RP?"past":"shop";renderTabs();$("tabBody").scrollTop=0;$("ovEnd").classList.add("show");fitEnd()};
 $("bQuit").onclick=()=>{RD=0;$("tut").classList.remove("show");$("ovGive").classList.remove("show");G=null;$("ovTitle").classList.add("show");titleBtns()};
 // 화면 비율 맞추기: 너무 작거나 큰 화면(분할 화면·폴드·태블릿)은 통째로 줄이거나 키워서 비율이 안 깨지게 해요
 const VPM=document.querySelector('meta[name="viewport"]'),VP0=VPM.content;let vpA=0,vpO=0,vpOff=false;

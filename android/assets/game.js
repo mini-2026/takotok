@@ -16,13 +16,14 @@ const TOP={sauce:{n:"소스",c:"#5a2f12",m:"line",w:5,cost:0},mayo:{n:"마요",c
 const DRK={ramune:{n:"라무네",e:"🥤",cost:300},tea:{n:"녹차",e:"🍵",cost:500}};
 const TOOLS=[
  {k:"h9",n:"불판 넓히기",d:"9칸",c:300},{k:"h12",n:"불판 넓히기 II",d:"12칸",c:800,need:"h9"},
- {k:"box8",n:"큰 상자",d:"8개 주문 손님",c:200},{k:"flyer",n:"전단지",d:"손님이 더 자주 와요",c:500},
- {k:"fan",n:"부채",d:"피버 5초 더",c:350},
+ {k:"box8",n:"큰 상자",d:"8개 주문 손님",c:200},{k:"flyer",n:"전단지",d:"손님이 더 자주 와요",c:500},{k:"flyer2",n:"전단지 II",d:"손님이 더 자주 와요",c:2600,need:"flyer",s:12},{k:"flyer3",n:"전단지 III",d:"손님이 더 자주 와요",c:5500,need:"flyer2",s:26},
+ {k:"fan",n:"부채",d:"피버 15초",c:350},{k:"fan2",n:"부채 II",d:"피버 17초",c:2000,need:"fan",s:10},{k:"fan3",n:"부채 III",d:"피버 19초",c:4500,need:"fan2",s:22},
  {k:"seat1",n:"자리 늘리기",d:"손님 자리 +1",c:700},{k:"seat2",n:"자리 늘리기 II",d:"손님 자리 +1",c:1600,need:"seat1"},
- {k:"fire",n:"센 불",d:"굽는 속도 15%↑",c:900,s:6},{k:"chair",n:"푹신한 의자",d:"손님이 15% 더 기다려요",c:800,s:4},{k:"t30",n:"큰 쟁반",d:"쟁반에 30개까지",c:400,s:3},{k:"t40",n:"큰 쟁반 II",d:"쟁반에 40개까지",c:1000,need:"t30",s:8},{k:"t50",n:"큰 쟁반 III",d:"쟁반에 50개까지",c:2200,need:"t40",s:16},
- {k:"h16",n:"불판 넓히기 III",d:"16칸",c:2500,need:"h12",s:20},{k:"h20",n:"불판 넓히기 IV",d:"20칸",c:4000,need:"h16",s:28},{k:"row",n:"한 줄 굽기",d:"반죽을 한 줄씩 채워요",c:3500,need:"a_bat",s:32},{k:"vip2",n:"단골 쿠폰",d:"VIP 손님이 더 자주 와요",c:1800,s:14}];
+ {k:"fire",n:"센 불",d:"굽는 속도 15%↑",c:900,s:6},{k:"fire2",n:"센 불 II",d:"굽는 속도 20%↑",c:2800,need:"fire",s:18},{k:"fire3",n:"센 불 III",d:"굽는 속도 25%↑",c:5500,need:"fire2",s:30},{k:"chair",n:"푹신한 의자",d:"손님이 15% 더 기다려요",c:800,s:4},{k:"chair2",n:"푹신한 의자 II",d:"손님이 20% 더 기다려요",c:2500,need:"chair",s:15},{k:"chair3",n:"푹신한 의자 III",d:"손님이 25% 더 기다려요",c:5000,need:"chair2",s:29},{k:"t30",n:"큰 쟁반",d:"쟁반에 30개까지",c:400,s:3},{k:"t40",n:"큰 쟁반 II",d:"쟁반에 40개까지",c:1000,need:"t30",s:8},{k:"t50",n:"큰 쟁반 III",d:"쟁반에 50개까지",c:2200,need:"t40",s:16},
+ {k:"h16",n:"불판 넓히기 III",d:"16칸",c:2500,need:"h12",s:20},{k:"h20",n:"불판 넓히기 IV",d:"20칸",c:4000,need:"h16",s:28},{k:"row",n:"한 줄 굽기",d:"반죽을 한 줄씩 채워요",c:3500,need:"a_bat",s:32},{k:"vip2",n:"단골 쿠폰",d:"VIP 손님이 더 자주 와요",c:1800,s:14},{k:"vip3",n:"단골 쿠폰 II",d:"VIP 손님이 더 자주 와요",c:4200,need:"vip2",s:24},{k:"vip4",n:"단골 쿠폰 III",d:"VIP 손님이 더 자주 와요",c:7000,need:"vip3",s:36}];
 // 같은 종류 도구는 한 칸으로 묶어 단계로 보여 줘요. 처음부터 있는 것이 1단계, 저장 키는 그대로
-const TGRP=[{n:"불판 넓히기",p:"",ks:["h9","h12","h16","h20"],v:["6칸","9칸","12칸","16칸","20칸"]},{n:"자리 늘리기",ks:["seat1","seat2"],p:"손님 자리 ",v:["+0","+1","+2"]},{n:"큰 쟁반",ks:["t30","t40","t50"],p:"쟁반에 ",v:["24개","30개","40개","50개"]}],grpOf=k=>TGRP.find(g=>g.ks.includes(k)),grpNext=g=>g.ks.find(k=>!S.own[k]),grpLv=g=>{const k=grpNext(g);return 1+(k?g.ks.indexOf(k):g.ks.length)};
+const TGRP=[{n:"불판 넓히기",p:"",ks:["h9","h12","h16","h20"],v:["6칸","9칸","12칸","16칸","20칸"]},{n:"자리 늘리기",ks:["seat1","seat2"],p:"손님 자리 ",v:["+0","+1","+2"]},{n:"큰 쟁반",ks:["t30","t40","t50"],p:"쟁반에 ",v:["24개","30개","40개","50개"]},{n:"센 불",p:"굽는 속도 ",ks:["fire","fire2","fire3"],v:["+0%","+15%","+20%","+25%"]},{n:"부채",p:"피버 ",ks:["fan","fan2","fan3"],v:["10초","15초","17초","19초"]},
+ {n:"푹신한 의자",p:"인내심 ",ks:["chair","chair2","chair3"],v:["+0%","+15%","+20%","+25%"]},{n:"전단지",p:"손님 ",ks:["flyer","flyer2","flyer3"],v:["+0%","+35%","+45%","+55%"]},{n:"단골 쿠폰",p:"VIP 손님 ",ks:["vip2","vip3","vip4"],v:["+0%","+30%","+35%","+40%"]}],grpOf=k=>TGRP.find(g=>g.ks.includes(k)),grpNext=g=>g.ks.find(k=>!S.own[k]),grpLv=g=>{const k=grpNext(g);return 1+(k?g.ks.indexOf(k):g.ks.length)};
 // 자동화 (해금하면 켜고 끌 수 있어요)
 const AUTO=[{k:"a_burn",w:10,n:"청소 알바",d:"탄 칸을 바로 치워요",c:300,s:2},{k:"helper",w:20,n:"뒤집기 알바",d:"속 넣은 칸을 뒤집어요",c:1000,s:3,need:"h9"},
  {k:"a_bat",w:25,n:"반죽 기계",d:"빈 칸에 반죽·속을 넣어요",c:1500,s:5},{k:"a_pick",w:30,n:"집게 알바",d:"내가 놓친 걸 쟁반에 옮겨요",c:2000,s:9},
@@ -88,7 +89,7 @@ function bgmStart(){if(!SND.bgm||!ac())return;bgNext=Math.max(bgNext,AC.currentT
 function sndSave(){try{localStorage.setItem(SKEY,JSON.stringify(SND))}catch(e){}renderSnd()}
 function renderSnd(){setHTML($("sndBtn"), UI(SND.sfx||SND.bgm?"snd1":"snd0"));$("bSfx").textContent="효과음 "+(SND.sfx?"켜짐":"꺼짐");$("bBgm").textContent="배경음 "+(SND.bgm?"켜짐":"꺼짐")}
 const IC=k=>`<img class="ui" src="img/${k}.webp" alt="">`,PIC=k=>`<img class="pc${k.startsWith("bg_")?" bgp":""}" src="img/${k}.webp" alt="">`;
-const TPIC=k=>/^h\d/.test(k)?"s_grill":/^seat/.test(k)?"s_seat":/^t\d/.test(k)?"s_plate":k==="row"?"s_a_bat":"s_"+k;
+const TPIC=k=>/^h\d/.test(k)?"s_grill":/^seat/.test(k)?"s_seat":/^t\d/.test(k)?"s_plate":/^vip/.test(k)?"s_vip2":/^(fan|fire|chair|flyer)\d/.test(k)?"s_"+k.slice(0,-1):k==="row"?"s_a_bat":"s_"+k;
 const UI=k=>`<img class="ui" src="img/u_${k}.webp" alt="">`,STAR=(n,t)=>UI("star").repeat(n)+(t?UI("star0").repeat(t-n):"");
 const fresh=()=>({day:1,coins:0,stars:0,area:"alley",awn:"red",own:{oct:true,sauce:true,aw_red:true,ar_alley:true},dex:{},st:{served:0,sold:0,perf:0,combo:0,days:0,crit:0},ach:{},att:{d:"",n:0},off:{},ds:{},rec:{},lv:{},ez:0,fl:0});
 const load=()=>loadK(KEY)||loadK(BKEY);
@@ -243,7 +244,7 @@ function tapHole(i){
   if(G.tray.length>=cap()){pop(el,"쟁반이 가득!");return}
   const q=h.q+(h.t>=W2[0]?2:1);G.tray.push({f:h.f,q});
   if(q===4){G.perfect++;G.combo++;if(!G.fever)G.fv++;G.best=Math.max(G.best,G.combo);stat("perf",1);stat("combo",G.combo,1);mis("perf",1);mis("combo",G.combo,1);pop(el,G.combo>1?`완벽 ×${G.combo}`:"완벽!");sfx("ok");
-   if(G.fv>=FEV&&!G.fever){G.fever=S.own.fan?15:10;G.fv=0;banner(UI("fire")+" 피버! 코인 2배");sfx("fever")}}
+   if(G.fv>=FEV&&!G.fever){G.fever=S.own.fan3?19:S.own.fan2?17:S.own.fan?15:10;G.fv=0;banner(UI("fire")+" 피버! 코인 2배");sfx("fever")}}
   else{G.combo=0;sfx("box")}
   h.s=0;h.t=0;h.f=null;renderTray()}
  else if(h.s===9){h.s=0;h.t=0;h.f=null;pop(el,"버렸어요")}
@@ -261,7 +262,7 @@ function drawHole(h){
 }
 // 손님
 function newCust(){
- const here=G.c.filter(c=>c&&c.r).map(c=>c.r.id),all=regsOpen(),pool=all.filter(r=>!here.includes(r.id)),src=pool.length?pool:all;let r=src[Math.random()*src.length|0];if(S.own.vip2&&r.t!=="vip"&&Math.random()<.3){const v=src.find(x=>x.t==="vip");if(v)r=v}
+ const here=G.c.filter(c=>c&&c.r).map(c=>c.r.id),all=regsOpen(),pool=all.filter(r=>!here.includes(r.id)),src=pool.length?pool:all;let r=src[Math.random()*src.length|0];if(S.own.vip2&&r.t!=="vip"&&Math.random()<(S.own.vip4?.4:S.own.vip3?.35:.3)){const v=src.find(x=>x.t==="vip");if(v)r=v}
  if(G.crit===1&&G.t<DAY_LEN-25){G.crit=2;r=CRIT;setTimeout(()=>banner(IC("c_crit")+" 평론가가 왔어요! 완벽하게 대접해 보세요"),300)}
  const counts=S.own.box8?[4,6,8]:[4,6],own=fils();
  const n=r.t==="kid"?4:r.t==="vip"?counts[counts.length-1]:counts[Math.random()*counts.length|0];
@@ -269,7 +270,7 @@ function newCust(){
  const other=own.filter(k=>k!==fav);
  if(other.length&&Math.random()<.45&&r.t!=="kid"){const o=other[Math.random()*other.length|0],m=2*(1+(Math.random()*(n/2-1)|0));fil[fav]=n-m;fil[o]=m}else fil[fav]=n;
  const ex=extras();const top=["sauce",...(r.t==="kid"?[]:r.t==="gour"?ex:ex.filter(()=>Math.random()<.5))];
- const strict=S.area==="osaka"?.8:1,deco=1+decoN()*.03+(S.own.chair?.15:0)+rl("r_wait")*.02;
+ const strict=S.area==="osaka"?.8:1,deco=1+decoN()*.03+(S.own.chair3?.25:S.own.chair2?.2:S.own.chair?.15:0)+rl("r_wait")*.02;
  const max=((r.t==="rush"?20:32)+Math.random()*6)*strict*deco;
  const dk=drinks(),dr=dk.length&&Math.random()<.4?dk[Math.random()*dk.length|0]:null;
  return{r,n,fil,top,dr,pat:1,max:r===CRIT?max*1.3:max,born:G.t,anim:true}
@@ -418,7 +419,7 @@ function step(dt){
  if(pour){pour.v+=dt*55;if(pour.v>=110)endPour();else renderDrk()}
  if(G.fever){G.fever=Math.max(0,G.fever-dt);renderCombo()}
  gw.classList.toggle("fever",G.fever>0);
- const cook=(G.fever?dt*1.3:dt)*(S.own.fire?1.15:1);
+ const cook=(G.fever?dt*1.3:dt)*(S.own.fire3?1.25:S.own.fire2?1.2:S.own.fire?1.15:1);
  for(const [i,h] of G.h.entries()){if(h.s===9&&on("a_burn")){h.t+=dt;if(h.t>.8/spd("a_burn"))tapHole(i);continue}if(!h.s||h.s===9)continue;h.t+=cook;
   if(h.s===1&&h.f&&on("helper")&&h.t>=4.4-.25*lx("helper")){h.q=2;h.s=2;h.t=0}
   if(h.s===2&&on("a_pick")&&h.t>=4.2&&G.tray.length<cap()){G.tray.push({f:h.f,q:h.q+(on("a_pro")||Math.random()<.1*lx("a_pick")?2:1)});h.s=0;h.t=0;h.f=null;drawHole(h);renderTray();continue}
@@ -427,7 +428,7 @@ function step(dt){
  autoRun(dt);autoStaff(dt);
  const rl=S.area==="fest"?16:12,rush=G.t<50&&G.t>50-rl;if(rush&&!G.rush){G.rush=true;banner(UI("rush")+" 손님이 몰려와요!")}
  G.spawn-=dt;
- if(G.spawn<=0&&G.t>6){const k=G.c.indexOf(null);if(k>=0){G.c[k]=newCust();renderC();sfx("bell")}G.spawn=(rush?1.8:(S.own.flyer?4:6)+Math.random()*3)*(G.ev===EVT.busy?.65:G.ev===EVT.rain?1.35:1)}
+ if(G.spawn<=0&&G.t>6){const k=G.c.indexOf(null);if(k>=0){G.c[k]=newCust();renderC();sfx("bell")}G.spawn=(rush?1.8:(S.own.flyer3?3.4:S.own.flyer2?3.7:S.own.flyer?4:6)+Math.random()*3)*(G.ev===EVT.busy?.65:G.ev===EVT.rain?1.35:1)}
  let ch=false;G.c.forEach((c,i)=>{if(!c||c.leaving)return;c.pat-=dt/c.max;
   if(c.pat<=0){if(G.box&&G.box.ci===i){G.tray.push(...G.box.balls);clearBox();renderTray()}G.lost++;leave(c,i)}
   else if(c.pat<.3&&!c.ang){c.ang=true;if(c.el)c.el.classList.add("angry")}
@@ -485,10 +486,11 @@ function renderTabs(){setHTML($("tabs"), `<span class="have" aria-label="가진 
  if(tab==="shop"){
   const lk=t=>(t.s||0)>S.stars,tl=(t,auto)=>item(t.k,t.n,auto?[t.d,`하루 알바비 ${t.w}`]:t.d,t.c,auto&&S.own[t.k]?1:!S.own[t.k]&&!lk(t)&&S.coins>=t.c,0,S.own[t.k]?(auto?(S.off[t.k]?"꺼짐":"켜짐"):"보유"):lk(t)?`${UI("star")} ${t.s}`:0,TPIC(t.k)),
    gr=g=>{const k=grpNext(g),v=grpLv(g),m=g.v.length,t=k&&TOOLS.find(x=>x.k===k);return `<div class="it">${PIC(TPIC(g.ks[0]))}<div><b>${g.n} <span class="lv" role="img" aria-label="${v}단계">${"●".repeat(v)}${"○".repeat(m-v)}</span></b><small>${g.p}${t?`${g.v[v-1]} → ${g.v[v]}`:g.v[v-1]}</small></div><button ${t?`data-key="${k}"`:""} ${!t||lk(t)||S.coins<t.c?"disabled":""}${t?` aria-label="${g.n} 레벨업 ${lk(t)?`별 ${t.s}개 필요`:t.c+"코인"}"`:""}>${!t?"최고 단계":lk(t)?`${UI("star")} ${t.s}`:`<i class="up"></i><span class="coin"></span> ${t.c}`}</button></div>`},
-   tools=[...TGRP.map(g=>[!grpNext(g),TOOLS.findIndex(t=>t.k===g.ks[0]),gr(g)]),...TOOLS.map((t,i)=>[!!S.own[t.k],i,t]).filter(x=>!grpOf(x[2].k)&&(!x[2].need||S.own[x[2].need]||x[0])).map(x=>[x[0],x[1],tl(x[2])])].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
-  setHTML(B, `<div class="sec">도구</div><div class="grid">${tools.map(x=>x[2]).join("")}</div>
+   ones=TOOLS.filter(t=>!grpOf(t.k)&&(!t.need||S.own[t.need]||S.own[t.k])),buy=ones.filter(t=>!S.own[t.k]),got=ones.filter(t=>S.own[t.k]);
+  setHTML(B, `<div class="sec">도구</div><div class="grid">${[...TGRP].sort((a,b)=>!grpNext(a)-!grpNext(b)).map(gr).join("")}${buy.map(t=>tl(t)).join("")}</div>
   <div class="sec">자동화 · 코인으로 5단계까지 레벨업 · 알바비가 오르면 하루 목표도 올라요</div><div class="grid">${AUTO.filter(t=>!t.need||S.own[t.need]||S.own[t.k]).map(t=>S.own[t.k]?auT(t):tl(t,1)).join("")}</div>
   <div class="sec">비법 연구 · 단계마다 효과가 쌓여요</div><div class="grid">${REC.map(x=>{const v=rl(x.k),c=rCost(x.k);return item(x.k,x.n,[x.d,`${v}/${RMAX}단계`],c,v<RMAX&&S.stars>=RSTAR&&S.coins>=c,0,v>=RMAX?"완료":S.stars<RSTAR?`${UI("star")} ${RSTAR}`:0,x.im)}).join("")}</div>
+  ${got.length?`<div class="sec">산 도구</div><div class="grid">${got.map(t=>tl(t)).join("")}</div>`:""}
   <div class="sec">속재료 · 하루 지날 때마다 열려요</div><div class="grid">${Object.keys(FIL).filter(k=>FIL[k].cost).map(k=>item(k,FIL[k].n,"새 주문이 생겨요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차","f_"+k)).join("")}</div>
   <div class="sec">음료</div><div class="grid">${Object.keys(DRK).map(k=>item(k,DRK[k].n,"음료 주문이 생겨요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차","k_"+k)).join("")}</div>
   <div class="sec">토핑</div><div class="grid">${Object.keys(TOP).filter(k=>TOP[k].cost).map(k=>item(k,TOP[k].n,"코인을 더 받아요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차","t_"+k)).join("")}</div>`);

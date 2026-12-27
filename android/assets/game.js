@@ -91,7 +91,8 @@ function renderSnd(){setHTML($("sndBtn"), UI(SND.sfx||SND.bgm?"snd1":"snd0"));$(
 const IC=k=>`<img class="ui" src="img/${k}.webp" alt="">`,PIC=k=>`<img class="pc${k.startsWith("bg_")?" bgp":""}" src="img/${k}.webp" alt="">`;
 const TPIC=k=>/^h\d/.test(k)?"s_grill":/^seat/.test(k)?"s_seat":/^t\d/.test(k)?"s_plate":/^vip/.test(k)?"s_vip2":/^(fan|fire|chair|flyer)\d/.test(k)?"s_"+k.slice(0,-1):k==="row"?"s_a_bat":"s_"+k;
 const UI=k=>`<img class="ui" src="img/u_${k}.webp" alt="">`,STAR=(n,t)=>UI("star").repeat(n)+(t?UI("star0").repeat(t-n):"");
-const fresh=()=>({day:1,coins:0,stars:0,area:"alley",awn:"red",own:{oct:true,sauce:true,aw_red:true,ar_alley:true},dex:{},st:{served:0,sold:0,perf:0,combo:0,days:0,crit:0},ach:{},att:{d:"",n:0},off:{},ds:{},rec:{},lv:{},ez:0,fl:0});
+const HDMAX=5,HDUP=.08; // 잘하는 사람: 4일차부터 이틀 연속 별 3개면 목표 +8%, 최대 +40%
+const fresh=()=>({day:1,coins:0,stars:0,area:"alley",awn:"red",own:{oct:true,sauce:true,aw_red:true,ar_alley:true},dex:{},st:{served:0,sold:0,perf:0,combo:0,days:0,crit:0},ach:{},att:{d:"",n:0},off:{},ds:{},rec:{},lv:{},ez:0,fl:0,hd:0});
 const load=()=>loadK(KEY)||loadK(BKEY);
 function loadK(key){try{return cleanS(JSON.parse(localStorage.getItem(key)))}catch(e){return null}}
 function cleanS(r){try{if(!r||typeof r!=="object"||!(r.day>=1))return null;
@@ -106,7 +107,7 @@ function cleanS(r){try{if(!r||typeof r!=="object"||!(r.day>=1))return null;
  if(r.att&&typeof r.att==="object"&&typeof r.att.d==="string"&&/^\d{4}-\d\d-\d\d$/.test(r.att.d)){s.att.d=r.att.d;s.att.n=Math.max(0,Math.min(9999,r.att.n|0))}
  if(r.ds&&typeof r.ds==="object")for(let d=Math.max(1,s.day-500);d<s.day;d++)if(has(r.ds,d)){const v=r.ds[d]|0;if(v>=0&&v<=3)s.ds[d]=v}
  if(r.rec&&typeof r.rec==="object")for(const x of REC)if(has(r.rec,x.k))s.rec[x.k]=Math.max(0,Math.min(RMAX,r.rec[x.k]|0));
- s.ez=Math.max(0,Math.min(4,r.ez|0));s.fl=Math.max(0,Math.min(1,r.fl|0));
+ s.ez=Math.max(0,Math.min(4,r.ez|0));s.fl=Math.max(0,Math.min(1,r.fl|0));s.hd=Math.max(0,Math.min(HDMAX,r.hd|0));
  if(AREAS.some(a=>a.k===r.area)&&s.own["ar_"+r.area])s.area=r.area;
  if(AWN.some(a=>a.k===r.awn)&&s.own["aw_"+r.awn])s.awn=r.awn;
  return s}catch(e){return null}}
@@ -122,7 +123,7 @@ const holes=()=>S.own.h20?20:S.own.h16?16:S.own.h12?12:S.own.h9?9:6;
 const stage=()=>{let r=STAGES[0];for(const x of STAGES)if(S.stars>=x.s)r=x;return r};
 // 목표: 10일차까지 빠르게, 그 뒤로는 60일차까지 천천히 올라요. 켜 둔 자동화만큼(알바비 기준, 30까지는 빼고)도 올라요 — 지난 날 다시 하기는 빼고
 const GDAY=10,GAUTO=.01;
-const goal=()=>Math.round((300+Math.min(D()-1,9)*70+Math.min(Math.max(0,D()-10),50)*GDAY)*(RD?1:1+Math.max(0,wageNow()-30)*GAUTO)*(1+(AR().mult-1)*.5)*(evt()===EVT.busy?.9:evt()===EVT.rain?1.1:1)*(RD?1:1-.15*S.ez)/10)*10;
+const goal=()=>Math.round((300+Math.min(D()-1,9)*70+Math.min(Math.max(0,D()-10),50)*GDAY)*(RD?1:1+Math.max(0,wageNow()-30)*GAUTO)*(1+(AR().mult-1)*.5)*(evt()===EVT.busy?.9:evt()===EVT.rain?1.1:1)*(RD?1:(1-.15*S.ez)*(1+HDUP*S.hd))/10)*10;
 const fils=()=>Object.keys(FIL).filter(k=>S.own[k]);
 const seats=()=>Math.min(6,stage().seat+(S.own.seat1?1:0)+(S.own.seat2?1:0));
 const drinks=()=>Object.keys(DRK).filter(k=>S.own[k]);
@@ -469,7 +470,7 @@ function endDay(){
  if(G.box&&G.c[G.box.ci])serve();
  paused=true;pour=rub=null;drag.clear();if(G.lost<=2&&G.served>0)mis("nolost",1);if(!RD)stat("days",1);checkAch();const wage=wageNow();if(wage){G.earn=Math.max(0,G.earn-wage);S.coins=Math.max(0,S.coins-(RD?Math.round(wage/2):wage))}const g=goal(),st=G.earn>=g*1.5?3:G.earn>=g?2:G.earn>=g*.6?1:0;
  const RP=RD,old=RP?(has(S.ds,RP)?S.ds[RP]:2):0,gain=RP?Math.max(0,st-old):st;
- if(!RP){if(st<2){S.fl=0;S.ez=Math.min(4,S.ez+1)}else if(st===3&&S.ez){if(++S.fl>1){S.fl=0;S.ez--}}else S.fl=0}
+ if(!RP){if(st<2){S.fl=0;if(S.hd)S.hd--;else S.ez=Math.min(4,S.ez+1)}else if(st===3&&(S.ez||S.day>3)){if(++S.fl>1){S.fl=0;if(S.ez)S.ez--;else S.hd=Math.min(HDMAX,S.hd+1)}}else S.fl=0}
  const before=stage().n;S.stars+=gain;const after=stage().n;
  if(RP){if(has(S.ds,RP)||st===3)S.ds[RP]=Math.max(has(S.ds,RP)?S.ds[RP]:0,st)}else S.ds[S.day]=st;
  $("bNext").textContent="다음 날";$("endT").textContent=RP?`${RP}일차 다시 하기 · ${AR().n}`:`${S.day}일차 마감 · ${AR().n}`;

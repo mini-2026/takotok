@@ -217,17 +217,31 @@ function newCust(){
  const dk=drinks(),dr=dk.length&&Math.random()<.4?dk[Math.random()*dk.length|0]:null;
  return{r,n,fil,top,dr,pat:1,max:r===CRIT?max*1.3:max,born:G.t,anim:true}
 }
+// 말풍선 맞추기: 손님 모두 같은 크기로, 안 들어가면 한 단계씩 같이 줄여요. 끝까지 안 되면 그 손님만 이름 줄을 빼요 (글자가 잘린 채로 보이지 않게)
+const FITL=["","l1","l2","l3"];
+function bubOk(d,b,face){const B=b.getBoundingClientRect(),out=q=>q.left<B.left+2||q.right>B.right-2,w=d.querySelector(".who");
+ if($("custs").offsetTop+d.offsetTop+b.offsetTop<$("awn").offsetHeight+2)return false;
+ if(face&&w&&w.offsetHeight<innerHeight*.12)return false;
+ if([...b.querySelectorAll(".ord>span,.ord .ico,.tops>*")].some(e=>out(e.getBoundingClientRect())))return false;
+ const n=b.querySelector(".nm,.say");if(!n)return true;const g=document.createRange();g.selectNodeContents(n);return ![...g.getClientRects()].some(out)}
+function fitB(L){const A=L.map(d=>[d,d.querySelector(".bubble")]);
+ const fit=(d,b,l,face)=>[""," wr"].some(x=>{b.className="bubble "+l+x;return bubOk(d,b,face)});
+ for(const l of FITL)if(A.map(([d,b])=>fit(d,b,l,true)).every(Boolean))return;
+ for(const [d,b] of A){if(fit(d,b,"l3"))continue;const n=b.querySelector(".nm,.say"),t=b.querySelector(".tag");
+  if(n){n.remove();if(fit(d,b,"l3"))continue}
+  if(t){setHTML(t,UI("gour"));t.className="";fit(d,b,"l3")}}}
 function renderC(){
- const box=$("custs"),old=[...box.children],crowd=G.c.filter(Boolean).length>=5;box.classList.toggle("crowd",crowd);while(box.children.length>G.c.length)box.lastChild.remove();
+ const box=$("custs"),old=[...box.children],crowd=G.c.filter(Boolean).length>=5,L=[];box.classList.toggle("crowd",crowd);while(box.children.length>G.c.length)box.lastChild.remove();
  G.c.forEach((c,i)=>{if(c&&c.leaving&&c.el&&old[i]===c.el)return;
   const d=document.createElement("div"),put=()=>old[i]?box.replaceChild(d,old[i]):box.appendChild(d);
   if(!c){d.className="cust empty";put();return}
   if(c.leaving){d.className="cust leave";setHTML(d, c.html||"");put();c.el=d;return}
   d.className="cust "+c.r.t+(c.r===CRIT?" crit":"")+(c.ang?" angry":"")+(c.anim?" enter":"")+(G.box&&G.box.ci===i?" box":canFill(c)?" can":"");
   const talk=G.t>c.born-3;
-  setHTML(d, `<div class="bubble">${crowd?"":talk?`<div class="say">${c.r.say}</div>`:`<div class="nm">${c.r.t!=="n"?`<span class="badge">${UI(c.r.t)}</span> `:""}${c.r.n}</div>`}<div class="ord">${Object.keys(c.fil).map(k=>`<span><img class="ico" src="img/f_${k}.webp" alt="">${c.fil[k]}</span>`).join("")}${c.dr?`<span><img class="ico" src="img/k_${c.dr}.webp" alt="${DRK[c.dr].n}"></span>`:""}</div><div class="tops">${crowd&&c.r.t!=="n"?UI(c.r.t):""}${c.top.filter(t=>t!=="sauce").map(t=>crowd?`<img class="ico" src="img/t_${t}.webp" alt="${TOP[t].n}">`:`<span class="tag">${TOP[t].n}</span>`).join("")}${c.r.t==="gour"&&!crowd?'<span class="tag">완벽만</span>':""}</div><div class="pat"><i style="width:${c.pat*100}%"></i></div></div><img class="who" src="img/c_${c.r.img||c.r.id}.webp" alt="${c.r.n}">`);
-  d.addEventListener("pointerdown",()=>tapCust(i));c.el=d;put();
+  setHTML(d, `<div class="bubble">${crowd?"":talk?`<div class="say">${c.r.say}</div>`:`<div class="nm">${c.r.t!=="n"?`<span class="badge">${UI(c.r.t)}</span> `:""}${c.r.n}</div>`}<div class="ord">${Object.keys(c.fil).map(k=>`<span><img class="ico" src="img/f_${k}.webp" alt="${FIL[k].n}"><i class="x">×</i>${c.fil[k]}</span>`).join("")}</div><div class="tops">${crowd&&c.r.t!=="n"?UI(c.r.t):""}${c.dr?`<img class="ico" src="img/k_${c.dr}.webp" alt="${DRK[c.dr].n}">`:""}${c.top.filter(t=>t!=="sauce").map(t=>`<img class="ico" src="img/t_${t}.webp" alt="${TOP[t].n}">`).join("")}${c.r.t==="gour"&&!crowd?'<span class="tag">완벽만</span>':""}</div><div class="pat"><i style="width:${c.pat*100}%"></i></div></div><img class="who" src="img/c_${c.r.img||c.r.id}.webp" alt="${c.r.n}">`);
+  d.addEventListener("pointerdown",()=>tapCust(i));c.el=d;put();L.push(d);
   if(c.anim){c.anim=false;requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove("enter")))}});
+ if(L.length)fitB(L);
 }
 function canFill(c){for(const k in c.fil)if(G.tray.filter(b=>b.f===k).length<c.fil[k])return false;return true}
 function tapCust(i){
@@ -440,7 +454,7 @@ const tryLock=()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock("landscape
 addEventListener("pointerdown",tryLock,{once:true,capture:true});
 const onPort=()=>{if(portQ.matches)window.onAppPause();else if(G)buildGrill()};
 if(portQ.addEventListener)portQ.addEventListener("change",onPort);else portQ.addListener(onPort);
-addEventListener("resize",()=>{if(G&&!portQ.matches)buildGrill()});
+addEventListener("resize",()=>{if(G&&!portQ.matches){buildGrill();renderC()}});
 window.onAppPause=()=>{if(AC&&AC.state==="running")AC.suspend().catch(()=>{});if(G&&!paused){paused=true;setHTML($("pMis"), misHTML());$("ovPause").classList.add("show")}};
 document.addEventListener("visibilitychange",()=>{if(document.hidden)window.onAppPause()});
 window.onBackKey=()=>{if(window.AppInfo&&AppInfo.close())return true;

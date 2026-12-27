@@ -24,6 +24,7 @@ ap.add_argument('--days', type=int, default=40, help='며칠 장사할지')
 ap.add_argument('--auto', type=int, default=1, help='1=자동화도 산다, 0=안 산다')
 ap.add_argument('--perday', type=int, default=5, help='하루에 몇 판 하는지(출석 보너스 계산)')
 ap.add_argument('--seed', type=int, default=1, help='같은 값이면 같은 운')
+ap.add_argument('--maxlv', type=int, default=0, help='idle에서 1=알바를 모두 5단계로')
 ap.add_argument('--out', default='')
 ap.add_argument('--base', default='')
 
@@ -52,6 +53,9 @@ function shop(o,log){
    if(S.coins<t.c)return;                       // 다음에 살 것을 정해 두고 모은다
    renderTabs();const b=$("tabBody").querySelector(`button[data-key="${k}"]`);if(!b||b.disabled)continue;
    b.click();if(S.own[k]){log.buy[k]=S.day-1;any=true;break}}
+  if(!any&&o.auto&&typeof lCost!=="undefined"){      // 알바 레벨업: 켠 것 중 싼 것부터
+   renderTabs();const t=AUTO.filter(t=>on(t.k)&&lvOf(t.k)<LMAX).sort((a,b)=>lCost(a)-lCost(b))[0],b=t&&$("tabBody").querySelector(`button[data-lv="${t.k}"]`);
+   if(b&&!b.disabled){b.click();log.lv=(log.lv||0)+1;any=true;continue}}
   if(!any&&typeof REC!=="undefined"){                // 상점을 다 샀으면 비법 연구: 싼 것부터
    renderTabs();const L=REC.filter(x=>rl(x.k)<RMAX).sort((a,b)=>rl(a.k)-rl(b.k)),b=L[0]&&$("tabBody").querySelector(`button[data-key="${L[0].k}"]`);
    if(b&&!b.disabled){const v=rl(L[0].k);b.click();if(rl(L[0].k)>v){log.rec=(log.rec||0)+1;log.recDay=S.day-1;any=true}}}}
@@ -106,7 +110,7 @@ function play(o){
  const log={sk:o.sk,seed:o.seed,buy:{},days:[]};
  try{
   localStorage.clear();localStorage.setItem(HKEY,"1");RD=0;S=fresh();
-  if(o.sk==="idle"){for(const t of [...TOOLS,...AUTO])S.own[t.k]=true;S.stars=50;S.day=15;grantUnl(1)}
+  if(o.sk==="idle"){for(const t of [...TOOLS,...AUTO])S.own[t.k]=true;if(o.maxlv)for(const t of AUTO)S.lv[t.k]=LMAX-1;S.stars=50;S.day=15;grantUnl(1)}
   for(let d=1;d<=o.days;d++){
    if((d-1)%o.perday===0){const y=new Date();y.setDate(y.getDate()-1);S.att.d=S.att.n?ymd(y):""}
    const c0=S.coins,s0=S.stars,day=S.day;startDay();paused=false;
@@ -148,7 +152,7 @@ def run(A):
     js = patched(os.path.join(A.dir, 'game.js'))
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=A.dir))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    jobs = [dict(sk=s, seed=A.seed * 1000 + i, days=A.days, auto=A.auto, perday=A.perday)
+    jobs = [dict(sk=s, seed=A.seed * 1000 + i, days=A.days, auto=A.auto, perday=A.perday, maxlv=A.maxlv)
             for s in A.skills.split(',') for i in range(A.n)]
     res, errs, t0 = [], [], time.time()
     with sync_playwright() as p:

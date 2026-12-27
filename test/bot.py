@@ -42,7 +42,7 @@ const mk=(g,s)=>()=>{let a=g()|0;a=a+0x6D2B79F5|0;s(a);let t=Math.imul(a^a>>>15,
 const rng=mk(()=>seed,v=>seed=v),br=mk(()=>bs,v=>bs=v);   // 손님 운과 봇의 실수는 따로 뽑는다
 const N=()=>Math.sqrt(-2*Math.log(1-br()))*Math.cos(6.2832*br());
 /* 살 순서. 돈이 모이면 위에서부터, 아직 별이 모자라거나 앞 단계가 없으면 건너뛴다 */
-const BUY=["box8","h9","fan","a_burn","flyer","seat1","helper","h12","plate","chair","a_bat","fire","seat2","a_sauce","a_pick","h16","vip2","a_drink","a_top","a_box","a_serve"];
+const BUY=["box8","h9","fan","a_burn","flyer","seat1","helper","h12","plate","chair","a_bat","fire","seat2","a_sauce","a_pick","h16","vip2","a_drink","a_top","h20","a_box","a_serve"];
 function shop(o,log){
  tab="shop";let any=true;
  while(any){any=false;

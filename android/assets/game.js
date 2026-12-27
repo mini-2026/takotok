@@ -20,7 +20,7 @@ const TOOLS=[
  {k:"fan",n:"부채",d:"피버 5초 더",c:350},
  {k:"seat1",n:"자리 늘리기",d:"손님 자리 +1",c:700},{k:"seat2",n:"자리 늘리기 II",d:"손님 자리 +1",c:1600,need:"seat1"},
  {k:"fire",n:"센 불",d:"굽는 속도 15%↑",c:900,s:6},{k:"chair",n:"푹신한 의자",d:"손님이 15% 더 기다려요",c:800,s:4},{k:"plate",n:"큰 쟁반",d:"쟁반에 36개까지",c:600,s:3},
- {k:"h16",n:"불판 넓히기 III",d:"16칸",c:2500,need:"h12",s:20},{k:"vip2",n:"단골 쿠폰",d:"VIP 손님이 더 자주 와요",c:1800,s:14}];
+ {k:"h16",n:"불판 넓히기 III",d:"16칸",c:2500,need:"h12",s:20},{k:"h20",n:"불판 넓히기 IV",d:"20칸",c:4000,need:"h16",s:28},{k:"vip2",n:"단골 쿠폰",d:"VIP 손님이 더 자주 와요",c:1800,s:14}];
 // 자동화 (해금하면 켜고 끌 수 있어요)
 const AUTO=[{k:"a_burn",w:10,n:"청소 알바",d:"탄 칸을 바로 치워요",c:300,s:2},{k:"helper",w:20,n:"뒤집기 알바",d:"속 넣은 칸을 뒤집어요",c:1000,s:3,need:"h9"},
  {k:"a_bat",w:25,n:"반죽 기계",d:"빈 칸에 반죽·속을 넣어요",c:1500,s:5},{k:"a_pick",w:30,n:"집게 알바",d:"내가 놓친 걸 쟁반에 옮겨요",c:2000,s:9},
@@ -98,12 +98,12 @@ function loadK(key){try{const r=JSON.parse(localStorage.getItem(key));if(!r||typ
  return s}catch(e){return null}}
 // 마감할 때마다 직전 저장을 하나 남겨서, 저장이 깨져도 이어할 수 있어요
 function backup(){try{if(loadK(KEY))localStorage.setItem(BKEY,localStorage.getItem(KEY))}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));if(window.saveOk)saveOk()}catch(e){if(window.saveFail)saveFail()}}
 function grantUnl(mv){const nw=[];for(const [d,k] of UNL)if(d<=S.day&&!S.own[k]){S.own[k]=true;nw.push(k);if(mv&&k.startsWith("ar_"))S.area=k.slice(3)}return nw}
 const unlName=k=>{if(k.startsWith("ar_"))return IC("w_red")+" "+AREAS.find(a=>"ar_"+a.k===k).n;return (FIL[k]||TOP[k]||DRK[k]).n};
 const nextUnl=()=>UNL.find(x=>x[0]>S.day);
 const AR=()=>AREAS.find(a=>a.k===S.area);
-const holes=()=>S.own.h16?16:S.own.h12?12:S.own.h9?9:6;
+const holes=()=>S.own.h20?20:S.own.h16?16:S.own.h12?12:S.own.h9?9:6;
 const stage=()=>{let r=STAGES[0];for(const x of STAGES)if(S.stars>=x.s)r=x;return r};
 // 목표: 10일차까지 빠르게, 그 뒤로는 60일차까지 천천히 올라요. 켜 둔 자동화만큼(알바비 기준, 30까지는 빼고)도 올라요 — 지난 날 다시 하기는 빼고
 const GDAY=10,GAUTO=.01;
@@ -146,7 +146,7 @@ const misHTML=()=>G&&G.m&&G.m.length?`<div class="mis">${G.m.map(m=>`<p><i class
 function stat(k,a,set){S.st[k]=set?Math.max(S.st[k],a):S.st[k]+a}
 function checkAch(){for(const a of ACH)if(!S.ach[a.k]&&a.f(S.st)){S.ach[a.k]=true;S.coins+=a.r;banner(`${IC("m_"+a.k)} 업적 '${a.n}' +${a.r}`)}renderTop()}
 function buildGrill(){
- const n=holes(),cols=n>=12?4:3,rows=n/cols;
+ const n=holes(),cols=n>=20?5:n>=12?4:3,rows=n/cols;
  const g=$("grill");setHTML(g, "");g.style.gridTemplateColumns=`repeat(${cols},auto)`;
  const avH=innerHeight-42-34-50-rows*7-(drinks().length?34:0),avW=innerWidth*0.46-22-cols*7;
  g.style.setProperty("--hs",Math.max(38,Math.min(avH/rows,avW/cols,92))+"px");
@@ -217,17 +217,31 @@ function newCust(){
  const dk=drinks(),dr=dk.length&&Math.random()<.4?dk[Math.random()*dk.length|0]:null;
  return{r,n,fil,top,dr,pat:1,max:r===CRIT?max*1.3:max,born:G.t,anim:true}
 }
+// 말풍선 맞추기: 손님 모두 같은 크기로, 안 들어가면 한 단계씩 같이 줄여요. 끝까지 안 되면 그 손님만 이름 줄을 빼요 (글자가 잘린 채로 보이지 않게)
+const FITL=["","l1","l2","l3"];
+function bubOk(d,b,face){const B=b.getBoundingClientRect(),out=q=>q.left<B.left+2||q.right>B.right-2,w=d.querySelector(".who");
+ if($("custs").offsetTop+d.offsetTop+b.offsetTop<$("awn").offsetHeight+2)return false;
+ if(face&&w&&w.offsetHeight<innerHeight*.12)return false;
+ if([...b.querySelectorAll(".ord>span,.ord .ico,.tops>*")].some(e=>out(e.getBoundingClientRect())))return false;
+ const n=b.querySelector(".nm,.say");if(!n)return true;const g=document.createRange();g.selectNodeContents(n);return ![...g.getClientRects()].some(out)}
+function fitB(L){const A=L.map(d=>[d,d.querySelector(".bubble")]);
+ const fit=(d,b,l,face)=>[""," wr"].some(x=>{b.className="bubble "+l+x;return bubOk(d,b,face)});
+ for(const l of FITL)if(A.map(([d,b])=>fit(d,b,l,true)).every(Boolean))return;
+ for(const [d,b] of A){if(fit(d,b,"l3"))continue;const n=b.querySelector(".nm,.say"),t=b.querySelector(".tag");
+  if(n){n.remove();if(fit(d,b,"l3"))continue}
+  if(t){setHTML(t,UI("gour"));t.className="";fit(d,b,"l3")}}}
 function renderC(){
- const box=$("custs"),old=[...box.children],crowd=G.c.filter(Boolean).length>=5;box.classList.toggle("crowd",crowd);while(box.children.length>G.c.length)box.lastChild.remove();
+ const box=$("custs"),old=[...box.children],crowd=G.c.filter(Boolean).length>=5,L=[];box.classList.toggle("crowd",crowd);while(box.children.length>G.c.length)box.lastChild.remove();
  G.c.forEach((c,i)=>{if(c&&c.leaving&&c.el&&old[i]===c.el)return;
   const d=document.createElement("div"),put=()=>old[i]?box.replaceChild(d,old[i]):box.appendChild(d);
   if(!c){d.className="cust empty";put();return}
   if(c.leaving){d.className="cust leave";setHTML(d, c.html||"");put();c.el=d;return}
   d.className="cust "+c.r.t+(c.r===CRIT?" crit":"")+(c.ang?" angry":"")+(c.anim?" enter":"")+(G.box&&G.box.ci===i?" box":canFill(c)?" can":"");
   const talk=G.t>c.born-3;
-  setHTML(d, `<div class="bubble">${crowd?"":talk?`<div class="say">${c.r.say}</div>`:`<div class="nm">${c.r.t!=="n"?`<span class="badge">${UI(c.r.t)}</span> `:""}${c.r.n}</div>`}<div class="ord">${Object.keys(c.fil).map(k=>`<span><img class="ico" src="img/f_${k}.webp" alt="">${c.fil[k]}</span>`).join("")}${c.dr?`<span><img class="ico" src="img/k_${c.dr}.webp" alt="${DRK[c.dr].n}"></span>`:""}</div><div class="tops">${crowd&&c.r.t!=="n"?UI(c.r.t):""}${c.top.filter(t=>t!=="sauce").map(t=>crowd?`<img class="ico" src="img/t_${t}.webp" alt="${TOP[t].n}">`:`<span class="tag">${TOP[t].n}</span>`).join("")}${c.r.t==="gour"&&!crowd?'<span class="tag">완벽만</span>':""}</div><div class="pat"><i style="width:${c.pat*100}%"></i></div></div><img class="who" src="img/c_${c.r.img||c.r.id}.webp" alt="${c.r.n}">`);
-  d.addEventListener("pointerdown",()=>tapCust(i));c.el=d;put();
+  setHTML(d, `<div class="bubble">${crowd?"":talk?`<div class="say">${c.r.say}</div>`:`<div class="nm">${c.r.t!=="n"?`<span class="badge">${UI(c.r.t)}</span> `:""}${c.r.n}</div>`}<div class="ord">${Object.keys(c.fil).map(k=>`<span><img class="ico" src="img/f_${k}.webp" alt="${FIL[k].n}"><i class="x">×</i>${c.fil[k]}</span>`).join("")}</div><div class="tops">${crowd&&c.r.t!=="n"?UI(c.r.t):""}${c.dr?`<img class="ico" src="img/k_${c.dr}.webp" alt="${DRK[c.dr].n}">`:""}${c.top.filter(t=>t!=="sauce").map(t=>`<img class="ico" src="img/t_${t}.webp" alt="${TOP[t].n}">`).join("")}${c.r.t==="gour"&&!crowd?'<span class="tag">완벽만</span>':""}</div><div class="pat"><i style="width:${c.pat*100}%"></i></div></div><img class="who" src="img/c_${c.r.img||c.r.id}.webp" alt="${c.r.n}">`);
+  d.addEventListener("pointerdown",()=>tapCust(i));c.el=d;put();L.push(d);
   if(c.anim){c.anim=false;requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove("enter")))}});
+ if(L.length)fitB(L);
 }
 function canFill(c){for(const k in c.fil)if(G.tray.filter(b=>b.f===k).length<c.fil[k])return false;return true}
 function tapCust(i){
@@ -372,19 +386,19 @@ function endDay(){
  const before=stage().n;S.stars+=gain;const after=stage().n;
  if(RP){if(has(S.ds,RP)||st===3)S.ds[RP]=Math.max(has(S.ds,RP)?S.ds[RP]:0,st)}else S.ds[S.day]=st;
  $("endT").textContent=RP?`${RP}일차 다시 하기 · ${AR().n}`:`${S.day}일차 마감 · ${AR().n}`;
- setHTML($("endS"), `<div class="stars">${STAR(st,3)}</div>${RP?`<p><b>${gain?`${UI("star")} +${gain} 더 모았어요!`:"지난 기록보다 별이 많아야 더 모여요"}</b></p>`:""}<p>번 코인 <span class="coin"></span> ${G.earn} / 목표 ${g}</p>${wage?`<p>알바비 -${wage} (번 코인에서 빠졌어요)</p>`:""}<p>손님 ${G.served}명 · 놓친 손님 ${G.lost}명 · 최고 연속 완벽 ${G.best}</p>${before!==after?`<p><b>${IC("v_busy")} ${after}(으)로 성장했어요!</b>${after==="가게"?" 손님 자리 +1":""}</p>`:""}${G.ev?`<p>${IC(G.ev.e)} ${G.ev.n}</p>`:""}${misHTML()}<p style="opacity:.7">모은 별 ${S.stars} · 출석 ${S.att.n}일째</p>`);
+ setHTML($("endS"), `<div class="stars">${STAR(st,3)}</div>${RP?`<p><b>${gain?`${UI("star")} +${gain} 더 모았어요!`:"지난 기록보다 별이 많아야 더 모여요"}</b></p>`:""}<div class="eg"><span>번 코인</span><b><span class="coin"></span> ${G.earn} <small>/ 목표 ${g}</small></b></div><div class="es">${[["손님",G.served+"명"],["놓친 손님",G.lost+"명"],["연속 완벽",G.best+"번"],["알바비",wage?"-"+wage:"0"]].map(x=>`<p><span>${x[0]}</span><b>${x[1]}</b></p>`).join("")}</div>${before!==after?`<p><b>${IC("v_busy")} ${after}(으)로 성장했어요!</b>${after==="가게"?" 손님 자리 +1":""}</p>`:""}${G.ev?`<p>${IC(G.ev.e)} ${G.ev.n}</p>`:""}${misHTML()}`);
  RD=0;if(!RP)S.day++;const nw=RP?[]:grantUnl(1),nx=nextUnl();$("endS").querySelector(".stars").insertAdjacentHTML("afterend",(nw.length?`<p style="color:#c0392b"><b>${UI("star")} 새로 열렸어요: ${nw.map(unlName).join(" · ")}</b></p>`:"")+(nx?`<p style="opacity:.7">다음 해금 ${nx[0]}일차 · ${unlName(nx[1])}</p>`:""));G=null;backup();save();tab="shop";renderTabs();$("ovEnd").classList.add("show");
 }
-const TABS=[["shop","상점"],["past","지난 날"],["deco","꾸미기"],["area","지역"],["dex","도감"],["ach","업적"]];
-function renderTabs(){setHTML($("tabs"), `<span class="have" aria-label="가진 코인"><span class="coin"></span> ${S.coins}</span>`+TABS.map(t=>`<button class="tab${t[0]===tab?" on":""}" data-k="${t[0]}">${t[1]}</button>`).join(""));
+const TABS=[["shop","상점"],["deco","꾸미기"],["area","지역"],["dex","도감"],["ach","업적"]];
+function renderTabs(){setHTML($("tabs"), `<span class="have" aria-label="가진 코인"><span class="coin"></span> ${S.coins}</span><span class="have" aria-label="모은 별">${UI("star")} ${S.stars}</span>`+TABS.map(t=>`<button class="tab${t[0]===tab?" on":""}" data-k="${t[0]}">${t[1]}</button>`).join(""));
  $("tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.k;renderTabs()});
- const B=$("tabBody");
- const item=(key,n,d,c,ok,act,label,im)=>`<div class="it">${im?PIC(im):""}<div><b>${n}</b><small>${d}</small></div><button data-key="${key}" ${ok?"":"disabled"}>${label||'<span class="coin"></span> '+c}</button></div>`;
+ $("bPast").classList.toggle("on",tab==="past");const B=$("tabBody");
+ const item=(key,n,d,c,ok,act,label,im)=>`<div class="it">${im?PIC(im):""}<div><b>${n}</b>${[].concat(d).filter(Boolean).map(x=>`<small>${x}</small>`).join("")}</div><button data-key="${key}" ${ok?"":"disabled"}>${label||'<span class="coin"></span> '+c}</button></div>`;
  if(tab==="shop"){
-  const lk=t=>(t.s||0)>S.stars,tl=(t,auto)=>item(t.k,t.n,auto?`${t.d} · 하루 알바비 ${t.w}`:t.d,t.c,auto&&S.own[t.k]?1:!S.own[t.k]&&!lk(t)&&S.coins>=t.c,0,S.own[t.k]?(auto?(S.off[t.k]?"꺼짐":"켜짐"):"보유"):lk(t)?`${UI("star")} ${t.s}`:0,TPIC(t.k));
-  setHTML(B, `<div class="sec">도구</div><div class="grid">${TOOLS.filter(t=>!t.need||S.own[t.need]||S.own[t.k]).map(t=>tl(t)).join("")}</div>
+  const lk=t=>(t.s||0)>S.stars,tl=(t,auto)=>item(t.k,t.n,auto?[t.d,`하루 알바비 ${t.w}`]:t.d,t.c,auto&&S.own[t.k]?1:!S.own[t.k]&&!lk(t)&&S.coins>=t.c,0,S.own[t.k]?(auto?(S.off[t.k]?"꺼짐":"켜짐"):"보유"):lk(t)?`${UI("star")} ${t.s}`:0,TPIC(t.k));
+  setHTML(B, `<div class="sec">도구</div><div class="grid">${TOOLS.filter(t=>!t.need||S.own[t.need]||S.own[t.k]).sort((a,b)=>!!S.own[a.k]-!!S.own[b.k]).map(t=>tl(t)).join("")}</div>
   <div class="sec">자동화 · 산 뒤에 누르면 켜고 꺼요 · 많이 켜면 하루 목표도 올라요</div><div class="grid">${AUTO.filter(t=>!t.need||S.own[t.need]||S.own[t.k]).map(t=>tl(t,1)).join("")}</div>
-  <div class="sec">비법 연구 · 단계마다 효과가 쌓여요</div><div class="grid">${REC.map(x=>{const v=rl(x.k),c=rCost(x.k);return item(x.k,x.n,`${x.d} · ${v}/${RMAX}단계`,c,v<RMAX&&S.stars>=RSTAR&&S.coins>=c,0,v>=RMAX?"완료":S.stars<RSTAR?`${UI("star")} ${RSTAR}`:0,x.im)}).join("")}</div>
+  <div class="sec">비법 연구 · 단계마다 효과가 쌓여요</div><div class="grid">${REC.map(x=>{const v=rl(x.k),c=rCost(x.k);return item(x.k,x.n,[x.d,`${v}/${RMAX}단계`],c,v<RMAX&&S.stars>=RSTAR&&S.coins>=c,0,v>=RMAX?"완료":S.stars<RSTAR?`${UI("star")} ${RSTAR}`:0,x.im)}).join("")}</div>
   <div class="sec">속재료 · 하루 지날 때마다 열려요</div><div class="grid">${Object.keys(FIL).filter(k=>FIL[k].cost).map(k=>item(k,FIL[k].n,"새 주문이 생겨요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차","f_"+k)).join("")}</div>
   <div class="sec">음료</div><div class="grid">${Object.keys(DRK).map(k=>item(k,DRK[k].n,"음료 주문이 생겨요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차","k_"+k)).join("")}</div>
   <div class="sec">토핑</div><div class="grid">${Object.keys(TOP).filter(k=>TOP[k].cost).map(k=>item(k,TOP[k].n,"코인을 더 받아요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차","t_"+k)).join("")}</div>`);
@@ -415,7 +429,7 @@ function dexHTML(){return AREAS.map(a=>{const open=S.own["ar_"+a.k],cur=S.area;
 $("sndBtn").onclick=()=>{const on=!(SND.sfx||SND.bgm);SND.sfx=on;SND.bgm=on;sndSave();if(on){ac();bgmStart()}};
 $("bSfx").onclick=()=>{SND.sfx=!SND.sfx;sndSave();sfx("tap")};$("bBgm").onclick=()=>{SND.bgm=!SND.bgm;sndSave()};
 addEventListener("pointerdown",()=>{if(SND.sfx||SND.bgm){ac();if(SND.bgm&&!bgT)bgmStart()}},{capture:true});
-$("bNext").onclick=()=>{$("ovEnd").classList.remove("show");RD=0;startDay()};
+$("bPast").onclick=()=>{tab="past";renderTabs();$("tabBody").scrollTop=0};$("bNext").onclick=()=>{$("ovEnd").classList.remove("show");RD=0;startDay()};
 const goNew=()=>{RD=0;$("ovNew").classList.remove("show");S=fresh();try{localStorage.removeItem(BKEY)}catch(e){}save();$("ovTitle").classList.remove("show");startDay()};
 $("bNew").onclick=()=>{if(load())$("ovNew").classList.add("show");else goNew()};$("bNewY").onclick=goNew;$("bNewN").onclick=()=>$("ovNew").classList.remove("show");
 $("bCont").onclick=()=>{const s=load();if(!s)return;RD=0;S=s;grantUnl();save();$("ovTitle").classList.remove("show");startDay()};
@@ -440,7 +454,7 @@ const tryLock=()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock("landscape
 addEventListener("pointerdown",tryLock,{once:true,capture:true});
 const onPort=()=>{if(portQ.matches)window.onAppPause();else if(G)buildGrill()};
 if(portQ.addEventListener)portQ.addEventListener("change",onPort);else portQ.addListener(onPort);
-addEventListener("resize",()=>{if(G&&!portQ.matches)buildGrill()});
+addEventListener("resize",()=>{if(G&&!portQ.matches){buildGrill();renderC()}});
 window.onAppPause=()=>{if(AC&&AC.state==="running")AC.suspend().catch(()=>{});if(G&&!paused){paused=true;setHTML($("pMis"), misHTML());$("ovPause").classList.add("show")}};
 document.addEventListener("visibilitychange",()=>{if(document.hidden)window.onAppPause()});
 window.onBackKey=()=>{if(window.AppInfo&&AppInfo.close())return true;

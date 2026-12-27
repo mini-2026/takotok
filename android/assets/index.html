@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#14162c">
 <meta name="color-scheme" content="only light">
-<meta name="app-version" content="1.2.23">
+<meta name="app-version" content="1.2.24">
 <title>타코톡톡</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/g7.webp">
@@ -78,11 +78,13 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 .re{font-size:12px;font-weight:900;text-align:center}.re>img:not(.ui){width:30px;height:30px;display:block;margin:0 auto 1px}
 #bottom{display:flex;gap:6px;height:118px;flex:none}
 #trayBox{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
-#tray{flex:1;border:solid transparent;border-width:7px 7px 8px;border-image:url(img/tray.webp) 24 28 26 fill/7px 7px 8px stretch;padding:2px;display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start;position:relative;overflow:hidden}
-#tray .b{width:20px;height:20px;border-radius:50%;background:url(img/ball.webp) center/cover;display:grid;place-items:center;cursor:pointer}
+#tray{flex:1;border:solid transparent;border-width:7px 7px 8px;border-image:url(img/tray.webp) 24 28 26 fill/7px 7px 8px stretch;padding:2px 38px 2px 2px;touch-action:none;display:flex;flex-wrap:wrap;gap:2px;align-content:flex-start;position:relative;overflow:hidden}
+#tray .b{width:var(--bs,20px);height:var(--bs,20px);border-radius:50%;background:url(img/ball.webp) center/cover;display:grid;place-items:center;cursor:pointer}
 #tray .b.p{box-shadow:0 0 0 2px #fff}
-#tray .b i{width:8px;height:8px;border-radius:50%;border:1px solid #3a2418}
-#trayN{color:#fff4dc;position:absolute;right:6px;bottom:2px;font-weight:800;font-size:12px}
+#tray .b.x{opacity:.25}#tray .b i{width:42%;height:42%;box-sizing:border-box;border-radius:50%;border:1px solid #3a2418}
+#trayN{color:#fff4dc;position:absolute;right:0;width:38px;text-align:center;bottom:2px;font-weight:800;font-size:12px;white-space:nowrap}
+#delB{position:absolute;right:3px;top:2px;width:32px;height:32px;padding:0;border:2px solid #c9a66b;border-radius:9px;background:#3a2418;color:#fff4dc;display:grid;place-items:center;cursor:pointer}#delB::after{content:"";position:absolute;inset:-6px -6px -14px -4px}#delB svg{width:19px;height:19px}#delB.on{background:#d8402f;border-color:#fff}
+#tray.del{box-shadow:0 0 0 2px #ff6b4a}#grillWrap.del{border-color:#ff6b4a}
 #pack{display:flex;gap:5px;align-items:stretch}
 #boxWrap{width:112px;border:3px solid #8b5a2b;border-radius:8px;background:#6b4423 url(img/box.webp) center/88% no-repeat;position:relative;touch-action:none;flex:none}
 #boxC{width:100%;height:100%;display:block;border-radius:9px}
@@ -204,7 +206,7 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 /* 팀 테스트 12/23 */
 #banner{color:var(--ink);pointer-events:none}
 /* calc: 손님이 많을 땐 글자 크기 설정에서 빼서 주문이 안 잘리게 */.crowd .ord{font-size:calc(13px);line-height:1.2;flex-wrap:wrap;row-gap:0;column-gap:3px}.crowd .tops{gap:1px;align-items:center}.crowd .tops .ico,.crowd .tops .ui{width:13px;height:13px}
-#tray.many{gap:2px}#tray.many .b{width:15px;height:15px}#tray.many .b i{width:7px;height:7px}
+
 .ck{display:inline-block;width:13px;height:13px;border:2px solid var(--ink);border-radius:4px;background:#fff;vertical-align:-2px;position:relative}.ck.on{background:#7be36b}.ck.on::after{content:"";position:absolute;left:2.5px;top:0;width:3px;height:6px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .nw{white-space:nowrap}.have{font-weight:900;font-size:14px;align-self:center;margin-right:4px;white-space:nowrap}
 .ibtn,.chip,.tab,.it button{position:relative}.ibtn::after{content:"";position:absolute;inset:-6px -3px}.chip::after{content:"";position:absolute;inset:-5px -2px}.tab{min-height:36px}.it button{min-height:36px}.it button::after{content:"";position:absolute;inset:-6px -4px}
@@ -269,7 +271,7 @@ body:has(#ovEnd.show) #ver{text-shadow:-1px 0 #4a2c17,1px 0 #4a2c17,0 -1px #4a2c
   <div id="side">
       <div id="scene"><div id="awn"><span id="stage">노점</span><em id="decs" style="font-style:normal"></em></div><div id="custs"></div><div id="ctr"></div></div>
    <div id="bottom">
-    <div id="trayBox"><div id="tray"><span id="trayN">0</span></div></div>
+    <div id="trayBox"><div id="tray"><span id="trayN">0</span><button id="delB" type="button" aria-label="버리기" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div></div>
     <div id="pack">
      <div id="boxWrap"><canvas id="boxC"></canvas><div id="boxMsg">손님을 누르면<br>상자에 담아요</div></div>
      <div id="tops"></div>
@@ -301,7 +303,7 @@ body:has(#ovEnd.show) #ver{text-shadow:-1px 0 #4a2c17,1px 0 #4a2c17,0 -1px #4a2c
 </div></div>
 <div class="ov" id="ovDex"><div class="card"><h2>단골 도감</h2><div id="dexBody"></div><button class="btn" id="bDexX">닫기</button></div></div>
 
-<script src="config.js?v=1.2.23"></script>
-<script src="app-info.js?v=1.2.23"></script>
-<script src="game.js?v=1.2.23"></script>
+<script src="config.js?v=1.2.24"></script>
+<script src="app-info.js?v=1.2.24"></script>
+<script src="game.js?v=1.2.24"></script>
 </body></html>

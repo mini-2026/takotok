@@ -29,11 +29,11 @@ const AUTO=[{k:"a_burn",w:10,n:"청소 알바",d:"탄 칸을 바로 치워요",c
  {k:"a_bat",w:25,n:"반죽 기계",d:"빈 칸에 반죽·속을 넣어요",c:1500,s:5},{k:"a_pick",w:30,n:"집게 알바",d:"내가 놓친 걸 쟁반에 옮겨요",c:2000,s:9},
  {k:"a_sauce",w:20,n:"소스 기계",d:"상자에 소스를 뿌려요",c:1200,s:11},{k:"a_drink",w:20,n:"음료 기계",d:"음료를 딱 맞게 따라요",c:1800,s:17},
  {k:"a_top",w:35,n:"토핑 알바",d:"주문한 토핑을 뿌려요",c:3200,s:24,need:"a_sauce"},{k:"a_box",w:60,n:"포장 알바",d:"준비된 주문을 상자에 담아요",c:4500,s:34},
- {k:"a_serve",w:90,n:"계산 알바",d:"다 된 상자를 내줘요",c:7000,s:44,need:"a_box"},
- {k:"a_smart",w:15,n:"주문 보는 기계",d:"주문에 모자란 것만 만들어요",c:2000,s:12,need:"a_bat"},
- {k:"a_sale",w:20,n:"떨이 알바",d:"쟁반이 차면 남는 걸 싸게 팔아요",c:2400,s:20},
- {k:"a_calm",w:35,n:"안내 알바",d:"화난 손님을 한 번씩 달래요",c:3000,s:27},
- {k:"a_pro",w:60,n:"집게 장인",d:"집게 알바가 '완벽'으로 옮겨요",c:5500,s:38,need:"a_pick"}];
+ {k:"a_serve",w:90,n:"계산 알바",d:"상자를 내주고 손님을 불러요",c:7000,s:44,need:"a_box"},
+ {k:"a_smart",w:15,n:"주문 보는 기계",d:"잘 나가는 맛을 미리 구워 둬요",c:2000,s:12,need:"a_bat"},
+ {k:"a_sale",w:20,n:"떨이 알바",d:"남는 걸 구워 싸게 팔아요",c:2400,s:20},
+ {k:"a_calm",w:35,n:"안내 알바",d:"손님이 덜 지치고, 화나면 달래요",c:3000,s:27},
+ {k:"a_pro",w:60,n:"집게 장인",d:"집게 알바가 빨리 '완벽'으로 옮겨요",c:5500,s:38,need:"a_pick"}];
 const on=k=>!!(S.own[k]&&!S.off[k]);
 // 비법 연구: 상점을 다 산 뒤에도 코인을 쓸 곳. 단계마다 값이 1.45배씩 올라요
 const REC=[{k:"r_dough",n:"비법 반죽",d:"손님이 내는 코인 +3%",im:"ball"},{k:"r_sauce",n:"비법 소스",d:"팁 +6%",im:"t_sauce"},{k:"r_wait",n:"시원한 대기석",d:"손님이 2% 더 기다려요",im:"s_seat"}];
@@ -91,8 +91,9 @@ function renderSnd(){setHTML($("sndBtn"), UI(SND.sfx||SND.bgm?"snd1":"snd0"));$(
 const IC=k=>`<img class="ui" src="img/${k}.webp" alt="">`,PIC=k=>`<img class="pc${k.startsWith("bg_")?" bgp":""}" src="img/${k}.webp" alt="">`;
 const TPIC=k=>/^h\d/.test(k)?"s_grill":/^seat/.test(k)?"s_seat":/^t\d/.test(k)?"s_plate":/^vip/.test(k)?"s_vip2":/^(fan|fire|chair|flyer)\d/.test(k)?"s_"+k.slice(0,-1):k==="row"?"s_a_bat":"s_"+k;
 const UI=k=>`<img class="ui" src="img/u_${k}.webp" alt="">`,STAR=(n,t)=>UI("star").repeat(n)+(t?UI("star0").repeat(t-n):"");
-const HDMAX=5,HDUP=.08; // 잘하는 사람: 4일차부터 이틀 연속 별 3개면 목표 +8%, 최대 +40%
-const fresh=()=>({day:1,coins:0,stars:0,area:"alley",awn:"red",own:{oct:true,sauce:true,aw_red:true,ar_alley:true},dex:{},st:{served:0,sold:0,perf:0,combo:0,days:0,crit:0},ach:{},att:{d:"",n:0},off:{},ds:{},rec:{},lv:{},ez:0,fl:0,hd:0});
+const GMMAX=12; // 내 실력에 맞춘 목표 배수: 별 3개를 받으면 번 만큼 오르고(하루 최대 +64%), 아슬아슬하면 -4%, 못 채우면 -10%
+const gmUp=(m,x)=>Math.max(1,Math.min(GMMAX,Math.round((x>=1.5?m*(1.04+Math.min(.6,(x/1.5-1)*.9)):x<1?m*.9:x<1.2?m*.96:m)*1000)/1000));
+const fresh=()=>({day:1,coins:0,stars:0,area:"alley",awn:"red",own:{oct:true,sauce:true,aw_red:true,ar_alley:true},dex:{},st:{served:0,sold:0,perf:0,combo:0,days:0,crit:0},ach:{},att:{d:"",n:0},off:{},ds:{},rec:{},lv:{},ez:0,fl:0,gm:1});
 const load=()=>loadK(KEY)||loadK(BKEY);
 function loadK(key){try{return cleanS(JSON.parse(localStorage.getItem(key)))}catch(e){return null}}
 function cleanS(r){try{if(!r||typeof r!=="object"||!(r.day>=1))return null;
@@ -107,7 +108,9 @@ function cleanS(r){try{if(!r||typeof r!=="object"||!(r.day>=1))return null;
  if(r.att&&typeof r.att==="object"&&typeof r.att.d==="string"&&/^\d{4}-\d\d-\d\d$/.test(r.att.d)){s.att.d=r.att.d;s.att.n=Math.max(0,Math.min(9999,r.att.n|0))}
  if(r.ds&&typeof r.ds==="object")for(let d=Math.max(1,s.day-500);d<s.day;d++)if(has(r.ds,d)){const v=r.ds[d]|0;if(v>=0&&v<=3)s.ds[d]=v}
  if(r.rec&&typeof r.rec==="object")for(const x of REC)if(has(r.rec,x.k))s.rec[x.k]=Math.max(0,Math.min(RMAX,r.rec[x.k]|0));
- s.ez=Math.max(0,Math.min(4,r.ez|0));s.fl=Math.max(0,Math.min(1,r.fl|0));s.hd=Math.max(0,Math.min(HDMAX,r.hd|0));
+ s.ez=Math.max(0,Math.min(4,r.ez|0));s.fl=Math.max(0,Math.min(1,r.fl|0));
+ // 예전 저장에는 gm이 없어요: 그때 목표(알바비·연속 별 3개 기준)와 같은 값에서 이어 가요
+ s.gm=typeof r.gm==="number"&&r.gm>=1&&r.gm<=GMMAX?r.gm:Math.min(GMMAX,(1+Math.max(0,AUTO.reduce((a,t)=>a+(s.own[t.k]&&!s.off[t.k]?Math.round(t.w*(1+.04*(s.lv[t.k]|0))):0),0)-30)*.01)*(1+.08*Math.max(0,Math.min(5,r.hd|0))));
  if(AREAS.some(a=>a.k===r.area)&&s.own["ar_"+r.area])s.area=r.area;
  if(AWN.some(a=>a.k===r.awn)&&s.own["aw_"+r.awn])s.awn=r.awn;
  return s}catch(e){return null}}
@@ -121,9 +124,10 @@ const AR=()=>AREAS.find(a=>a.k===S.area);
 const cap=()=>S.own.t50?50:S.own.t40?40:S.own.t30?30:24;
 const holes=()=>S.own.h20?20:S.own.h16?16:S.own.h12?12:S.own.h9?9:6;
 const stage=()=>{let r=STAGES[0];for(const x of STAGES)if(S.stars>=x.s)r=x;return r};
-// 목표: 10일차까지 빠르게, 그 뒤로는 60일차까지 천천히 올라요. 켜 둔 자동화만큼(알바비 기준, 30까지는 빼고)도 올라요 — 지난 날 다시 하기는 빼고
-const GDAY=10,GAUTO=.01;
-const goal=()=>Math.round((300+Math.min(D()-1,9)*70+Math.min(Math.max(0,D()-10),50)*GDAY)*(RD?1:1+Math.max(0,wageNow()-30)*GAUTO)*(1+(AR().mult-1)*.5)*(evt()===EVT.busy?.9:evt()===EVT.rain?1.1:1)*(RD?1:(1-.15*S.ez)*(1+HDUP*S.hd))/10)*10;
+// 목표: 10일차까지 빠르게, 그 뒤로는 60일차까지 천천히 올라요. 여기에 내 실력(gm)을 곱해요 — 지난 날 다시 하기는 빼고
+// 자동화를 사거나 켜는 것은 목표를 올리지 않아요. 목표는 별 3개를 받은 다음 날에만 번 만큼 따라 올라요 (켤수록 손해가 되지 않게)
+const GDAY=10;
+const goal=()=>Math.round((300+Math.min(D()-1,9)*70+Math.min(Math.max(0,D()-10),50)*GDAY)*(1+(AR().mult-1)*.5)*(evt()===EVT.busy?.9:evt()===EVT.rain?1.1:1)*(RD?1:(1-.15*S.ez)*S.gm)/10)*10;
 const fils=()=>Object.keys(FIL).filter(k=>S.own[k]);
 const seats=()=>Math.min(6,stage().seat+(S.own.seat1?1:0)+(S.own.seat2?1:0));
 const drinks=()=>Object.keys(DRK).filter(k=>S.own[k]);
@@ -218,7 +222,7 @@ gw.addEventListener("pointermove",e=>{const d=drag.get(e.pointerId);if(!d||pause
 // 버리기: 켜면 불판과 쟁반을 누르거나 쓸어서 버려요
 let del=false,wipe=null;
 function setDel(v){del=v;wipe=null;const b=$("delB");b.classList.toggle("on",v);b.setAttribute("aria-pressed",v);gw.classList.toggle("del",v);$("tray").classList.toggle("del",v);document.querySelectorAll("#tray .b.x").forEach(e=>e.classList.remove("x"))}
-function touchHole(i){if(!del){tapHole(i);return}const h=G.h[i];if(!h.s)return;h.s=0;h.t=0;h.q=0;h.f=null;sfx("box");pop(h.el,"버렸어요");drawHole(h)}
+function touchHole(i){G.hand=3;if(!del){tapHole(i);return}const h=G.h[i];if(!h.s)return;h.s=0;h.t=0;h.q=0;h.f=null;sfx("box");pop(h.el,"버렸어요");drawHole(h)}
 $("delB").onclick=()=>{if(paused||!G)return;setDel(!del);sfx("tap");if(del)pop($("tray"),"버릴 것을 누르거나 쓸어요")};
 const tr=$("tray"),wipeAt=(x,y)=>{const e=document.elementFromPoint(x,y),b=e&&e.closest("#tray .b");if(b&&G.tray[+b.dataset.i]){wipe.set.add(G.tray[+b.dataset.i]);b.classList.add("x")}};
 tr.addEventListener("pointerdown",e=>{if(paused||!G||wipe||e.target.closest("#delB"))return;const b=e.target.closest(".b");
@@ -421,16 +425,18 @@ function step(dt){
  if(G.fever){G.fever=Math.max(0,G.fever-dt);renderCombo()}
  gw.classList.toggle("fever",G.fever>0);
  const cook=(G.fever?dt*1.3:dt)*(S.own.fire3?1.25:S.own.fire2?1.2:S.own.fire?1.15:1);
+ // 집게 알바: 내가 방금(3초 안) 불판을 만졌으면 '완벽'을 뺏지 않게 타기 직전까지 기다리고, 손을 떼면 바로 옮겨요
+ G.hand=Math.max(0,(G.hand||0)-dt);const pickAt=G.hand?5.6:on("a_pro")?3.4:4.2;
  for(const [i,h] of G.h.entries()){if(h.s===9&&on("a_burn")){h.t+=dt;if(h.t>.8/spd("a_burn"))tapHole(i);continue}if(!h.s||h.s===9)continue;h.t+=cook;
-  if(h.s===1&&h.f&&on("helper")&&h.t>=4.4-.25*lx("helper")){h.q=2;h.s=2;h.t=0}
-  if(h.s===2&&on("a_pick")&&h.t>=4.2&&G.tray.length<cap()){G.tray.push({f:h.f,q:h.q+(on("a_pro")||Math.random()<.1*lx("a_pick")?2:1)});h.s=0;h.t=0;h.f=null;drawHole(h);renderTray();continue}
+  if(h.s===1&&h.f&&on("helper")&&h.t>=3.8-.12*lx("helper")){h.q=2;h.s=2;h.t=0}
+  if(h.s===2&&on("a_pick")&&h.t>=pickAt&&G.tray.length<cap()){G.tray.push({f:h.f,q:h.q+(on("a_pro")||Math.random()<.1*lx("a_pick")?2:1)});h.s=0;h.t=0;h.f=null;drawHole(h);renderTray();continue}
   if(h.s===1&&h.t>W1[2]||h.s===2&&h.t>W2[2]){h.s=9;h.t=0;sfx("burn");if(G.combo){G.combo=0;renderCombo()}}
   drawHole(h)}
  autoRun(dt);autoStaff(dt);
  const rl=S.area==="fest"?16:12,rush=G.t<50&&G.t>50-rl;if(rush&&!G.rush){G.rush=true;banner(UI("rush")+" 손님이 몰려와요!")}
  G.spawn-=dt;
  if(G.spawn<=0&&G.t>6){const k=G.c.indexOf(null);if(k>=0){G.c[k]=newCust();renderC();sfx("bell")}G.spawn=(rush?1.8:(S.own.flyer3?3.4:S.own.flyer2?3.7:S.own.flyer?4:6)+Math.random()*3)*(G.ev===EVT.busy?.65:G.ev===EVT.rain?1.35:1)}
- let ch=false;G.c.forEach((c,i)=>{if(!c||c.leaving)return;c.pat-=dt/c.max;
+ let ch=false;G.c.forEach((c,i)=>{if(!c||c.leaving)return;c.pat-=dt/c.max*(on("a_calm")?.85:1);
   if(c.pat<=0){if(G.box&&G.box.ci===i){G.tray.push(...G.box.balls);clearBox();renderTray()}G.lost++;leave(c,i)}
   else if(c.pat<.3&&!c.ang){c.ang=true;if(c.el)c.el.classList.add("angry")}
   else if(c.el){c.el.querySelector(".pat i").style.width=c.pat*100+"%";if(c.el.querySelector(".say")&&G.t<c.born-3)ch=true}});
@@ -440,24 +446,34 @@ function step(dt){
 }
 let infoP=false;function loop(ts){const dt=Math.min(.1,(ts-last)/1000||0);last=ts;if(window.AppInfo){const o=AppInfo.isOpen();if(o&&G&&!paused){paused=true;infoP=true}else if(!o&&infoP){infoP=false;if(G){paused=false;if(SND.bgm)bgmStart()}}}if(!paused&&G){step(dt);if((runT+=dt)>5)saveRun()}requestAnimationFrame(loop)}
 
-const ROWT=2.4,ROWG=.35; // 한 줄 굽기 간격(초), 한 줄 안에서 익는 때를 엇갈리게 하는 시간
-
+const POURT=.9,ROWT=.45,ROWG=.35; // 반죽 한 칸에 드는 시간(초), 한 줄 굽기일 때 한 칸에 드는 시간, 한 줄 안에서 익는 때를 엇갈리게 하는 시간
+// 속재료마다 손님이 찾는 정도 (지금 올 수 있는 손님들이 좋아하는 맛 기준, 모두 더하면 1)
+function fillWant(){const own=fils(),R=regsOpen(),w={};for(const k of own)w[k]=.2/own.length;for(const r of R)w[S.own[r.fav]?r.fav:"oct"]+=.8/R.length;return w}
+// 반죽 기계: 주문에 모자란 것부터 굽고, 남는 칸에는 여유분을 미리 구워요. 여유분은 쟁반의 일부까지만 채워 주문받은 것이 못 들어가는 일이 없게 해요
+// 주문 보는 기계가 있으면 여유분도 잘 나가는 맛으로, 없으면 골라 둔 속재료로 구워요
+function pourPlan(){
+ const cols=S.own.row?grillCols():1,em=G.h.map((h,i)=>h.s===0?i:-1).filter(i=>i>=0);if(!em.length)return[];
+ const nd={},have={};G.c.forEach((c,i)=>{if(c&&!c.leaving&&!(G.box&&G.box.ci===i))for(const k in c.fil)nd[k]=(nd[k]||0)+c.fil[k]});
+ for(const b of G.tray)have[b.f]=(have[b.f]||0)+1;for(const h of G.h)if(h.f&&h.s!==9)have[h.f]=(have[h.f]||0)+1;
+ let sp=0;const ex={};for(const k in have){ex[k]=Math.max(0,have[k]-(nd[k]||0));sp+=ex[k]}for(const k in nd)nd[k]=Math.max(0,nd[k]-(have[k]||0));
+ const rush=Object.values(nd).some(v=>v>0);let go=em.slice(0,1);
+ // 한 줄 굽기: 빈 칸이 가장 많은 줄을 한 번에. 급한 주문이 없으면 한 줄이 다 빌 때까지 기다려요
+ if(S.own.row){const n={};for(const i of em)(n[i/cols|0]=n[i/cols|0]||[]).push(i);go=Object.values(n).sort((a,b)=>b.length-a.length)[0];if(!rush&&go.length<cols)return[]}
+ const sm=on("a_smart"),w=sm?fillWant():null,T=G.t<10?0:!on("a_pick")?3:Math.round(cap()*(on("a_sale")?.55:sm?.35:.2))+lx("a_smart"),out=[];
+ for(const i of go){let k=null;for(const f in nd)if(nd[f]>0&&S.own[f]&&(!k||nd[f]>nd[k]))k=f;
+  if(k)nd[k]--;else{if(sp>=T)break;k=selF;if(sm)for(const f in w)if(w[f]*T-(ex[f]||0)>(w[k]||0)*T-(ex[k]||0))k=f;ex[k]=(ex[k]||0)+1;sp++}
+  out.push([i,k])}
+ return out}
 function autoRun(dt){
- if(on("a_bat")){G.ab-=dt;if(G.ab<=0){const cols=grillCols(),em=G.h.map((h,i)=>h.s===0?i:-1).filter(i=>i>=0);G.ab=(S.own.row?ROWT:.9)/spd("a_bat");let go=em.slice(0,1);
-  // 한 줄 굽기: 빈 칸이 가장 많은 줄을 한 번에 채워요
-  if(S.own.row&&em.length){const n=[];for(const i of em){const r=i/cols|0;n[r]=(n[r]||0)+1}let b=-1;n.forEach((v,r)=>{if(b<0||v>n[b])b=r});go=em.filter(i=>(i/cols|0)===b)}
-  if(go.length){const nd={};const sm=on("a_smart");G.c.forEach((c,i)=>{if(c&&!c.leaving&&!(sm&&G.box&&G.box.ci===i))for(const k in c.fil)nd[k]=(nd[k]||0)+c.fil[k]});for(const b of G.tray)if(nd[b.f])nd[b.f]--;for(const h of G.h)if(h.f&&nd[h.f]&&!(sm&&h.s===9))nd[h.f]--;
-   if(sm){let left=0;for(const k in nd)left+=nd[k];const ex=G.tray.length+G.h.filter(h=>h.f&&h.s!==9).length-(G.c.reduce((a,c,i)=>a+(c&&!c.leaving&&!(G.box&&G.box.ci===i)?c.n:0),0)-left);go=go.slice(0,left+Math.max(0,lx("a_smart")-ex))}else
-   // 한 줄 굽기는 주문에 모자란 만큼 + 여유 6개까지만 (쟁반이 넘치거나 타지 않게)
-   if(S.own.row){let want=0,left=0;G.c.forEach(c=>{if(c&&!c.leaving)for(const k in c.fil)want+=c.fil[k]});for(const k in nd)left+=nd[k];const stock=G.tray.length+G.h.filter(h=>h.f).length;go=go.slice(0,left+Math.max(0,6-(stock-(want-left))))}
-   const sv=selF;go.forEach((i,n)=>{let bk=null;for(const k in nd)if(nd[k]>0&&S.own[k]&&(!bk||nd[k]>nd[bk]))bk=k;if(bk)nd[bk]--;selF=bk||sv;hush=n>0;tapHole(i);hush=true;tapHole(i);if(S.own.row)G.h[i].t=-n*ROWG});hush=false;selF=sv}}}
- if(on("a_box")&&!G.box){G.abx-=dt;if(G.abx<=0){G.abx=1.2/spd("a_box");let bi=-1;G.c.forEach((c,i)=>{if(c&&!c.leaving&&canFill(c)&&(bi<0||c.pat<G.c[bi].pat))bi=i});if(bi>=0)tapCust(bi)}}
- if(on("a_serve")&&G.box&&!pour){const c=G.c[G.box.ci],a=G.box.amt;if(c&&c.top.every(k=>!S.own[k]||a[k]>=70)&&(!c.dr||G.box.dr)){G.asv+=dt;if(G.asv>.8/spd("a_serve")){G.asv=0;serve()}}else G.asv=0}}
-// 떨이 알바: 쟁반이 거의 차면 지금 주문에 필요 없는 것을 4개씩 팔아요. 안내 알바: 화난 손님을 한 명씩 달래요
+ if(on("a_bat")){G.ab-=dt;if(G.ab<=0){const go=pourPlan(),sv=selF;G.ab=go.length?go.length*(S.own.row?ROWT:POURT)/spd("a_bat"):.2;
+  go.forEach(([i,k],n)=>{selF=k;hush=n>0;tapHole(i);hush=true;tapHole(i);if(S.own.row)G.h[i].t=-n*ROWG});hush=false;selF=sv}}
+ if(on("a_box")&&!G.box){G.abx-=dt;if(G.abx<=0){G.abx=.8/spd("a_box");let bi=-1;G.c.forEach((c,i)=>{if(c&&!c.leaving&&canFill(c)&&(bi<0||c.pat<G.c[bi].pat))bi=i});if(bi>=0)tapCust(bi)}}
+ if(on("a_serve")&&G.box&&!pour){const c=G.c[G.box.ci],a=G.box.amt;if(c&&c.top.every(k=>!S.own[k]||a[k]>=70)&&(!c.dr||G.box.dr)){G.asv+=dt;if(G.asv>.8/spd("a_serve")){G.asv=0;serve();G.spawn=Math.min(G.spawn,3)}}else G.asv=0}}
+// 떨이 알바: 쟁반이 반 넘게 차면 지금 주문에 필요 없는 것을 4개씩 팔아요. 안내 알바: 모두 15% 천천히 지치고, 화난 손님은 한 명씩 달래요
 function autoStaff(dt){
- if(on("a_sale")){G.sl=(G.sl||0)-dt;if(G.sl<=0&&G.tray.length>=cap()*.85){const nd={};G.c.forEach(c=>{if(c&&!c.leaving)for(const k in c.fil)nd[k]=(nd[k]||0)+c.fil[k]});
+ if(on("a_sale")){G.sl=(G.sl||0)-dt;if(G.sl<=0&&G.tray.length>=cap()*.5){const nd={};G.c.forEach(c=>{if(c&&!c.leaving)for(const k in c.fil)nd[k]=(nd[k]||0)+c.fil[k]});
   const ex=[];for(const b of [...G.tray].sort((a,b)=>b.q-a.q)){if(nd[b.f]>0)nd[b.f]--;else ex.push(b)}
-  const out=ex.slice(-4);if(out.length){G.tray=G.tray.filter(b=>!out.includes(b));const v=Math.max(1,Math.round(out.length*AR().mult*(1+.25*lx("a_sale"))*(RD?.5:1)));S.coins+=v;G.sl=3;pop($("tray"),`떨이 ${out.length}개 +${v}`);sfx("coin");renderTray();renderTop()}}}
+  const out=ex.slice(-4);if(out.length){G.tray=G.tray.filter(b=>!out.includes(b));const v=Math.max(1,Math.round(out.length*2*AR().mult*(1+.25*lx("a_sale"))));S.coins+=RD?Math.ceil(v/2):v;G.earn+=v;G.sl=3;pop($("tray"),`떨이 ${out.length}개 +${v}`);sfx("coin");renderTray();renderTop()}}}
  if(on("a_calm")){G.cm=(G.cm||0)-dt;if(G.cm<=0){const c=G.c.filter(c=>c&&!c.leaving&&c.ang&&!c.calm).sort((a,b)=>a.pat-b.pat)[0];
   if(c){c.calm=true;c.ang=false;c.pat=Math.min(1,c.pat+.25+.04*lx("a_calm"));G.cm=5;renderC();if(c.el)pop(c.el,"조금만 기다려 주세요")}}}}
 function autoBox(){const c=G.c[G.box.ci];if(!c)return;
@@ -470,7 +486,7 @@ function endDay(){
  if(G.box&&G.c[G.box.ci])serve();
  paused=true;pour=rub=null;drag.clear();if(G.lost<=2&&G.served>0)mis("nolost",1);if(!RD)stat("days",1);checkAch();const wage=wageNow();if(wage){G.earn=Math.max(0,G.earn-wage);S.coins=Math.max(0,S.coins-(RD?Math.round(wage/2):wage))}const g=goal(),st=G.earn>=g*1.5?3:G.earn>=g?2:G.earn>=g*.6?1:0;
  const RP=RD,old=RP?(has(S.ds,RP)?S.ds[RP]:2):0,gain=RP?Math.max(0,st-old):st;
- if(!RP){if(st<2){S.fl=0;if(S.hd)S.hd--;else S.ez=Math.min(4,S.ez+1)}else if(st===3&&(S.ez||S.day>3)){if(++S.fl>1){S.fl=0;if(S.ez)S.ez--;else S.hd=Math.min(HDMAX,S.hd+1)}}else S.fl=0}
+ if(!RP){if(st<2&&S.gm<=1)S.ez=Math.min(4,S.ez+1);if(S.ez){if(st===3){if(++S.fl>1){S.fl=0;S.ez--}}else S.fl=0}else if(S.day>3&&(!G.ev||st<2))S.gm=gmUp(S.gm,G.earn/g)}
  const before=stage().n;S.stars+=gain;const after=stage().n;
  if(RP){if(has(S.ds,RP)||st===3)S.ds[RP]=Math.max(has(S.ds,RP)?S.ds[RP]:0,st)}else S.ds[S.day]=st;
  $("bNext").textContent="다음 날";$("endT").textContent=RP?`${RP}일차 다시 하기 · ${AR().n}`:`${S.day}일차 마감 · ${AR().n}`;
@@ -489,7 +505,7 @@ function renderTabs(){setHTML($("tabs"), `<span class="have" aria-label="가진 
    gr=g=>{const k=grpNext(g),v=grpLv(g),m=g.v.length,t=k&&TOOLS.find(x=>x.k===k);return `<div class="it">${PIC(TPIC(g.ks[0]))}<div><b>${g.n} <span class="lv" role="img" aria-label="${v}단계">${"●".repeat(v)}${"○".repeat(m-v)}</span></b><small>${g.p}${t?`<span class="nw">${g.v[v-1]} → ${g.v[v]}</span>`:g.v[v-1]}</small></div><button ${t?`data-key="${k}"`:""} ${!t||lk(t)||S.coins<t.c?"disabled":""}${t?` aria-label="${g.n} 레벨업 ${lk(t)?`별 ${t.s}개 필요`:t.c+"코인"}"`:""}>${!t?"최고 단계":lk(t)?`${UI("star")} ${t.s}`:`<i class="up"></i><span class="coin"></span> ${t.c}`}</button></div>`},
    ones=TOOLS.filter(t=>!grpOf(t.k)&&(!t.need||S.own[t.need]||S.own[t.k])),buy=ones.filter(t=>!S.own[t.k]),got=ones.filter(t=>S.own[t.k]);
   setHTML(B, `<div class="sec">도구</div><div class="grid">${[...TGRP].sort((a,b)=>!grpNext(a)-!grpNext(b)).map(gr).join("")}${buy.map(t=>tl(t)).join("")}</div>
-  <div class="sec">자동화 · 코인으로 5단계까지 레벨업 · 알바비가 오르면 하루 목표도 올라요</div><div class="grid">${AUTO.filter(t=>!t.need||S.own[t.need]||S.own[t.k]).sort((a,b)=>a.s-b.s).map(t=>S.own[t.k]?auT(t):tl(t,1)).join("")}</div>
+  <div class="sec">자동화 · 코인으로 5단계까지 레벨업 · 켜도 하루 목표는 그대로</div><div class="grid">${AUTO.filter(t=>!t.need||S.own[t.need]||S.own[t.k]).sort((a,b)=>a.s-b.s).map(t=>S.own[t.k]?auT(t):tl(t,1)).join("")}</div>
   <div class="sec">비법 연구 · 단계마다 효과가 쌓여요</div><div class="grid">${REC.map(x=>{const v=rl(x.k),c=rCost(x.k);return item(x.k,x.n,[x.d,`${v}/${RMAX}단계`],c,v<RMAX&&S.stars>=RSTAR&&S.coins>=c,0,v>=RMAX?"완료":S.stars<RSTAR?`${UI("star")} ${RSTAR}`:0,x.im)}).join("")}</div>
   ${got.length?`<div class="sec">산 도구</div><div class="grid">${got.map(t=>tl(t)).join("")}</div>`:""}
   <div class="sec">속재료 · 하루 지날 때마다 열려요</div><div class="grid">${Object.keys(FIL).filter(k=>FIL[k].cost).sort((a,b)=>unlDay(a)-unlDay(b)).map(k=>item(k,FIL[k].n,"새 주문이 생겨요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차","f_"+k)).join("")}</div>

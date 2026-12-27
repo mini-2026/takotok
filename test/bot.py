@@ -11,7 +11,7 @@
 실력: low=초보, mid=보통, high=고수, idle=15일차에 다 산 채로 손 안 대기(자동화가 너무 센지 확인용).
 사람을 흉내 낸 값이라 숫자 자체보다 '전후 차이'와 '날짜끼리 차이'를 본다.
 준비: pip install playwright (크로미움은 playwright가 찾는 것을 쓴다)"""
-import argparse, functools, http.server, json, os, statistics as st, sys, threading, time
+import argparse, functools, http.server, json, os, re, statistics as st, sys, threading, time
 from collections import defaultdict
 from playwright.sync_api import sync_playwright
 
@@ -25,6 +25,10 @@ ap.add_argument('--auto', type=int, default=1, help='1=자동화도 산다, 0=�
 ap.add_argument('--perday', type=int, default=5, help='하루에 몇 판 하는지(출석 보너스 계산)')
 ap.add_argument('--seed', type=int, default=1, help='같은 값이면 같은 운')
 ap.add_argument('--maxlv', type=int, default=0, help='idle에서 1=알바를 모두 5단계로')
+ap.add_argument('--full', type=int, default=0, help='1=15일차에 다 산 채로 시작(어느 실력이든)')
+ap.add_argument('--off', default='', help='끄거나 안 산 것으로 할 것. 예: a_smart,row')
+ap.add_argument('--ablate', type=int, default=0, help='1=다 산 채로 하나씩만 꺼 보며 켜는 게 이득인지 표로 (켜서 나빠지면 ⚠️)')
+ap.add_argument('--buy', default='', help='all 또는 a_pick,a_pro처럼: 자동화를 살 때마다, 사기 바로 전과 후를 비교')
 ap.add_argument('--out', default='')
 ap.add_argument('--base', default='')
 
@@ -67,7 +71,7 @@ function bot(k){
  let busy=0,lastI=-9;const tg=new WeakMap();
  const spend=t=>{busy=t*(1+Math.abs(N())*.25)};
  const plan=(h,W)=>{let p=tg.get(h);if(!p||p.s!==h.s||h.t<p.t){p={s:h.s,at:br()<k.early?W[0]-.35:W[0]+.1+Math.abs(N())*k.late,t:0};tg.set(h,p)}p.t=h.t;return p.at};
- const tap=i=>{spend(Math.abs(i-lastI)===1?k.swp:k.act);lastI=i;tapHole(i)};
+ const tap=i=>{spend(Math.abs(i-lastI)===1?k.swp:k.act);lastI=i;G.hand=3;tapHole(i)};
  return dt=>{
   busy-=dt;
   if(pour){if(pour.v>=pour.aim)endPour();return}
@@ -110,15 +114,15 @@ function play(o){
  const log={sk:o.sk,seed:o.seed,buy:{},days:[]};
  try{
   localStorage.clear();localStorage.setItem(HKEY,"1");RD=0;S=fresh();
-  if(o.sk==="idle"){for(const t of [...TOOLS,...AUTO])S.own[t.k]=true;if(o.maxlv)for(const t of AUTO)S.lv[t.k]=LMAX-1;S.stars=50;S.day=15;grantUnl(1)}
+  if(o.sk==="idle"||o.full){for(const t of [...TOOLS,...AUTO])S.own[t.k]=true;if(o.maxlv)for(const t of AUTO)S.lv[t.k]=LMAX-1;S.stars=50;S.day=15;grantUnl(1);for(const k of o.off||[]){if(!o.unown&&AUTO.some(a=>a.k===k))S.off[k]=true;else delete S.own[k]}}
   for(let d=1;d<=o.days;d++){
    if((d-1)%o.perday===0){const y=new Date();y.setDate(y.getDate()-1);S.att.d=S.att.n?ymd(y):""}
-   const c0=S.coins,s0=S.stars,day=S.day;startDay();paused=false;
+   if(o.flat){S.gm=o.flat;S.ez=S.fl=0}const c0=S.coins,s0=S.stars,day=S.day;startDay();paused=false;
    const g=G,ev=G.ev?Object.keys(EVT).find(k=>EVT[k]===G.ev):"",gl=goal(),k=SK[o.sk],b=k?bot(k):()=>{};
    const area=S.area,ez=S.ez,wage=AUTO.filter(t=>on(t.k)).reduce((a,t)=>a+t.w,0);let burn=0,t=0;const DT=1/30,s9=H=>H.filter(h=>h.s===9).length;
    while(G===g&&t<200){const n9=s9(g.h);b(DT);if(G!==g)break;step(DT);if(G===g)burn+=Math.max(0,s9(g.h)-n9);VT+=DT;t+=DT;run()}
    log.days.push({d:day,ev,area,ez,goal:gl,earn:g.earn,star:S.ds[day],gain:S.coins-c0,wage,served:g.served,lost:g.lost,perf:g.perfect,burn,mis:g.m.filter(m=>m.done).length,stars:S.stars,seats:g.c.length});
-   $("ovEnd").classList.remove("show");shop(o,log);log.days[log.days.length-1].left=S.coins;
+   $("ovEnd").classList.remove("show");if(!o.unown)shop(o,log);log.days[log.days.length-1].left=S.coins;
   }
   log.dex=REGS.filter(r=>S.dex[r.id]>=3).length;return log;
  }finally{Math.random=R;performance.now=P;window.setTimeout=ST;window.clearTimeout=CT;window.requestAnimationFrame=RA;paused=true;G=null}
@@ -152,7 +156,7 @@ def run(A):
     js = patched(os.path.join(A.dir, 'game.js'))
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=A.dir))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    jobs = [dict(sk=s, seed=A.seed * 1000 + i, days=A.days, auto=A.auto, perday=A.perday, maxlv=A.maxlv)
+    jobs = [dict(sk=s, seed=A.seed * 1000 + i, days=A.days, auto=A.auto, perday=A.perday, maxlv=A.maxlv, flat=4 if A.ablate else 1 if A.buy else 0, unown=1 if A.buy else 0, full=A.full, off=[k for k in A.off.split(',') if k])
             for s in A.skills.split(',') for i in range(A.n)]
     res, errs, t0 = [], [], time.time()
     with sync_playwright() as p:
@@ -228,8 +232,37 @@ def report(D, A, base=None):
     print(f"\n페이지 오류 {len(D['errs'])}개", *D['errs'][:3])
 
 
+def ablate(A):
+    A.full = 1; rows = []; errs = []
+    for off in ['', 'a_burn', 'helper', 'a_bat', 'a_pick', 'a_sauce', 'a_drink', 'a_smart', 'a_sale', 'a_calm', 'a_pro', 'a_top', 'a_box', 'a_serve', 'row', 'row,a_smart']:
+        A.off = off; D = run(A); errs += D['errs']
+        for s in A.skills.split(','):
+            X = [x for r in D['res'] if r['sk'] == s for x in r['days']]
+            rows.append((s, off, avg([x['earn'] for x in X]), avg([x['goal'] for x in X]), avg([ratio(x) for x in X]), avg([x['served'] for x in X]), avg([x['lost'] for x in X]), avg([x['burn'] for x in X]), pct([x['star'] >= 2 for x in X])))
+    full = {r[0]: r for r in rows if not r[1]}; print('| 실력 | 끈 것 | 번 코인 | 목표 | 코인/목표 | 손님 | 놓침 | 탄 것 | 별 2개↑ | 켜면 |\n' + '|---' * 10 + '|')
+    for r in rows:
+        f = full[r[0]]; d = f[4] - r[4]
+        print(f'| {SKN[r[0]]} | {r[1] or "없음(전부 켬)"} | {r[2]:,.0f} | {r[3]:,.0f} | {r[4]:.2f} | {r[5]:.1f} | {r[6]:.1f} | {r[7]:.1f} | {r[8]} | ' + ('-' if not r[1] else f'{d:+.2f}' + (' ⚠️' if d < 0 else '')) + ' |')
+    print(f'페이지 오류 {len(errs)}개', *errs[:3]); sys.exit(1 if errs else 0)
+
+
+def buytest(A):
+    A.full = 1; A.days = min(A.days, 6)     # 상점에서 다른 것을 사기 전이라 짧게
+    B = re.search(r'BUY=(\[.*?\])', HOOK); B = json.loads(B.group(1)); errs = []
+    print('| 실력 | 산 것 | 전 코인/목표 | 후 코인/목표 | |\n|---|---|---|---|---|')
+    for k in A.buy.split(',') if A.buy != 'all' else ['a_burn', 'helper', 'a_bat', 'a_sauce', 'a_pick', 'a_drink', 'a_top', 'a_smart', 'a_sale', 'a_calm', 'row', 'a_pro', 'a_box', 'a_serve']:
+        i = B.index(k); R = {}
+        for later in (B[i:], B[i + 1:]):
+            A.off = ','.join(later); D = run(A); errs += D['errs']
+            for s in A.skills.split(','): R.setdefault(s, []).append(avg([ratio(x) for r in D['res'] if r['sk'] == s for x in r['days']]))
+        for s, (a, b) in R.items(): print(f'| {SKN[s]} | {D["names"][k][0]} | {a:.2f} | {b:.2f} | {"⚠️ 손해" if b < a else "✅"} |')
+    print(f'페이지 오류 {len(errs)}개', *errs[:3]); sys.exit(1 if errs else 0)
+
+
 if __name__ == '__main__':
     A = ap.parse_args()
+    if A.buy: buytest(A)
+    if A.ablate: ablate(A)
     D = run(A)
     if A.out: json.dump(D, open(A.out, 'w'), ensure_ascii=False)
     report(D, A, json.load(open(A.base)) if A.base else None)

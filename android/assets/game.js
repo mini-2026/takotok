@@ -521,8 +521,8 @@ $("bNew").onclick=()=>{if(load())$("ovNew").classList.add("show");else goNew()};
 $("bCont").onclick=()=>{const s=load();if(!s)return;if(loadRun()){$("ovTitle").classList.remove("show");return}RD=0;S=s;grantUnl();save();$("ovTitle").classList.remove("show");startDay()};
 $("bDex0").onclick=()=>{const s=load();if(s)S=s;setHTML($("dexBody"), dexHTML());$("ovDex").classList.add("show")};
 $("bDexX").onclick=()=>$("ovDex").classList.remove("show");
-let helpP=false;$("bHow").onclick=()=>{helpP=true;$("ovPause").classList.remove("show");$("ovHelp").classList.add("show")};
-$("bHelp").onclick=()=>{if(helpP){helpP=false;$("ovHelp").classList.remove("show");$("ovPause").classList.add("show");return}try{localStorage.setItem(HKEY,"1")}catch(e){}$("ovHelp").classList.remove("show");paused=false;if(G)intro()};
+let helpP=false;$("bHow").onclick=()=>{helpP=true;$("bHelp").textContent="돌아가기";$("ovPause").classList.remove("show");$("ovHelp").classList.add("show")};
+$("bHelp").onclick=()=>{if(helpP){helpP=false;$("bHelp").textContent="시작";$("ovHelp").classList.remove("show");$("ovPause").classList.add("show");return}try{localStorage.setItem(HKEY,"1")}catch(e){}$("ovHelp").classList.remove("show");paused=false;if(G)intro()};
 $("pauseBtn").onclick=()=>{if(!G||paused)return;saveRun();paused=true;setHTML($("pMis"), misHTML());$("ovPause").classList.add("show")};
 $("bResume").onclick=()=>{last=performance.now();if(SND.sfx||SND.bgm)ac();$("ovPause").classList.remove("show");paused=false;if(SND.bgm)bgmStart()};
 // 포기하기: 확인 창에서 처음 화면으로 나가요. 오늘 장사는 저장 전으로 돌아가요
@@ -561,7 +561,7 @@ window.onBackKey=()=>{if(window.AppInfo&&AppInfo.close())return true;
 // 기록 백업: 파일 하나로 저장하고 불러와요. 불러온 값은 위의 저장값 검사(loadK)를 그대로 거쳐요
 const BKMAX=262144;
 function bakAsk(h,p,yes,cb){$("bakT").textContent=h;$("bakP").textContent=p;
- const y=$("bBakY");y.hidden=!yes;y.textContent=yes||"";y.onclick=()=>{$("ovBak").classList.remove("show");if(cb)cb()};
+ const y=$("bBakY");y.hidden=!yes;y.textContent=yes||"";$("bBakN").textContent=yes?"돌아가기":"닫기";y.onclick=()=>{$("ovBak").classList.remove("show");if(cb)cb()};
  $("bBakN").onclick=()=>$("ovBak").classList.remove("show");$("ovBak").classList.add("show")}
 function bakMake(){return JSON.stringify({app:"takotok",v:1,at:new Date().toISOString().slice(0,10),d:{[KEY]:localStorage.getItem(KEY)||""}})}
 function bakRead(t){if(typeof t!=="string"||!t||t.length>BKMAX)return null;let o;

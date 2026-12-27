@@ -245,3 +245,19 @@
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
 })();
+
+/* 저장 실패 알림 (게임 공통): 저장 공간이 가득 차 기록을 못 남기면 한 번 알려요. 다시 저장되면 다음 실패 때 또 알려요 */
+(function () {
+  var told = 0, last = 0, el = null, tm = 0;
+  window.saveOk = function () { told = 0; };
+  window.saveFail = function () {
+    if (told || !document.body || (last && Date.now() - last < 60000)) return;
+    told = 1; last = Date.now();
+    if (el) el.remove();
+    el = document.createElement('div'); el.id = 'savefail'; el.setAttribute('role', 'alert');
+    el.textContent = '기록을 저장하지 못했어요. 휴대폰 저장 공간을 확인해 주세요';
+    el.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:99;box-sizing:border-box;width:max-content;max-width:calc(100% - 24px);padding:10px 16px;border-radius:14px;border:2px solid #F5B400;background:#fffdf2;color:#16202b;font-size:16px;font-weight:700;line-height:1.4;text-align:center;word-break:keep-all;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none';
+    document.body.appendChild(el);
+    clearTimeout(tm); tm = setTimeout(function () { if (el) { el.remove(); el = null; } }, 7000);
+  };
+})();

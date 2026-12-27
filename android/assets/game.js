@@ -98,7 +98,7 @@ function loadK(key){try{const r=JSON.parse(localStorage.getItem(key));if(!r||typ
  return s}catch(e){return null}}
 // 마감할 때마다 직전 저장을 하나 남겨서, 저장이 깨져도 이어할 수 있어요
 function backup(){try{if(loadK(KEY))localStorage.setItem(BKEY,localStorage.getItem(KEY))}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));if(window.saveOk)saveOk()}catch(e){if(window.saveFail)saveFail()}}
 function grantUnl(mv){const nw=[];for(const [d,k] of UNL)if(d<=S.day&&!S.own[k]){S.own[k]=true;nw.push(k);if(mv&&k.startsWith("ar_"))S.area=k.slice(3)}return nw}
 const unlName=k=>{if(k.startsWith("ar_"))return IC("w_red")+" "+AREAS.find(a=>"ar_"+a.k===k).n;return (FIL[k]||TOP[k]||DRK[k]).n};
 const nextUnl=()=>UNL.find(x=>x[0]>S.day);

@@ -176,12 +176,14 @@ function loadRun(){let o;try{o=JSON.parse(localStorage.getItem(RKEY));if(!o||typ
   n.rv=arr(g.rv,60).map(x=>{if(typeof x[2]!=="string"||x[2].length>60||/[<>&]/.test(x[2]))throw 0;return{r:who(x[0]),st:int(x[1],0,3),t:x[2]}});
   n.box=null;n.ev=evt();G=n}catch(e){S=pS;RD=pR;G=null;return false}
  if(!S.own[selF])selF="oct";if(!S.own[selT])selT="sauce";
- setDel(false);applyTheme();buildGrill();G.h.forEach(drawHole);buildFils();buildDrk();buildTops();clearBox();renderTop();renderTray();renderC();renderCombo();renderMis();
- paused=false;if(SND.bgm)bgmStart();banner("하던 장사를 이어서 해요");return true}
+ setDel(false);applyTheme();buildGrill();buildFils();buildDrk();buildTops();clearBox();renderTop();renderTray();renderC();renderCombo();renderMis();
+ paused=false;if(SND.bgm)bgmStart();banner("하던 장사를 이어서 해요");attendRun();return true}
 function intro(){attend();if(S.ez&&!RD)banner(IC("v_goal")+" 오늘은 목표가 낮아요 · 천천히 해 봐요");if(D()===4&&!RD)banner(IC("k_ramune")+" 음료는 꾹 누르고 초록 칸에서 떼요");if(G.ev)banner(`${IC(G.ev.e)} ${G.ev.n} · ${G.ev.d}`);if(G.m.length)banner(IC("v_goal")+" 오늘의 미션 "+G.m.map(m=>m.n).join(" · "))}
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 function attend(){const t=new Date(),td=ymd(t);if(S.att.d===td)return;const y=new Date(t);y.setDate(t.getDate()-1);
- S.att.n=S.att.d===ymd(y)?S.att.n+1:1;S.att.d=td;const r=50*Math.min(7,S.att.n);S.coins+=r;save();renderTop();banner(`${IC("m_d10")} 출석 ${S.att.n}일째 · 보너스 +${r}`)}
+ S.att.n=S.att.d===ymd(y)?S.att.n+1:1;S.att.d=td;const r=50*Math.min(7,S.att.n);S.coins+=r;save();renderTop();banner(`${IC("m_d10")} 출석 ${S.att.n}일째 · 보너스 +${r}`);return r}
+// 이어하기로 들어온 날도 출석해요. 장사 전 저장에 보너스를 더해서, 포기해도 오늘 번 코인이 섞이지 않아요
+function attendRun(){const run=S,b=loadK(KEY);if(!b)return;S=b;const r=attend();S=run;if(!r)return;S.att={...b.att};S.coins+=r;renderTop();saveRun()}
 const MNAME={serve:"손님 {v}명 대접",perf:"완벽 {v}개 굽기",combo:"연속 완벽 {v}번",star3:"별 3개 대접 {v}번",nolost:"놓친 손님 2명 이하로 마감",drink:"음료 {v}잔 내주기"};
 function mkMis(){const d=Math.min(D(),20),r=30+d*5,P=[["serve",5+(d/3|0)],["perf",8+d],["combo",4+Math.min(4,d/4|0)],["star3",2+(d/6|0)],["nolost",1]];
  if(drinks().length)P.push(["drink",2+(d/5|0)]);
@@ -199,7 +201,7 @@ function buildGrill(){
  const g=$("grill");setHTML(g, "");g.style.gridTemplateColumns=`repeat(${cols},auto)`;
  const avH=innerHeight-42-34-50-rows*7-(drinks().length?34:0),avW=innerWidth*0.46-22-cols*7;
  g.style.setProperty("--hs",Math.max(38,Math.min(avH/rows,avW/cols,92))+"px");
- G.h.forEach((h,i)=>{const d=document.createElement("div");d.className="hole";d.dataset.i=i;setHTML(d, '<div class="ring"></div><img class="fi" alt="" hidden>');g.appendChild(d);h.el=d});
+ G.h.forEach((h,i)=>{const d=document.createElement("div");d.className="hole";d.dataset.i=i;setHTML(d, '<div class="ring"></div><img class="fi" alt="" hidden>');g.appendChild(d);h.el=d;drawHole(h)});
 }
 function buildFils(){const b=$("fils");setHTML(b, fils().map(k=>`<div class="chip${k===selF?" on":""}" data-f="${k}"><img class="ico" src="img/f_${k}.webp" alt="">${FIL[k].n}</div>`).join(""));
  b.querySelectorAll(".chip").forEach(c=>c.addEventListener("pointerdown",()=>{selF=c.dataset.f;setDel(false);buildFils()}))}
@@ -397,7 +399,7 @@ function flyCoin(el){const a=el.getBoundingClientRect(),b=$("coins").getBounding
  p.style.left=(a.left+a.width/2)+"px";p.style.top=(a.top+a.height/2)+"px";document.body.appendChild(p);
  requestAnimationFrame(()=>{p.style.transform=`translate(${b.left-a.left-a.width/2}px,${b.top-a.top-a.height/2}px)`});setTimeout(()=>p.remove(),800)}
 let bt=0,bq=[];function banner(t){bq.push(t);if(bq.length>6)bq.splice(1,1);if(bq.length===1)showB()}
-function showB(){const b=$("banner");setHTML(b, bq[0]);b.style.display="block";clearTimeout(bt);bt=setTimeout(()=>{bq.shift();if(bq.length)showB();else b.style.display="none"},1900)}
+function showB(){const b=$("banner");setHTML(b, bq[0]);const r=$("scene").getBoundingClientRect(); /* 불판을 가리지 않게 손님 칸 위쪽에 */if(r.width){b.style.left=r.left+r.width/2+"px";b.style.maxWidth=r.width-4+"px"}b.style.display="block";clearTimeout(bt);bt=setTimeout(()=>{bq.shift();if(bq.length)showB();else b.style.display="none"},1900)}
 
 // 1일차 따라 하기: 손님 한 명만, 시간은 멈춘 채로 누를 곳을 하나씩 알려 줘요
 function tutStart(){G.tut={};const c=newCust();c.r=REGS[1];c.n=4;c.fil={oct:4};c.top=["sauce"];c.dr=null;G.c[0]=c;selF="oct";selT="sauce";renderC();paused=false;$("tut").classList.add("show");tutUI()}
@@ -429,7 +431,7 @@ function step(dt){
  G.hand=Math.max(0,(G.hand||0)-dt);const pickAt=G.hand?5.6:on("a_pro")?3.4:4.2;
  for(const [i,h] of G.h.entries()){if(h.s===9&&on("a_burn")){h.t+=dt;if(h.t>.8/spd("a_burn"))tapHole(i);continue}if(!h.s||h.s===9)continue;h.t+=cook;
   if(h.s===1&&h.f&&on("helper")&&h.t>=3.8-.12*lx("helper")){h.q=2;h.s=2;h.t=0}
-  if(h.s===2&&on("a_pick")&&h.t>=pickAt&&G.tray.length<cap()){G.tray.push({f:h.f,q:h.q+(on("a_pro")||Math.random()<.1*lx("a_pick")?2:1)});h.s=0;h.t=0;h.f=null;drawHole(h);renderTray();continue}
+  if(h.s===2&&on("a_pick")&&h.t>=pickAt&&G.tray.length<cap()){const q=h.q+(on("a_pro")||Math.random()<.1*lx("a_pick")?2:1);G.tray.push({f:h.f,q});if(q===4){G.ap=(G.ap||0)+1;mis("perf",1);mis("combo",G.ap,1)}else G.ap=0;h.s=0;h.t=0;h.f=null;drawHole(h);renderTray();continue}
   if(h.s===1&&h.t>W1[2]||h.s===2&&h.t>W2[2]){h.s=9;h.t=0;sfx("burn");if(G.combo){G.combo=0;renderCombo()}}
   drawHole(h)}
  autoRun(dt);autoStaff(dt);
@@ -491,7 +493,10 @@ function endDay(){
  if(RP){if(has(S.ds,RP)||st===3)S.ds[RP]=Math.max(has(S.ds,RP)?S.ds[RP]:0,st)}else S.ds[S.day]=st;
  $("bNext").textContent="다음 날";$("endT").textContent=RP?`${RP}일차 다시 하기 · ${AR().n}`:`${S.day}일차 마감 · ${AR().n}`;
  setHTML($("endS"), `<div class="stars">${STAR(st,3)}</div>${RP?`<p><b>${gain?`${UI("star")} +${gain} 더 모았어요!`:"지난 기록보다 별이 많아야 더 모여요"}</b></p>`:""}<div class="eg"><span>번 코인</span><b><span class="coin"></span> ${G.earn} <small>/ 목표 ${g}</small></b></div><div class="es">${[["손님",G.served+"명"],["놓친 손님",G.lost+"명"],["연속 완벽",G.best+"번"],["알바비",wage?"-"+wage:"0"]].map(x=>`<p><span>${x[0]}</span><b>${x[1]}</b></p>`).join("")}</div>${rvHTML()}${before!==after?`<p><b>${IC("v_busy")} ${after}(으)로 성장했어요!</b>${after==="가게"?" 손님 자리 +1":""}</p>`:""}${G.ev?`<p>${IC(G.ev.e)} ${G.ev.n}</p>`:""}${misHTML()}`);
- RD=0;if(!RP)S.day++;const nw=RP?[]:grantUnl(1),nx=nextUnl();$("endS").querySelector(".stars").insertAdjacentHTML("afterend",(nw.length?`<p style="color:#c0392b"><b>${UI("star")} 새로 열렸어요: ${nw.map(unlName).join(" · ")}</b></p>`:"")+(nx?`<p style="opacity:.7">다음 해금 ${nx[0]}일차 · ${unlName(nx[1])}</p>`:""));G=null;dropRun();backup();save();tab="shop";renderTabs();$("ovEnd").classList.add("show");fitEnd()}
+ RD=0;if(!RP)S.day++;const nw=RP?[]:grantUnl(1),nx=nextUnl();$("endS").querySelector(".stars").insertAdjacentHTML("afterend",(nw.length?`<p style="color:#c0392b"><b>${UI("star")} 새로 열렸어요: ${nw.map(unlName).join(" · ")}</b></p>`:"")+(nx?`<p style="opacity:.7">다음 해금 ${nx[0]}일차 · ${unlName(nx[1])}</p>`:""));G=null;dropRun();backup();save();tab="shop";renderTabs();$("ovEnd").classList.add("show");fitEnd();endLock=performance.now()+700;endMax=endLock+1300}
+// 불판을 누르던 손이 마감 화면의 버튼을 누르지 않게 잠깐 막아요. 계속 누르고 있으면 조금 더 기다려요
+let endLock=0,endMax=0;
+for(const t of ["pointerdown","click"])$("ovEnd").addEventListener(t,e=>{const n=performance.now();if(!e.isTrusted||n>=endLock)return;e.stopPropagation();e.preventDefault();endLock=Math.min(endMax,Math.max(endLock,n+500))},{capture:true});
 // 마감 화면 왼쪽: 다 안 보이면 줄 간격·별을 줄이고, 그래도 넘치면 스크롤
 function fitEnd(){const e=$("endS");e.className="";if(e.scrollHeight>e.clientHeight+1)e.className="tight"}
 const TABS=[["shop","상점"],["deco","꾸미기"],["area","지역"],["dex","도감"],["ach","업적"]];
@@ -512,13 +517,13 @@ function renderTabs(){setHTML($("tabs"), `<span class="have" aria-label="가진 
   <div class="sec">음료</div><div class="grid">${Object.keys(DRK).map(k=>item(k,DRK[k].n,"음료 주문이 생겨요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차","k_"+k)).join("")}</div>
   <div class="sec">토핑</div><div class="grid">${Object.keys(TOP).filter(k=>TOP[k].cost).map(k=>item(k,TOP[k].n,"코인을 더 받아요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차","t_"+k)).join("")}</div>`);
   B.querySelectorAll("button[data-lv]").forEach(b=>b.onclick=()=>{const t=AUTO.find(x=>x.k===b.dataset.lv);if(!t||!S.own[t.k]||lvOf(t.k)>=LMAX)return;const c=lCost(t);if(S.coins<c)return;S.coins-=c;S.lv[t.k]=lvOf(t.k);save();sfx("coin");const y=B.scrollTop;renderTabs();B.scrollTop=y;const e=B.querySelector(`button[data-lv="${t.k}"]`);if(e)pop(e,`${lvOf(t.k)}단계!`)});B.querySelectorAll("button[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key,au=AUTO.find(x=>x.k===k);
-   if(REC.some(x=>x.k===k)){const c=rCost(k);if(rl(k)>=RMAX||S.stars<RSTAR||S.coins<c)return;S.coins-=c;S.rec[k]=rl(k)+1;save();renderTabs();return}if(au&&S.own[k]){if(S.off[k])delete S.off[k];else S.off[k]=true;save();renderTabs();return}const t=TOOLS.find(x=>x.k===k)||au;if(t&&(t.s||0)>S.stars)return;const c=t?t.c:FIL[k]?FIL[k].cost:DRK[k]?DRK[k].cost:TOP[k].cost;if(S.own[k]||S.coins<c)return;S.coins-=c;S.own[k]=true;save();const g=grpOf(k),y=B.scrollTop;renderTabs();B.scrollTop=y;if(g){sfx("coin");const e=B.querySelector(`button[data-key="${grpNext(g)}"]`);if(e)pop(e,`${grpLv(g)}단계!`)}})}
+   if(REC.some(x=>x.k===k)){const c=rCost(k);if(rl(k)>=RMAX||S.stars<RSTAR||S.coins<c)return;S.coins-=c;S.rec[k]=rl(k)+1;save();sfx("coin");pop(b,`${rl(k)}단계!`);const y=B.scrollTop;renderTabs();B.scrollTop=y;return}if(au&&S.own[k]){if(S.off[k])delete S.off[k];else S.off[k]=true;save();renderTabs();return}const t=TOOLS.find(x=>x.k===k)||au;if(t&&(t.s||0)>S.stars)return;const c=t?t.c:FIL[k]?FIL[k].cost:DRK[k]?DRK[k].cost:TOP[k].cost;if(S.own[k]||S.coins<c)return;S.coins-=c;S.own[k]=true;save();const g=grpOf(k),y=B.scrollTop;sfx("coin");if(!g)pop(b,"샀어요!");renderTabs();B.scrollTop=y;if(g){const e=B.querySelector(`button[data-key="${grpNext(g)}"]`);if(e)pop(e,`${grpLv(g)}단계!`)}})}
  if(tab==="deco"){
   setHTML(B, `<div class="sec">천막 색</div><div class="grid">${AWN.map(a=>item("aw_"+a.k,a.n,"",a.cost,S.own["aw_"+a.k]?S.awn!==a.k:S.coins>=a.cost,0,S.awn===a.k?"사용 중":S.own["aw_"+a.k]?"쓰기":0,"w_"+a.k)).join("")}</div>
   <div class="sec">장식 (하나마다 손님이 3% 더 기다려요)</div><div class="grid">${DECO.map(d=>item("de_"+d.k,d.n,"가게에 놓여요",d.cost,!S.own["de_"+d.k]&&S.coins>=d.cost,0,S.own["de_"+d.k]?"보유":0,"d_"+d.k)).join("")}</div>`);
   B.querySelectorAll("button[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key;
-   if(k.startsWith("aw_")){const a=AWN.find(x=>"aw_"+x.k===k);if(!S.own[k]){if(S.coins<a.cost)return;S.coins-=a.cost;S.own[k]=true}S.awn=a.k}
-   else{const d=DECO.find(x=>"de_"+x.k===k);if(S.own[k]||S.coins<d.cost)return;S.coins-=d.cost;S.own[k]=true}
+   if(k.startsWith("aw_")){const a=AWN.find(x=>"aw_"+x.k===k);if(!S.own[k]){if(S.coins<a.cost)return;S.coins-=a.cost;S.own[k]=true;sfx("coin");pop(b,"샀어요!")}S.awn=a.k}
+   else{const d=DECO.find(x=>"de_"+x.k===k);if(S.own[k]||S.coins<d.cost)return;S.coins-=d.cost;S.own[k]=true;sfx("coin");pop(b,"샀어요!")}
    save();renderTabs()})}
  if(tab==="area"){
   setHTML(B, `<div class="grid">${AREAS.map(a=>{const own=S.own["ar_"+a.k];return item("ar_"+a.k,a.n,`코인 ×${a.mult}`,0,own&&S.area!==a.k,0,S.area===a.k?"여기서 장사 중":own?"가기":unlDay("ar_"+a.k)+"일차","bg_"+a.k)}).join("")}</div>`);
@@ -599,6 +604,7 @@ function bakText(t){const r=bakRead(t);
  if(!r)return bakAsk("불러올 수 없는 파일이에요","타코톡톡에서 저장한 백업 파일을 골라 주세요. 지금 기록은 그대로예요","");
  bakAsk("이 기록으로 바꿀까요?",(r.at?r.at+"에 저장한 기록 · ":"")+`${r.day}일째 · 코인 ${r.coins.toLocaleString()} · 별 ${r.stars}개. 지금 기록은 사라져요`,"바꾸기",()=>{
   try{localStorage.setItem(KEY,r.t);localStorage.removeItem(BKEY)}catch(e){return bakAsk("바꾸지 못했어요","휴대폰 저장 공간을 확인하고 다시 해 주세요","")}
+  G=null;dropRun(); // 하던 장사가 불러온 기록을 덮지 않게 지워요
   location.reload()})}
 window.onBackupText=bakText;
 window.onBackupSaved=ok=>bakAsk(ok?"백업했어요":"저장하지 못했어요",ok?"휴대폰을 바꾸면 이 파일을 새 휴대폰으로 옮긴 뒤 불러와요":"저장할 곳을 바꿔서 다시 해 보세요","");

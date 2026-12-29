@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#14162c">
 <meta name="color-scheme" content="only light">
-<meta name="app-version" content="1.2.32">
+<meta name="app-version" content="1.2.33">
 <title>타코톡톡</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/g7.webp">
@@ -139,6 +139,13 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 .dex.lock .f img{filter:brightness(0);opacity:.45}
 
 #ovBak{z-index:12}
+.hc:has(#hBoss:not([hidden])) .hg img{max-height:22vh}
+#grillWrap{position:relative}#kit{display:none}#grillWrap.boss{align-items:flex-start;padding-bottom:78px}
+#grillWrap.boss #kit{display:block;position:absolute;left:0;right:0;bottom:0;border-top:3px solid #1f1a18;border-radius:0 0 9px 9px;background:repeating-linear-gradient(90deg,#a8713f 0 44px,#9c6637 44px 88px)}
+.cw{position:absolute;bottom:2px;width:52px;height:56px;margin-left:-26px;padding:0;border:0;background:none;cursor:pointer;transition:left .45s ease-in-out;touch-action:none}.cw>img{width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;filter:drop-shadow(0 2px 1px rgba(0,0,0,.4))}
+.cw.req{z-index:3}.rq{display:none;position:absolute;left:50%;top:-24px;width:32px;height:32px;margin-left:-16px;border-radius:50%;background:#fff;border:3px solid #7be36b;box-sizing:border-box;place-items:center}.cw.req .rq{display:grid}.rq img{width:20px;height:20px;object-fit:contain}.cw.req::after{content:"";position:absolute;inset:-26px -4px 0}
+#bmBtn{width:auto;padding:0 9px;color:#fff4dc;font:inherit;font-weight:800;font-size:12px;white-space:nowrap}#bmBtn[hidden]{display:none}
+#tops{width:132px}.tc.lock{display:none}.tc::after{content:"";position:absolute;inset:-2px}.tc:first-child:has(+.lock){grid-column:1/3;padding:14px 4px}
 #ver{position:fixed;left:calc(8px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));font-size:12px;color:#4a2c17;background:none;border:0;padding:8px;z-index:10;cursor:pointer}
 #ver{display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;height:26px!important;min-height:26px!important;width:auto!important;min-width:0!important;padding:0 10px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:#fff!important;box-shadow:none!important;font:700 12px/1 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif!important;letter-spacing:0!important;text-decoration:none!important;text-shadow:0 1px 2px rgba(0,0,0,.65)!important;opacity:1!important}
 #ver.new{color:#FFD34D!important;-webkit-text-stroke:.5px #FFD34D;font-weight:900!important}
@@ -268,10 +275,10 @@ body:not(:has(.ov.show)) #ver,body:has(#ovEnd.show) #ver,body:has(#ovDex.show) #
   <span class="pill" id="mis"><img class="ui" src="img/v_goal.webp" alt=""> 0/3</span>
   <span id="combo"></span>
   <div class="bar" id="timebar"><i id="timeI" style="width:100%"></i></div>
-  <button class="ibtn" id="sndBtn" aria-label="소리"><img src="img/u_snd1.webp" alt=""></button><button class="ibtn" id="pauseBtn" aria-label="일시정지"><svg width="14" height="16"><rect x="1" y="1" width="4" height="14" fill="#fff4dc"/><rect x="9" y="1" width="4" height="14" fill="#fff4dc"/></svg></button>
+  <button class="ibtn" id="bmBtn" type="button" hidden></button><button class="ibtn" id="sndBtn" aria-label="소리"><img src="img/u_snd1.webp" alt=""></button><button class="ibtn" id="pauseBtn" aria-label="일시정지"><svg width="14" height="16"><rect x="1" y="1" width="4" height="14" fill="#fff4dc"/><rect x="9" y="1" width="4" height="14" fill="#fff4dc"/></svg></button>
  </div>
  <div id="main">
-  <div id="left"><div id="grillWrap"><div id="grill"></div></div><div id="fils"></div><div id="drk"></div></div>
+  <div id="left"><div id="grillWrap"><div id="grill"></div><div id="kit"></div></div><div id="fils"></div><div id="drk"></div></div>
   <div id="side">
       <div id="scene"><div id="awn"><span id="stage">노점</span><em id="decs" style="font-style:normal"></em></div><div id="custs"></div><div id="ctr"></div></div>
    <div id="bottom">
@@ -297,6 +304,7 @@ body:not(:has(.ov.show)) #ver,body:has(#ovEnd.show) #ver,body:has(#ovDex.show) #
  <h2>게임 방법</h2>
  <div class="hg"><div><img src="img/help1.webp" alt="" width="130" height="130"><p><b>1</b> 불판을 쓸어 반죽을 붓고 속재료를 넣어요</p></div><div><img src="img/help2.webp" alt="" width="130" height="130"><p><b>2</b> 초록 테두리일 때 다시 쓸어 뒤집고 담아요</p></div><div><img src="img/help3.webp" alt="" width="130" height="130"><p><b>3</b> 손님을 누르면 상자에 담겨요. 토핑을 문질러 초록 칸만큼 뿌려요</p></div><div><img src="img/help4.webp" alt="" width="130" height="130"><p><b>4</b> 내주기를 누르면 끝! 완벽 15번이면 피버</p></div></div>
  <p class="hn">테두리가 빨강이 되면 타요 · 음료는 버튼을 꾹 눌러 초록 칸에서 떼요</p>
+ <p class="hn" id="hBoss" hidden>사장님 모드에서는 음료를 찾는 직원을 눌러요. 힘을 내서 피버가 차요</p>
  <button class="btn" id="bHelp">시작</button>
 </div></div>
 <div class="ov" id="ovPause"><div class="card"><h2>일시정지</h2><div id="pMis"></div><div class="set"><button class="btn sub" id="bSfx"></button><button class="btn sub" id="bBgm"></button><button class="btn sub" id="bHow">게임 방법</button><button class="btn sub bad" id="bGive">포기하기</button><button class="btn" id="bResume">계속하기</button></div></div></div>
@@ -307,7 +315,7 @@ body:not(:has(.ov.show)) #ver,body:has(#ovEnd.show) #ver,body:has(#ovDex.show) #
 </div></div>
 <div class="ov" id="ovDex"><div class="card"><h2>단골 도감</h2><div id="dexBody"></div><button class="btn" id="bDexX">닫기</button></div></div>
 
-<script src="config.js?v=1.2.32"></script>
-<script src="app-info.js?v=1.2.32"></script>
-<script src="game.js?v=1.2.32"></script>
+<script src="config.js?v=1.2.33"></script>
+<script src="app-info.js?v=1.2.33"></script>
+<script src="game.js?v=1.2.33"></script>
 </body></html>

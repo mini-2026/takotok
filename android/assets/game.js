@@ -10,6 +10,7 @@ function safeNodes(h){
  return [...body.childNodes];
 }
 function setHTML(el,h){if(!el)return;el.replaceChildren(...(Array.isArray(h)?h.map(n=>n.cloneNode(true)):safeNodes(h==null?"":String(h))))}
+const VIPO=2; // 오사카 VIP 팁 배수: 다른 지역(3배)과 같으면 오사카만 너무 많이 벌어요
 const FEV=15,KEY="tako_save",BKEY="tako_save_bak",HKEY="tako_help",DAY_LEN=90;
 const FIL={oct:{n:"문어",c:"#b0507a",cost:0},chz:{n:"치즈",c:"#ffd84a",cost:150},shr:{n:"새우",c:"#ff8a65",cost:300},rice:{n:"떡",c:"#ffffff",cost:300},hot:{n:"불닭",c:"#e53935",cost:500}};
 const TOP={sauce:{n:"소스",c:"#5a2f12",m:"line",w:5,cost:0},mayo:{n:"마요",c:"#fffbe8",m:"line",w:2.5,cost:100},katsuo:{n:"가쓰오",c:"#e8a58c",m:"flake",cost:250,need:"mayo"},aonori:{n:"파래",c:"#3d8b37",m:"dot",cost:400,need:"katsuo"}};
@@ -35,9 +36,9 @@ const AUTO=[{k:"a_burn",w:10,n:"청소 알바",d:"탄 칸을 바로 치워요",c
  {k:"a_calm",w:35,n:"안내 알바",d:"손님이 덜 지치고, 화나면 달래요",c:3000,s:27},
  {k:"a_pro",w:60,n:"집게 장인",d:"집게 알바가 빨리 '완벽'으로 옮겨요",c:5500,s:38,need:"a_pick"}];
 const on=k=>!!(S.own[k]&&!S.off[k]);
-// 비법 연구: 상점을 다 산 뒤에도 코인을 쓸 곳. 단계마다 값이 1.45배씩 올라요
+// 비법 연구: 상점을 다 산 뒤에도 코인을 쓸 곳. 단계마다 값이 1.45배씩 올라요 (최대 9만)
 const REC=[{k:"r_dough",n:"비법 반죽",d:"손님이 내는 코인 +3%",im:"ball"},{k:"r_sauce",n:"비법 소스",d:"팁 +6%",im:"t_sauce"},{k:"r_wait",n:"시원한 대기석",d:"손님이 2% 더 기다려요",im:"s_seat"}];
-const RMAX=10,RSTAR=30,rl=k=>S.rec[k]|0,rCost=k=>Math.round(3000*Math.pow(1.45,rl(k))/100)*100;
+const RMAX=15,RSTAR=30,rl=k=>S.rec[k]|0,rCost=k=>Math.min(90000,Math.round(3000*Math.pow(1.45,rl(k))/100)*100);
 // 알바 레벨업: 1단계에서 시작해 5단계까지. 단계마다 일을 더 잘하고 알바비도 4%씩 올라요
 const LMAX=5,LCOST=[.6,1,1.6,2.5],lvOf=k=>1+(S.lv[k]|0),lx=k=>on(k)?S.lv[k]|0:0,spd=k=>1+.15*lx(k),lCost=t=>Math.round(t.c*LCOST[lvOf(t.k)-1]/100)*100,wageOf=t=>Math.round(t.w*(1+.04*(S.lv[t.k]|0)));
 const LTXT={a_burn:"더 빨리 치워요",helper:"더 빨리 뒤집어요",a_bat:"더 빨리 부어요",a_sauce:"팁 +3%",a_drink:"음료 손님 팁 +5%",a_top:"팁 +3%",a_box:"더 빨리 담아요",a_serve:"더 빨리 내줘요",a_smart:"1개씩 더 준비해요",a_sale:"25% 더 비싸게 팔아요",a_calm:"더 오래 기다려요",a_pro:"모두 완벽이면 팁 +4%"},lTxt=k=>k==="a_pick"?(S.own.a_pro?"팁 +3%":"'완벽' 확률 +10%"):LTXT[k];
@@ -56,12 +57,13 @@ const REGS=[
  ["a1","alley","출근길 직장인","🧑‍💼","rush","oct","빨리요, 지각이에요!"],["a2","alley","동네 할머니","👵","n","oct","따끈하게 부탁해요~"],["a3","alley","산책하는 아저씨","🧔","n","oct","오늘도 맛있겠죠?"],["a4","alley","고양이 집사","👩","n","chz","고양이 간식도 사야 해요"],["a5","alley","골목 대장","😎","vip","oct","제일 맛있는 걸로!"],
  ["s1","school","배고픈 학생","🧒","kid","chz","용돈 털어서 왔어요!"],["s2","school","급식 놓친 친구","👦","rush","rice","배고파 죽겠어요!"],["s3","school","선생님","👩‍🏫","gour","chz","숙제도 타코야끼도 완벽하게!"],["s4","school","학원 가는 길","👧","rush","rice","5분 남았어요!"],["s5","school","학생회장","🧑‍🎓","vip","chz","반 친구들 몫까지요!"],
  ["f1","fest","불꽃놀이 커플","👫","n","shr","불꽃 보면서 먹을래요"],["f2","fest","매운맛 도전자","🥵","n","hot","더 맵게!"],["f3","fest","축제 스태프","🧑‍🔧","rush","shr","교대 시간이에요!"],["f4","fest","유카타 손님","👘","gour","shr","예쁘게 담아 주세요"],["f5","fest","축제 위원장","🤵","vip","hot","축제니까 넉넉하게!"],
- ["o1","osaka","오사카 아주머니","👩‍🦱","n","oct","맛있으면 또 올게요!"],["o2","osaka","관광객","🤳","n","oct","사진부터 찍을게요"],["o3","osaka","타코야끼 장인","👨‍🍳","gour","oct","내 눈은 못 속여요"],["o4","osaka","야구팬","🙋","rush","oct","경기 시작 전에!"],["o5","osaka","전설의 미식가","🧐","gour","oct","소문 듣고 왔어요"]
+ ["o1","osaka","오사카 아주머니","👩‍🦱","n","oct","맛있으면 또 올게요!"],["o2","osaka","관광객","🤳","n","oct","사진부터 찍을게요"],["o3","osaka","타코야끼 장인","👨‍🍳","gour","oct","내 눈은 못 속여요"],["o4","osaka","야구팬","🙋","vip","oct","응원단 몫까지요!"],["o5","osaka","전설의 미식가","🧐","gour","oct","소문 듣고 왔어요"]
 ].map(r=>({id:r[0],a:r[1],n:r[2],f:r[3],t:r[4],fav:r[5],say:r[6]}));
 const ACH=[{k:"sv50",n:"손님 50명",d:"손님 50명 대접",f:s=>s.served>=50,m:50,v:s=>s.served,r:100},{k:"sv300",n:"동네 맛집",d:"손님 300명 대접",f:s=>s.served>=300,m:300,v:s=>s.served,r:400},
  {k:"pf100",n:"완벽 100",d:"완벽하게 100개 굽기",f:s=>s.perf>=100,m:100,v:s=>s.perf,r:200},{k:"pf1000",n:"굽기 달인",d:"완벽하게 1000개 굽기",f:s=>s.perf>=1000,m:1000,v:s=>s.perf,r:800},
  {k:"cb15",n:"손이 안 보여",d:"연속 완벽 15번",f:s=>s.combo>=15,m:15,v:s=>s.combo,r:300},{k:"d10",n:"10일 장사",d:"10일 마감하기",f:s=>s.days>=10,m:10,v:s=>s.days,r:200},
- {k:"d30",n:"한 달 장사",d:"30일 마감하기",f:s=>s.days>=30,m:30,v:s=>s.days,r:600},{k:"cr3",n:"평론가 인정",d:"평론가에게 별 3개 3번",f:s=>s.crit>=3,m:3,v:s=>s.crit,r:500}];
+ {k:"d30",n:"한 달 장사",d:"30일 마감하기",f:s=>s.days>=30,m:30,v:s=>s.days,r:600},{k:"cr3",n:"평론가 인정",d:"평론가에게 별 3개 3번",f:s=>s.crit>=3,m:3,v:s=>s.crit,r:500},
+ {k:"sv1000",im:"sv300",n:"소문난 맛집",d:"손님 1,000명 대접",f:s=>s.served>=1000,m:1000,v:s=>s.served,r:1500},{k:"d60",im:"d30",n:"두 달 장사",d:"60일 마감하기",f:s=>s.days>=60,m:60,v:s=>s.days,r:2000},{k:"d100",im:"d30",n:"백일 장사",d:"100일 마감하기",f:s=>s.days>=100,m:100,v:s=>s.days,r:5000}];
 const STK=["served","sold","perf","combo","days","crit"];
 const EVT={rain:{n:"비 오는 날",e:"v_rain",d:"손님은 적지만 팁 2배 · 목표 +10%"},busy:{n:"손님 많은 날",e:"v_busy",d:"손님이 훨씬 자주 와요 · 목표 -10%"},crit:{n:"평론가 오는 날",e:"c_crit",d:"별 3개면 보너스 3배"}};
 const CRIT={id:"crit",img:"crit",a:"",n:"음식 평론가",f:"🧐",t:"gour",fav:"oct",say:"맛을 평가하러 왔어요"};
@@ -93,7 +95,7 @@ const TPIC=k=>/^h\d/.test(k)?"s_grill":/^seat/.test(k)?"s_seat":/^t\d/.test(k)?"
 const UI=k=>`<img class="ui" src="img/u_${k}.webp" alt="">`,STAR=(n,t)=>UI("star").repeat(n)+(t?UI("star0").repeat(t-n):"");
 const GMMAX=12; // 내 실력에 맞춘 목표 배수: 별 3개를 받으면 번 만큼 오르고(하루 최대 +64%), 아슬아슬하면 -4%, 못 채우면 -10%
 const gmUp=(m,x)=>Math.max(1,Math.min(GMMAX,Math.round((x>=1.5?m*(1.04+Math.min(.6,(x/1.5-1)*.9)):x<1?m*.9:x<1.2?m*.96:m)*1000)/1000));
-const fresh=()=>({day:1,coins:0,stars:0,area:"alley",awn:"red",own:{oct:true,sauce:true,aw_red:true,ar_alley:true},dex:{},st:{served:0,sold:0,perf:0,combo:0,days:0,crit:0},ach:{},att:{d:"",n:0},off:{},ds:{},rec:{},lv:{},ez:0,fl:0,gm:1});
+const fresh=()=>({day:1,coins:0,stars:0,area:"alley",awn:"red",own:{oct:true,sauce:true,aw_red:true,ar_alley:true},dex:{},st:{served:0,sold:0,perf:0,combo:0,days:0,crit:0},ach:{},att:{d:"",n:0},off:{},ds:{},rec:{},lv:{},ez:0,fl:0,gm:1,bm:2});
 const load=()=>loadK(KEY)||loadK(BKEY);
 function loadK(key){try{return cleanS(JSON.parse(localStorage.getItem(key)))}catch(e){return null}}
 function cleanS(r){try{if(!r||typeof r!=="object"||!(r.day>=1))return null;
@@ -108,7 +110,7 @@ function cleanS(r){try{if(!r||typeof r!=="object"||!(r.day>=1))return null;
  if(r.att&&typeof r.att==="object"&&typeof r.att.d==="string"&&/^\d{4}-\d\d-\d\d$/.test(r.att.d)){s.att.d=r.att.d;s.att.n=Math.max(0,Math.min(9999,r.att.n|0))}
  if(r.ds&&typeof r.ds==="object")for(let d=Math.max(1,s.day-500);d<s.day;d++)if(has(r.ds,d)){const v=r.ds[d]|0;if(v>=0&&v<=3)s.ds[d]=v}
  if(r.rec&&typeof r.rec==="object")for(const x of REC)if(has(r.rec,x.k))s.rec[x.k]=Math.max(0,Math.min(RMAX,r.rec[x.k]|0));
- s.ez=Math.max(0,Math.min(4,r.ez|0));s.fl=Math.max(0,Math.min(1,r.fl|0));
+ s.bm=r.bm===0||r.bm===1?r.bm:2;s.ez=Math.max(0,Math.min(4,r.ez|0));s.fl=Math.max(0,Math.min(1,r.fl|0));
  // 예전 저장에는 gm이 없어요: 그때 목표(알바비·연속 별 3개 기준)와 같은 값에서 이어 가요
  s.gm=typeof r.gm==="number"&&r.gm>=1&&r.gm<=GMMAX?r.gm:Math.min(GMMAX,(1+Math.max(0,AUTO.reduce((a,t)=>a+(s.own[t.k]&&!s.off[t.k]?Math.round(t.w*(1+.04*(s.lv[t.k]|0))):0),0)-30)*.01)*(1+.08*Math.max(0,Math.min(5,r.hd|0))));
  if(AREAS.some(a=>a.k===r.area)&&s.own["ar_"+r.area])s.area=r.area;
@@ -125,9 +127,10 @@ const cap=()=>S.own.t50?50:S.own.t40?40:S.own.t30?30:24;
 const holes=()=>S.own.h20?20:S.own.h16?16:S.own.h12?12:S.own.h9?9:6;
 const stage=()=>{let r=STAGES[0];for(const x of STAGES)if(S.stars>=x.s)r=x;return r};
 // 목표: 10일차까지 빠르게, 그 뒤로는 60일차까지 천천히 올라요. 여기에 내 실력(gm)을 곱해요 — 지난 날 다시 하기는 빼고
+// 9일차까지는 새 지역에 가도 목표가 안 올라요 (처음 하는 분이 4~6일차에 막히지 않게)
 // 자동화를 사거나 켜는 것은 목표를 올리지 않아요. 목표는 별 3개를 받은 다음 날에만 번 만큼 따라 올라요 (켤수록 손해가 되지 않게)
 const GDAY=10;
-const goal=()=>Math.round((300+Math.min(D()-1,9)*70+Math.min(Math.max(0,D()-10),50)*GDAY)*(1+(AR().mult-1)*.5)*(evt()===EVT.busy?.9:evt()===EVT.rain?1.1:1)*(RD?1:(1-.15*S.ez)*S.gm)/10)*10;
+const goal=()=>Math.round((300+Math.min(D()-1,9)*70+Math.min(Math.max(0,D()-10),50)*GDAY)*(1+(AR().mult-1)*(D()<10?0:.5))*(evt()===EVT.busy?.9:evt()===EVT.rain?1.1:1)*(RD?1:(1-.15*S.ez)*S.gm)/10)*10;
 const fils=()=>Object.keys(FIL).filter(k=>S.own[k]);
 const seats=()=>Math.min(6,stage().seat+(S.own.seat1?1:0)+(S.own.seat2?1:0));
 const drinks=()=>Object.keys(DRK).filter(k=>S.own[k]);
@@ -178,7 +181,7 @@ function loadRun(){let o;try{o=JSON.parse(localStorage.getItem(RKEY));if(!o||typ
  if(!S.own[selF])selF="oct";if(!S.own[selT])selT="sauce";
  setDel(false);applyTheme();buildGrill();buildFils();buildDrk();buildTops();clearBox();renderTop();renderTray();renderC();renderCombo();renderMis();
  paused=false;if(SND.bgm)bgmStart();banner("하던 장사를 이어서 해요");attendRun();return true}
-function intro(){attend();if(S.ez&&!RD)banner(IC("v_goal")+" 오늘은 목표가 낮아요 · 천천히 해 봐요");if(D()===4&&!RD)banner(IC("k_ramune")+" 음료는 꾹 누르고 초록 칸에서 떼요");if(G.ev)banner(`${IC(G.ev.e)} ${G.ev.n} · ${G.ev.d}`);if(G.m.length)banner(IC("v_goal")+" 오늘의 미션 "+G.m.map(m=>m.n).join(" · "))}
+function intro(){attend();if(S.bm===2&&boss()){S.bm=1;banner("사장님 모드가 열렸어요!")}if(S.ez&&!RD)banner(IC("v_goal")+" 오늘은 목표가 낮아요 · 천천히 해 봐요");if(D()===4&&!RD)banner(IC("k_ramune")+" 음료는 꾹 누르고 초록 칸에서 떼요");if(G.ev)banner(`${IC(G.ev.e)} ${G.ev.n} · ${G.ev.d}`);if(G.m.length)banner(IC("v_goal")+" 오늘의 미션 "+G.m.map(m=>m.n).join(" · "))}
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 function attend(){const t=new Date(),td=ymd(t);if(S.att.d===td)return;const y=new Date(t);y.setDate(t.getDate()-1);
  S.att.n=S.att.d===ymd(y)?S.att.n+1:1;S.att.d=td;const r=50*Math.min(7,S.att.n);S.coins+=r;save();renderTop();banner(`${IC("m_d10")} 출석 ${S.att.n}일째 · 보너스 +${r}`);return r}
@@ -194,14 +197,15 @@ function mis(k,a,set){if(!G||!G.m)return;for(const m of G.m){if(m.done||m.k!==k)
 function renderMis(){if(G&&G.m)$("mis").style.display=G.m.length?"":"none";if(G&&G.m)setHTML($("mis"), IC("v_goal")+" "+G.m.filter(m=>m.done).length+"/3")}
 const misHTML=()=>G&&G.m&&G.m.length?`<div class="mis">${G.m.map(m=>`<p><i class="ck${m.done?" on":""}"></i> ${m.n}${m.k!=="nolost"?` <small>${Math.min(m.c,m.v)}/${m.v}</small>`:""} <small>+${m.r}</small></p>`).join("")}</div>`:"";
 function stat(k,a,set){S.st[k]=set?Math.max(S.st[k],a):S.st[k]+a}
-function checkAch(){for(const a of ACH)if(!S.ach[a.k]&&a.f(S.st)){S.ach[a.k]=true;S.coins+=a.r;banner(`${IC("m_"+a.k)} 업적 '${a.n}' +${a.r}`)}renderTop()}
+function checkAch(){for(const a of ACH)if(!S.ach[a.k]&&a.f(S.st)){S.ach[a.k]=true;S.coins+=a.r;banner(`${IC("m_"+(a.im||a.k))} 업적 '${a.n}' +${a.r}`)}renderTop()}
+const KITH=70; // 사장님 모드에서 직원이 다니는 자리 높이
 const grillCols=()=>{const n=holes();return n>=20?5:n>=12?4:3};
 function buildGrill(){
  const n=holes(),cols=grillCols(),rows=n/cols;
  const g=$("grill");setHTML(g, "");g.style.gridTemplateColumns=`repeat(${cols},auto)`;
  const avH=innerHeight-42-34-50-rows*7-(drinks().length?34:0),avW=innerWidth*0.46-22-cols*7;
- g.style.setProperty("--hs",Math.max(38,Math.min(avH/rows,avW/cols,92))+"px");
- G.h.forEach((h,i)=>{const d=document.createElement("div");d.className="hole";d.dataset.i=i;setHTML(d, '<div class="ring"></div><img class="fi" alt="" hidden>');g.appendChild(d);h.el=d;drawHole(h)});
+ g.style.setProperty("--hs",(boss()?Math.max(20,Math.min((avH-KITH)/rows,avW/cols,64)):Math.max(38,Math.min(avH/rows,avW/cols,92)))+"px");
+ G.h.forEach((h,i)=>{const d=document.createElement("div");d.className="hole";d.dataset.i=i;setHTML(d, '<div class="ring"></div><img class="fi" alt="" hidden>');g.appendChild(d);h.el=d;drawHole(h)});buildKit();
 }
 function buildFils(){const b=$("fils");setHTML(b, fils().map(k=>`<div class="chip${k===selF?" on":""}" data-f="${k}"><img class="ico" src="img/f_${k}.webp" alt="">${FIL[k].n}</div>`).join(""));
  b.querySelectorAll(".chip").forEach(c=>c.addEventListener("pointerdown",()=>{selF=c.dataset.f;setDel(false);buildFils()}))}
@@ -219,7 +223,7 @@ function buildTops(){const b=$("tops");setHTML(b, Object.keys(TOP).map(k=>`<div 
 // 불판 쓸기
 const drag=new Map();const gw=$("grillWrap");
 const holeAt=(x,y)=>{const e=document.elementFromPoint(x,y);const h=e&&e.closest(".hole");return h?+h.dataset.i:-1};
-gw.addEventListener("pointerdown",e=>{if(paused||!G)return;const d=new Set();drag.set(e.pointerId,d);const i=holeAt(e.clientX,e.clientY);if(i>=0){d.add(i);touchHole(i)}});
+gw.addEventListener("pointerdown",e=>{if(paused||!G||boss())return;const d=new Set();drag.set(e.pointerId,d);const i=holeAt(e.clientX,e.clientY);if(i>=0){d.add(i);touchHole(i)}});
 gw.addEventListener("pointermove",e=>{const d=drag.get(e.pointerId);if(!d||paused||!G)return;const i=holeAt(e.clientX,e.clientY);if(i>=0&&!d.has(i)){d.add(i);touchHole(i)}});
 // 버리기: 켜면 불판과 쟁반을 누르거나 쓸어서 버려요
 let del=false,wipe=null;
@@ -227,8 +231,8 @@ function setDel(v){del=v;wipe=null;const b=$("delB");b.classList.toggle("on",v);
 function touchHole(i){G.hand=3;if(!del){tapHole(i);return}const h=G.h[i];if(!h.s)return;h.s=0;h.t=0;h.q=0;h.f=null;sfx("box");pop(h.el,"버렸어요");drawHole(h)}
 $("delB").onclick=()=>{if(paused||!G)return;setDel(!del);sfx("tap");if(del)pop($("tray"),"버릴 것을 누르거나 쓸어요")};
 const tr=$("tray"),wipeAt=(x,y)=>{const e=document.elementFromPoint(x,y),b=e&&e.closest("#tray .b");if(b&&G.tray[+b.dataset.i]){wipe.set.add(G.tray[+b.dataset.i]);b.classList.add("x")}};
-tr.addEventListener("pointerdown",e=>{if(paused||!G||wipe||e.target.closest("#delB"))return;const b=e.target.closest(".b");
- if(!del){if(b){G.tray.splice(+b.dataset.i,1);renderTray()}return}
+tr.addEventListener("pointerdown",e=>{if(paused||!G||wipe||e.target.closest("#delB"))return;
+ if(!del)return;
  wipe={id:e.pointerId,x:e.clientX,y:e.clientY,set:new Set()};tr.setPointerCapture(e.pointerId);wipeAt(e.clientX,e.clientY)});
 tr.addEventListener("pointermove",e=>{if(!wipe||wipe.id!==e.pointerId||paused||!G)return;const x0=wipe.x,y0=wipe.y,n=Math.max(1,Math.ceil(Math.hypot(e.clientX-x0,e.clientY-y0)/6));
  for(let j=1;j<=n;j++)wipeAt(x0+(e.clientX-x0)*j/n,y0+(e.clientY-y0)*j/n);wipe.x=e.clientX;wipe.y=e.clientY});
@@ -251,7 +255,7 @@ function tapHole(i){
   if(G.tray.length>=cap()){pop(el,"쟁반이 가득!");return}
   const q=h.q+(h.t>=W2[0]?2:1);G.tray.push({f:h.f,q});
   if(q===4){G.perfect++;G.combo++;if(!G.fever)G.fv++;G.best=Math.max(G.best,G.combo);stat("perf",1);stat("combo",G.combo,1);mis("perf",1);mis("combo",G.combo,1);pop(el,G.combo>1?`완벽 ×${G.combo}`:"완벽!");sfx("ok");
-   if(G.fv>=FEV&&!G.fever){G.fever=S.own.fan3?19:S.own.fan2?17:S.own.fan?15:10;G.fv=0;banner(UI("fire")+" 피버! 코인 2배");sfx("fever")}}
+   feverUp()}
   else{G.combo=0;sfx("box")}
   h.s=0;h.t=0;h.f=null;renderTray()}
  else if(h.s===9){h.s=0;h.t=0;h.f=null;pop(el,"버렸어요")}
@@ -277,7 +281,7 @@ function newCust(){
  const other=own.filter(k=>k!==fav);
  if(other.length&&Math.random()<.45&&r.t!=="kid"){const o=other[Math.random()*other.length|0],m=2*(1+(Math.random()*(n/2-1)|0));fil[fav]=n-m;fil[o]=m}else fil[fav]=n;
  const ex=extras();const top=["sauce",...(r.t==="kid"?[]:r.t==="gour"?ex:ex.filter(()=>Math.random()<.5))];
- const strict=S.area==="osaka"?.8:1,deco=1+decoN()*.03+(S.own.chair3?.25:S.own.chair2?.2:S.own.chair?.15:0)+rl("r_wait")*.02;
+ const strict=S.area==="osaka"?.8:D()<10?1.2:1,deco=1+decoN()*.03+(S.own.chair3?.25:S.own.chair2?.2:S.own.chair?.15:0)+rl("r_wait")*.02;
  const max=((r.t==="rush"?20:32)+Math.random()*6)*strict*deco;
  const dk=drinks(),dr=dk.length&&Math.random()<.4?dk[Math.random()*dk.length|0]:null;
  return{r,n,fil,top,dr,pat:1,max:r===CRIT?max*1.3:max,born:G.t,anim:true}
@@ -361,7 +365,7 @@ function serve(){
  const dq=c.dr?(b.dr&&b.dr.k===c.dr?b.dr.q:0):1;
  let sc=c.dr?.35*bake+.35*tp+.15*c.pat+.15*dq:.4*bake+.4*tp+.2*c.pat;const st=sc>=.88?3:sc>=.7?2:sc>=.45?1:0;
  const mult=AR().mult,ex=c.top.length-1;
- let pay=(c.n*8+ex*c.n*2+(c.dr&&dq>0?15:0))*mult*(1+rl("r_dough")*.03),tip=pay*.6*sc*(c.r.t==="vip"?3:1)*(1+rl("r_sauce")*.06)*(1+.03*lx("a_sauce")+.03*lx("a_top")+(on("a_pro")?.03*lx("a_pick"):0)+(c.dr?.05*lx("a_drink"):0)+(allP?.04*lx("a_pro"):0));
+ let pay=(c.n*8+ex*c.n*2+(c.dr&&dq>0?15:0))*mult*(1+rl("r_dough")*.03),tip=pay*.6*sc*(c.r.t==="vip"?S.area==="osaka"?VIPO:3:1)*(1+rl("r_sauce")*.06)*(1+.03*lx("a_sauce")+.03*lx("a_top")+(on("a_pro")?.03*lx("a_pick"):0)+(c.dr?.05*lx("a_drink"):0)+(allP?.04*lx("a_pro"):0));
  if(c.r.t==="gour"){if(allP&&st===3)pay*=2;else{pay*=.3;tip=0}}
  if(c.r.t==="kid"&&st>=2)tip+=10;
  if(G.ev===EVT.rain)tip*=2;if(c.r===CRIT&&st===3){pay*=3;tip*=3;stat("crit",1)}
@@ -429,12 +433,12 @@ function step(dt){
  const cook=(G.fever?dt*1.3:dt)*(S.own.fire3?1.25:S.own.fire2?1.2:S.own.fire?1.15:1);
  // 집게 알바: 내가 방금(3초 안) 불판을 만졌으면 '완벽'을 뺏지 않게 타기 직전까지 기다리고, 손을 떼면 바로 옮겨요
  G.hand=Math.max(0,(G.hand||0)-dt);const pickAt=G.hand?5.6:on("a_pro")?3.4:4.2;
- for(const [i,h] of G.h.entries()){if(h.s===9&&on("a_burn")){h.t+=dt;if(h.t>.8/spd("a_burn"))tapHole(i);continue}if(!h.s||h.s===9)continue;h.t+=cook;
-  if(h.s===1&&h.f&&on("helper")&&h.t>=3.8-.12*lx("helper")){h.q=2;h.s=2;h.t=0}
-  if(h.s===2&&on("a_pick")&&h.t>=pickAt&&G.tray.length<cap()){const q=h.q+(on("a_pro")||Math.random()<.1*lx("a_pick")?2:1);G.tray.push({f:h.f,q});if(q===4){G.ap=(G.ap||0)+1;mis("perf",1);mis("combo",G.ap,1)}else G.ap=0;h.s=0;h.t=0;h.f=null;drawHole(h);renderTray();continue}
+ for(const [i,h] of G.h.entries()){if(h.s===9&&on("a_burn")){h.t+=dt;if(h.t>.8/spd("a_burn")){tapHole(i);crewGo("a_burn",holeX(i)+.08)}continue}if(!h.s||h.s===9)continue;h.t+=cook;
+  if(h.s===1&&h.f&&on("helper")&&h.t>=3.8-.12*lx("helper")){crewGo("helper",holeX(i));h.q=2;h.s=2;h.t=0}
+  if(h.s===2&&on("a_pick")&&h.t>=pickAt&&G.tray.length<cap()){crewGo("a_pick",holeX(i)-.12);const q=h.q+(on("a_pro")||Math.random()<.1*lx("a_pick")?2:1);G.tray.push({f:h.f,q});if(q===4){G.ap=(G.ap||0)+1;mis("perf",1);mis("combo",G.ap,1)}else G.ap=0;h.s=0;h.t=0;h.f=null;drawHole(h);renderTray();continue}
   if(h.s===1&&h.t>W1[2]||h.s===2&&h.t>W2[2]){h.s=9;h.t=0;sfx("burn");if(G.combo){G.combo=0;renderCombo()}}
   drawHole(h)}
- autoRun(dt);autoStaff(dt);
+ autoRun(dt);autoStaff(dt);bossStep(dt);
  const rl=S.area==="fest"?16:12,rush=G.t<50&&G.t>50-rl;if(rush&&!G.rush){G.rush=true;banner(UI("rush")+" 손님이 몰려와요!")}
  G.spawn-=dt;
  if(G.spawn<=0&&G.t>6){const k=G.c.indexOf(null);if(k>=0){G.c[k]=newCust();renderC();sfx("bell")}G.spawn=(rush?1.8:(S.own.flyer3?3.4:S.own.flyer2?3.7:S.own.flyer?4:6)+Math.random()*3)*(G.ev===EVT.busy?.65:G.ev===EVT.rain?1.35:1)}
@@ -469,8 +473,8 @@ function pourPlan(){
 function autoRun(dt){
  if(on("a_bat")){G.ab-=dt;if(G.ab<=0){const go=pourPlan(),sv=selF;G.ab=go.length?go.length*(S.own.row?ROWT:POURT)/spd("a_bat"):.2;
   go.forEach(([i,k],n)=>{selF=k;hush=n>0;tapHole(i);hush=true;tapHole(i);if(S.own.row)G.h[i].t=-n*ROWG});hush=false;selF=sv}}
- if(on("a_box")&&!G.box){G.abx-=dt;if(G.abx<=0){G.abx=.8/spd("a_box");let bi=-1;G.c.forEach((c,i)=>{if(c&&!c.leaving&&canFill(c)&&(bi<0||c.pat<G.c[bi].pat))bi=i});if(bi>=0)tapCust(bi)}}
- if(on("a_serve")&&G.box&&!pour){const c=G.c[G.box.ci],a=G.box.amt;if(c&&c.top.every(k=>!S.own[k]||a[k]>=70)&&(!c.dr||G.box.dr)){G.asv+=dt;if(G.asv>.8/spd("a_serve")){G.asv=0;serve();G.spawn=Math.min(G.spawn,3)}}else G.asv=0}}
+ if(on("a_box")&&!G.box){G.abx-=dt;if(G.abx<=0){G.abx=.8/spd("a_box");let bi=-1;G.c.forEach((c,i)=>{if(c&&!c.leaving&&canFill(c)&&(bi<0||c.pat<G.c[bi].pat))bi=i});if(bi>=0){tapCust(bi);crewGo("a_box",.15,1.1);crewGo("a_top",.27,1.3)}}}
+ if(on("a_serve")&&G.box&&!pour){const c=G.c[G.box.ci],a=G.box.amt;if(c&&c.top.every(k=>!S.own[k]||a[k]>=70)&&(!c.dr||G.box.dr)){G.asv+=dt;if(G.asv>.8/spd("a_serve")){G.asv=0;crewGo("a_serve",.03,.8);serve();G.spawn=Math.min(G.spawn,3)}}else G.asv=0}}
 // 떨이 알바: 쟁반이 반 넘게 차면 지금 주문에 필요 없는 것을 4개씩 팔아요. 안내 알바: 모두 15% 천천히 지치고, 화난 손님은 한 명씩 달래요
 function autoStaff(dt){
  if(on("a_sale")){G.sl=(G.sl||0)-dt;if(G.sl<=0&&G.tray.length>=cap()*.5){const nd={};G.c.forEach(c=>{if(c&&!c.leaving)for(const k in c.fil)nd[k]=(nd[k]||0)+c.fil[k]});
@@ -497,6 +501,26 @@ function endDay(){
 // 불판을 누르던 손이 마감 화면의 버튼을 누르지 않게 잠깐 막아요. 계속 누르고 있으면 조금 더 기다려요
 let endLock=0,endMax=0;
 for(const t of ["pointerdown","click"])$("ovEnd").addEventListener(t,e=>{const n=performance.now();if(!e.isTrusted||n>=endLock)return;e.stopPropagation();e.preventDefault();endLock=Math.min(endMax,Math.max(endLock,n+500))},{capture:true});
+// S.bm: 2=아직 안 열어 봄, 1=사장님 모드, 0=직접 굽기
+// 사장님 모드: 굽기부터 내주기까지 자동화를 모두 켜면 직원들이 주방을 뛰어다녀요. 쉬고 싶은 직원에게 음료를 주면 피버가 차요
+// 응원을 안 해도 손해는 없어요 (직원은 늘 하던 만큼 일해요)
+const CREW=[["a_serve",.08],["a_box",.25],["a_top",.42],["a_pick",.6],["helper",.77],["a_burn",.92]],BNEED=["helper","a_bat","a_pick","a_sauce","a_drink","a_top","a_box","a_serve"];
+const bossOk=()=>BNEED.every(on),boss=()=>!!(G&&!G.tut&&S.bm&&bossOk());
+const CHEER={gap:5.5,wait:3.5,fv:2,ext:1};let CW={};
+function buildKit(){const k=$("kit"),b=$("bmBtn"),B=boss();gw.classList.toggle("boss",B);CW={};setHTML(k,"");b.hidden=!(G&&!G.tut&&bossOk());b.textContent=B?"직접 굽기":"사장님 모드";document.body.classList.toggle("bk",B);if(!B)return;
+ for(const [n,x] of CREW){if(!on(n))continue;const t=AUTO.find(a=>a.k===n),e=document.createElement("button");e.type="button";e.className="cw";setHTML(e,`<img src="img/${TPIC(n)}.webp" alt=""><span class="rq"><img src="img/k_ramune.webp" alt=""></span>`);e.setAttribute("aria-label",t.n);
+  e.addEventListener("pointerdown",()=>cheer(n));k.appendChild(e);CW[n]={e,home:x,x:-1,t:0,rq:0};crewX(n,x)}
+ k.style.top=$("grill").offsetTop+$("grill").offsetHeight+2+"px"}
+function crewX(n,x){const w=CW[n];if(!w||w.x===x)return;w.x=x;w.e.style.left=x*100+"%"}
+// 일이 생긴 자리로 뛰어가요. 음료를 기다리는 직원은 누르기 쉽게 제자리에 있어요
+function crewGo(n,x,t){const w=CW[n];if(!w||w.rq>0)return;w.t=t||.9;crewX(n,x)}
+const holeX=i=>{const c=grillCols();return .5+((i%c+.5)/c-.5)*.8};
+function bossStep(dt){if(!boss())return;for(const n in CW){const w=CW[n];if(w.rq>0){w.rq-=dt;if(w.rq<=0)w.e.classList.remove("req")}else if(w.t>0&&(w.t-=dt)<=0)crewX(n,w.home)}
+ G.cq=(G.cq==null?2:G.cq)-dt;if(G.cq<=0){G.cq=CHEER.gap+Math.random()*2;const L=Object.keys(CW).filter(n=>CW[n].rq<=0);if(L.length){const w=CW[L[Math.random()*L.length|0]];w.rq=CHEER.wait;w.t=.1;w.e.classList.add("req")}}}
+function cheer(n){const w=CW[n];if(paused||!G||!w||w.rq<=0)return;w.rq=0;w.e.classList.remove("req");sfx("ok");pop(w.e,"힘내요!");
+ if(G.fever)G.fever=Math.min(20,G.fever+CHEER.ext);else{G.fv+=CHEER.fv;feverUp()}renderCombo()}
+function feverUp(){if(G.fv>=FEV&&!G.fever){G.fever=S.own.fan3?19:S.own.fan2?17:S.own.fan?15:10;G.fv=0;banner(UI("fire")+" 피버! 코인 2배");sfx("fever")}}
+$("bmBtn").onclick=()=>{if(paused||!G)return;S.bm=S.bm?0:1;drag.clear();setDel(false);sfx("tap");buildGrill();saveRun()};
 // 마감 화면 왼쪽: 다 안 보이면 줄 간격·별을 줄이고, 그래도 넘치면 스크롤
 function fitEnd(){const e=$("endS");e.className="";if(e.scrollHeight>e.clientHeight+1)e.className="tight"}
 const TABS=[["shop","상점"],["deco","꾸미기"],["area","지역"],["dex","도감"],["ach","업적"]];
@@ -535,7 +559,7 @@ function renderTabs(){setHTML($("tabs"), `<span class="have" aria-label="가진 
  if(tab==="dex")setHTML(B, dexHTML());
  if(tab==="ach")setHTML(B, achHTML());
 }
-const achHTML=()=>`<div class="grid">${ACH.map(a=>`<div class="it">${PIC("m_"+a.k).replace("pc",S.ach[a.k]?"pc":"pc off")}<div><b>${a.n}</b><small>${a.d} · <span class="nw"><span class="coin"></span> ${a.r}</span></small></div><button disabled>${S.ach[a.k]?"완료":Math.min(a.v(S.st),a.m)+"/"+a.m}</button></div>`).join("")}</div>`;
+const achHTML=()=>`<div class="grid">${ACH.map(a=>`<div class="it">${PIC("m_"+(a.im||a.k)).replace("pc",S.ach[a.k]?"pc":"pc off")}<div><b>${a.n}</b><small>${a.d} · <span class="nw"><span class="coin"></span> ${a.r}</span></small></div><button disabled>${S.ach[a.k]?"완료":Math.min(a.v(S.st),a.m)+"/"+a.m}</button></div>`).join("")}</div>`;
 function dexHTML(){return AREAS.map(a=>{const open=S.own["ar_"+a.k],cur=S.area;
  const rs=REGS.filter(r=>r.a===a.k),n=Math.min(5,3+rs.filter(r=>(S.dex[r.id]|0)>=3).length);
  return `<div class="sec">${a.n}</div><div class="grid" style="grid-template-columns:repeat(5,minmax(0,1fr))">${rs.map((r,i)=>{const seen=open&&i<n;return `<div class="dex${seen?"":" lock"}"><div class="f"><img src="img/c_${r.id}.webp" alt=""></div><b>${seen?r.n:"???"}</b>${seen?STAR(S.dex[r.id]|0,3):""}</div>`}).join("")}</div>`}).join("")+'<p style="opacity:.7;margin-top:6px">손님을 별 3개로 대접하면 그 지역에 새 단골이 와요</p>'}
@@ -549,7 +573,7 @@ $("bNew").onclick=()=>{if(load())$("ovNew").classList.add("show");else goNew()};
 $("bCont").onclick=()=>{const s=load();if(!s)return;if(loadRun()){$("ovTitle").classList.remove("show");return}RD=0;S=s;grantUnl();save();$("ovTitle").classList.remove("show");startDay()};
 $("bDex0").onclick=()=>{const s=load();if(s)S=s;setHTML($("dexBody"), dexHTML());$("ovDex").classList.add("show")};
 $("bDexX").onclick=()=>$("ovDex").classList.remove("show");
-let helpP=false;$("bHow").onclick=()=>{helpP=true;$("bHelp").textContent="돌아가기";$("ovPause").classList.remove("show");$("ovHelp").classList.add("show")};
+let helpP=false;$("bHow").onclick=()=>{helpP=true;$("hBoss").hidden=!bossOk();$("bHelp").textContent="돌아가기";$("ovPause").classList.remove("show");$("ovHelp").classList.add("show")};
 $("bHelp").onclick=()=>{if(helpP){helpP=false;$("bHelp").textContent="시작";$("ovHelp").classList.remove("show");$("ovPause").classList.add("show");return}try{localStorage.setItem(HKEY,"1")}catch(e){}$("ovHelp").classList.remove("show");paused=false;if(G)intro()};
 $("pauseBtn").onclick=()=>{if(!G||paused)return;saveRun();paused=true;setHTML($("pMis"), misHTML());$("ovPause").classList.add("show")};
 $("bResume").onclick=()=>{last=performance.now();if(SND.sfx||SND.bgm)ac();$("ovPause").classList.remove("show");paused=false;if(SND.bgm)bgmStart()};

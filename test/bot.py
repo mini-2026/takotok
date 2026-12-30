@@ -29,6 +29,8 @@ ap.add_argument('--full', type=int, default=0, help='1=15일차에 다 산 채�
 ap.add_argument('--off', default='', help='끄거나 안 산 것으로 할 것. 예: a_smart,row')
 ap.add_argument('--ablate', type=int, default=0, help='1=다 산 채로 하나씩만 꺼 보며 켜는 게 이득인지 표로 (켜서 나빠지면 ⚠️)')
 ap.add_argument('--buy', default='', help='all 또는 a_pick,a_pro처럼: 자동화를 살 때마다, 사기 바로 전과 후를 비교')
+ap.add_argument('--ch', default='', help='날마다 이 도전을 고른다: g9, fast, tray, nofev')
+ap.add_argument('--xtra', type=int, default=0, help='1=신메뉴와 지역 세트를 다 가진 채로')
 ap.add_argument('--out', default='')
 ap.add_argument('--base', default='')
 
@@ -120,7 +122,7 @@ function play(o){
   if(o.sk==="idle"||o.sk==="boss"||o.full){for(const t of [...TOOLS,...AUTO])S.own[t.k]=true;if(o.maxlv)for(const t of AUTO)S.lv[t.k]=LMAX-1;S.stars=50;S.day=15;grantUnl(1);for(const k of o.off||[]){if(!o.unown&&AUTO.some(a=>a.k===k))S.off[k]=true;else delete S.own[k]}}
   for(let d=1;d<=o.days;d++){
    if((d-1)%o.perday===0){const y=new Date();y.setDate(y.getDate()-1);S.att.d=S.att.n?ymd(y):""}
-   if(o.flat){S.gm=o.flat;S.ez=S.fl=0}const c0=S.coins,s0=S.stars,day=S.day;startDay();paused=false;
+   if(o.flat){S.gm=o.flat;S.ez=S.fl=0}const c0=S.coins,s0=S.stars,day=S.day;if(o.ch&&S.day>=CHDAY)S.ch={d:S.day,k:o.ch};if(o.xtra){for(const m of MENUS)if(S.own[m.a]&&S.own[m.b])S.own[m.k]=true;for(const x of AWN)if(x.a)S.own['aw_'+x.k]=true;for(const x of DECO)if(x.a)S.own['de_'+x.k]=true}startDay();paused=false;
    const g=G,ev=G.ev?Object.keys(EVT).find(k=>EVT[k]===G.ev):"",gl=goal(),k=SK[o.sk],b=k?bot(k):o.sk==="boss"?cheerBot():()=>{};if("bm" in S)S.bm=k?0:1;
    const area=S.area,ez=S.ez,wage=AUTO.filter(t=>on(t.k)).reduce((a,t)=>a+t.w,0);let burn=0,t=0;const DT=1/30,s9=H=>H.filter(h=>h.s===9).length;
    while(G===g&&t<200){const n9=s9(g.h);b(DT);if(G!==g)break;step(DT);if(G===g)burn+=Math.max(0,s9(g.h)-n9);VT+=DT;t+=DT;run()}
@@ -159,7 +161,7 @@ def run(A):
     js = patched(os.path.join(A.dir, 'game.js'))
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=A.dir))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    jobs = [dict(sk=s, seed=A.seed * 1000 + i, days=A.days, auto=A.auto, perday=A.perday, maxlv=A.maxlv, flat=4 if A.ablate else 1 if A.buy else 0, unown=1 if A.buy else 0, full=A.full, off=[k for k in A.off.split(',') if k])
+    jobs = [dict(sk=s, seed=A.seed * 1000 + i, days=A.days, auto=A.auto, perday=A.perday, maxlv=A.maxlv, flat=4 if A.ablate else 1 if A.buy else 0, unown=1 if A.buy else 0, full=A.full, ch=A.ch, xtra=A.xtra, off=[k for k in A.off.split(',') if k])
             for s in A.skills.split(',') for i in range(A.n)]
     res, errs, t0 = [], [], time.time()
     with sync_playwright() as p:

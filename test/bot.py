@@ -74,10 +74,13 @@ function bot(k){
  const spend=t=>{busy=t*(1+Math.abs(N())*.25)};
  const plan=(h,W)=>{let p=tg.get(h);if(!p||p.s!==h.s||h.t<p.t){p={s:h.s,at:br()<k.early?W[0]-.35:W[0]+.1+Math.abs(N())*k.late,t:0};tg.set(h,p)}p.t=h.t;return p.at};
  const tap=i=>{spend(Math.abs(i-lastI)===1?k.swp:k.act);lastI=i;G.hand=3;tapHole(i)};
- return dt=>{
+ let ocT=0;return dt=>{
   busy-=dt;
   if(pour){if(pour.v>=pour.aim)endPour();return}
   if(busy>0||!G)return;
+  // 문어와 너구리 나뭇잎: 알아채는 데 조금 걸리고, 초보는 자주 놓친다
+  if(typeof octoHit!=="undefined"){if(G.oc){ocT+=dt;if(ocT>.5+k.late){ocT=-.3;spend(k.act);if(br()<.85-k.early)octoHit();return}}else ocT=0;
+   const lf=G.c.find(c=>c&&c.lf&&c.lf.L.includes(1)&&c.lf.t<LEAFT-.4-k.late);if(lf){spend(k.act);leafTap(lf,br()<k.early?lf.lf.L.findIndex(x=>x!==1):lf.lf.L.indexOf(1));return}}
   const H=G.h,act=[];
   // 1) 익은 칸: 뒤집거나 담기 — 탈 것 같은 칸부터
   let hi=-1,hv=-1;const lim=cap();
@@ -124,9 +127,9 @@ function play(o){
    if((d-1)%o.perday===0){const y=new Date();y.setDate(y.getDate()-1);S.att.d=S.att.n?ymd(y):""}
    if(o.flat){S.gm=o.flat;S.ez=S.fl=0}const c0=S.coins,s0=S.stars,day=S.day;if(o.ch&&S.day>=CHDAY)S.ch={d:S.day,k:o.ch};if(o.xtra){for(const m of MENUS)if(S.own[m.a]&&S.own[m.b])S.own[m.k]=true;for(const x of AWN)if(x.a)S.own['aw_'+x.k]=true;for(const x of DECO)if(x.a)S.own['de_'+x.k]=true}startDay();paused=false;
    const g=G,ev=G.ev?Object.keys(EVT).find(k=>EVT[k]===G.ev):"",gl=goal(),k=SK[o.sk],b=k?bot(k):o.sk==="boss"?cheerBot():()=>{};if("bm" in S)S.bm=k?0:1;
-   const area=S.area,ez=S.ez,wage=AUTO.filter(t=>on(t.k)).reduce((a,t)=>a+t.w,0);let burn=0,t=0;const DT=1/30,s9=H=>H.filter(h=>h.s===9).length;
-   while(G===g&&t<200){const n9=s9(g.h);b(DT);if(G!==g)break;step(DT);if(G===g)burn+=Math.max(0,s9(g.h)-n9);VT+=DT;t+=DT;run()}
-   log.days.push({d:day,ev,area,ez,goal:gl,earn:g.earn,star:S.ds[day],gain:S.coins-c0,wage,served:g.served,lost:g.lost,perf:g.perfect,burn,mis:g.m.filter(m=>m.done).length,stars:S.stars,seats:g.c.length});
+   const area=S.area,ez=S.ez,wage=AUTO.filter(t=>on(t.k)).reduce((a,t)=>a+t.w,0);let burn=0,t=0,occ=0,fvt=0,fvn=0,pf=0,cu=0;const seen=new WeakSet();const DT=1/30,s9=H=>H.filter(h=>h.s===9).length;
+   while(G===g&&t<200){const n9=s9(g.h);b(DT);if(G!==g)break;step(DT);if(G===g)burn+=Math.max(0,s9(g.h)-n9);VT+=DT;t+=DT;run();if(G===g){occ+=g.c.filter(c=>c&&!c.leaving).length*DT;for(const c of g.c)if(c&&!seen.has(c)){seen.add(c);cu++}if(g.fever){fvt+=DT;if(!pf)fvn++}pf=g.fever}}
+   log.days.push({d:day,ev,area,ez,goal:gl,earn:g.earn,star:S.ds[day],gain:S.coins-c0,wage,served:g.served,lost:g.lost,perf:g.perfect,burn,mis:g.m.filter(m=>m.done).length,stars:S.stars,seats:g.c.length,occ:occ/t,fvt,fvn,cu});
    $("ovEnd").classList.remove("show");if(!o.unown)shop(o,log);log.days[log.days.length-1].left=S.coins;
   }
   log.dex=REGS.filter(r=>S.dex[r.id]>=3).length;return log;
@@ -182,7 +185,7 @@ def run(A):
 
 avg = lambda xs: sum(xs) / max(1, len(xs))
 pct = lambda xs: f'{100 * avg(xs):.0f}%'
-EV = {'': '평소', 'rain': '비 오는 날', 'busy': '손님 많은 날', 'crit': '평론가 오는 날'}
+EV = {'': '평소', 'rain': '비 오는 날', 'busy': '손님 많은 날', 'crit': '평론가 오는 날', 'night': '심야 영업'}
 ratio = lambda x: x['earn'] / x['goal']
 
 

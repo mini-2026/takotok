@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#14162c">
 <meta name="color-scheme" content="only light">
-<meta name="app-version" content="1.2.40">
+<meta name="app-version" content="1.2.41">
 <title>타코톡톡</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/g7.webp">
@@ -143,7 +143,7 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 #bCh{display:flex;align-items:center;gap:8px;width:100%;flex:none;margin-top:5px;min-height:42px;padding:3px 10px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font:inherit;text-align:left;cursor:pointer}#bCh[hidden]{display:none}#bCh.on{background:#ffe9a8}#bCh b{display:block;font-size:13px;line-height:1.25}#bCh small{font-size:11px;opacity:.8}#bCh .ck{flex:none}
 .cr{color:#7a6a5a}.cr.ok{color:#c0392b}.nx{background:#ffe9a8;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:800;text-align:left}
 .mx{position:relative;flex:none;width:44px;height:40px}.it .mx .pc{position:absolute;width:28px;height:28px;left:0;top:0}.it .mx .pc+.pc{left:auto;top:auto;right:0;bottom:0}
-.es.rc{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}.ec .es.rc p{flex-wrap:wrap;white-space:normal}.es.rc b{margin-left:auto;white-space:nowrap}.es.rc p{display:flex;justify-content:space-between;gap:6px;margin:0;padding:5px 8px;border-radius:8px;background:rgba(74,44,23,.07);font-size:12px;white-space:nowrap}.hc:has(#hNew:not([hidden])) .hg img{max-height:19vh}.hc:has(#hNew:not([hidden])):has(#hBoss:not([hidden])) .hg img{max-height:14vh}.hc:has(#hNew:not([hidden])) .hn{margin:3px 0}#octo{position:absolute;z-index:3;border:0;background:none;padding:0;cursor:pointer;transition:left .22s ease-out,top .22s ease-out;touch-action:none}#octo[hidden]{display:none}#octo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6));pointer-events:none}#octo::after{content:"";position:absolute;inset:-6px}
+.es.rc{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}.ec .es.rc p{flex-wrap:wrap;white-space:normal}.es.rc b{margin-left:auto;white-space:nowrap}.es.rc p{display:flex;justify-content:space-between;gap:6px;margin:0;padding:5px 8px;border-radius:8px;background:rgba(74,44,23,.07);font-size:12px;white-space:nowrap}.hc:has(#hNew:not([hidden])) .hg img{max-height:19vh}.hc:has(#hNew:not([hidden])) .hn{margin:3px 0}#octo{position:absolute;z-index:3;border:0;background:none;padding:0;cursor:pointer;transition:left .22s ease-out,top .22s ease-out;touch-action:none}#octo[hidden]{display:none}#octo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6));pointer-events:none}#octo::after{content:"";position:absolute;inset:-6px}
 #scene::before{content:"";position:absolute;inset:0;z-index:0;opacity:0;transition:opacity .5s;pointer-events:none}#scene.night::before{opacity:0}
 #scene.fv::before{opacity:1;background:linear-gradient(rgba(255,150,40,.12),rgba(255,120,30,.5))}#scene.night.fv::before{opacity:1;background:linear-gradient(rgba(40,20,70,.6),rgba(255,120,30,.5))}#scene.sf::before{background:linear-gradient(rgba(255,90,40,.25),rgba(240,50,30,.62))!important}#scene.fv{box-shadow:0 0 0 3px var(--y)}#combo.sf{color:#ffb199}
 .cust.fg:not(.box) .ord,.cust.fg:not(.box) .tops{opacity:0}.cust .ord,.cust .tops{transition:opacity .6s}.cust.fg:not(.box) .bubble::before{content:"?";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-weight:900;font-size:18px;color:#7a6a9a}
@@ -152,12 +152,7 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 .sf{display:flex;align-items:center;gap:12px;text-align:left}.sf img{height:84px}.sf b{display:block;font-size:17px}.sy{margin:8px 0;padding:9px 12px;border-radius:12px;background:#fff;border:2px solid rgba(74,44,23,.2);text-align:left;word-break:keep-all;line-height:1.45;font-size:14px}.sy.no{opacity:.6;background:none;border-style:dashed}
 #gar{display:none;position:absolute;left:0;right:0;top:30px;height:26px;z-index:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 26'%3E%3Cpath d='M0 3q30 16 60 0t60 0' fill='none' stroke='%234a2c1a' stroke-width='1.8'/%3E%3Cg stroke='%234a2c1a' stroke-width='1.2'%3E%3Ccircle cx='15' cy='14' r='4.5' fill='%23ffd257'/%3E%3Ccircle cx='32' cy='16' r='4.5' fill='%23ff8a70'/%3E%3Ccircle cx='48' cy='12' r='4.5' fill='%2390d8a0'/%3E%3Ccircle cx='75' cy='14' r='4.5' fill='%238ecbf5'/%3E%3Ccircle cx='92' cy='16' r='4.5' fill='%23ffd257'/%3E%3Ccircle cx='108' cy='12' r='4.5' fill='%23ff8a70'/%3E%3C/g%3E%3C/svg%3E") 0 0/120px 26px repeat-x}#gar.on{display:block}@media(max-height:330px){#gar{top:17px}}
 .hole.late::before{content:"";position:absolute;z-index:1;left:10%;top:-10%;width:80%;height:80%;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 30% 65%,#fff,transparent 42%),radial-gradient(circle at 68% 40%,#fff,transparent 42%);animation:stm 1.8s ease-out infinite}@keyframes stm{0%{transform:translateY(25%);opacity:0}35%{opacity:.85}100%{transform:translateY(-45%);opacity:0}}
-.hc:has(#hBoss:not([hidden])) .hg img{max-height:22vh}
-#grillWrap{position:relative}#kit{display:none}#grillWrap.boss{align-items:flex-start;padding-bottom:78px}
-#grillWrap.boss #kit{display:block;position:absolute;left:0;right:0;bottom:0;border-top:3px solid #1f1a18;border-radius:0 0 9px 9px;background:repeating-linear-gradient(90deg,#a8713f 0 44px,#9c6637 44px 88px)}
-.cw{position:absolute;bottom:2px;width:52px;height:56px;margin-left:-26px;padding:0;border:0;background:none;cursor:pointer;transition:left .45s ease-in-out;touch-action:none}.cw>img{width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;filter:drop-shadow(0 2px 1px rgba(0,0,0,.4))}
-.cw.req{z-index:3}.rq{display:none;position:absolute;left:50%;top:-24px;width:32px;height:32px;margin-left:-16px;border-radius:50%;background:#fff;border:3px solid #7be36b;box-sizing:border-box;place-items:center}.cw.req .rq{display:grid}.rq img{width:20px;height:20px;object-fit:contain}.cw.req::after{content:"";position:absolute;inset:-26px -4px 0}
-#bmBtn{width:auto;padding:0 9px;color:#fff4dc;font:inherit;font-weight:800;font-size:12px;white-space:nowrap}#bmBtn[hidden]{display:none}
+#grillWrap{position:relative}
 #tops{width:132px}.tc.lock{display:none}.tc::after{content:"";position:absolute;inset:-2px}.tc:first-child:has(+.lock){grid-column:1/3;padding:14px 4px}
 #ver{position:fixed;left:calc(8px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));font-size:12px;color:#4a2c17;background:none;border:0;padding:8px;z-index:10;cursor:pointer}
 #ver{display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;height:26px!important;min-height:26px!important;width:auto!important;min-width:0!important;padding:0 10px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:#fff!important;box-shadow:none!important;font:700 12px/1 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif!important;letter-spacing:0!important;text-decoration:none!important;text-shadow:0 1px 2px rgba(0,0,0,.65)!important;opacity:1!important}
@@ -290,10 +285,10 @@ body:not(:has(.ov.show)) #ver,body:has(#ovEnd.show) #ver,body:has(#ovDex.show) #
   <span class="pill" id="mis"><img class="ui" src="img/v_goal.webp" alt=""> 0/3</span>
   <span id="combo"></span>
   <div class="bar" id="timebar"><i id="timeI" style="width:100%"></i></div>
-  <button class="ibtn" id="bmBtn" type="button" hidden></button><button class="ibtn" id="sndBtn" aria-label="소리"><img src="img/u_snd1.webp" alt=""></button><button class="ibtn" id="pauseBtn" aria-label="일시정지"><svg width="14" height="16"><rect x="1" y="1" width="4" height="14" fill="#fff4dc"/><rect x="9" y="1" width="4" height="14" fill="#fff4dc"/></svg></button>
+  <button class="ibtn" id="sndBtn" aria-label="소리"><img src="img/u_snd1.webp" alt=""></button><button class="ibtn" id="pauseBtn" aria-label="일시정지"><svg width="14" height="16"><rect x="1" y="1" width="4" height="14" fill="#fff4dc"/><rect x="9" y="1" width="4" height="14" fill="#fff4dc"/></svg></button>
  </div>
  <div id="main">
-  <div id="left"><div id="grillWrap"><div id="grill"></div><button type="button" id="octo" aria-label="문어 잡기" hidden><img src="img/n_octo.webp" alt=""></button><div id="kit"></div></div><div id="fils"></div><div id="drk"></div></div>
+  <div id="left"><div id="grillWrap"><div id="grill"></div><button type="button" id="octo" aria-label="문어 잡기" hidden><img src="img/n_octo.webp" alt=""></button></div><div id="fils"></div><div id="drk"></div></div>
   <div id="side">
       <div id="scene"><div id="awn"><span id="stage">노점</span><em id="decs" style="font-style:normal"></em></div><div id="gar" aria-hidden="true"></div><div id="custs"></div><div id="ctr"></div></div>
    <div id="bottom">
@@ -320,7 +315,6 @@ body:not(:has(.ov.show)) #ver,body:has(#ovEnd.show) #ver,body:has(#ovDex.show) #
  <h2>게임 방법</h2>
  <div class="hg"><div><img src="img/help1.webp" alt="" width="130" height="130"><p><b>1</b> 불판을 쓸어 반죽을 붓고 속재료를 넣어요</p></div><div><img src="img/help2.webp" alt="" width="130" height="130"><p><b>2</b> 초록 테두리일 때 다시 쓸어 뒤집고 담아요</p></div><div><img src="img/help3.webp" alt="" width="130" height="130"><p><b>3</b> 손님을 누르면 상자에 담겨요. 토핑을 문질러 초록 칸만큼 뿌려요</p></div><div><img src="img/help4.webp" alt="" width="130" height="130"><p><b>4</b> 내주기를 누르면 끝! 완벽하면 피버가 차요</p></div></div>
  <p class="hn">테두리가 빨강이 되면 타요 · 음료는 버튼을 꾹 눌러 초록 칸에서 떼요</p>
- <p class="hn" id="hBoss" hidden>사장님 모드에서는 음료를 찾는 직원을 눌러요. 힘을 내서 피버가 차요</p>
  <p class="hn" id="hNew" hidden>도망치는 문어는 눌러서 잡아요 · 너구리 돈은 나뭇잎만 누르면 코인이 돼요</p>
  <button class="btn" id="bHelp">시작</button>
 </div></div>
@@ -332,7 +326,7 @@ body:not(:has(.ov.show)) #ver,body:has(#ovEnd.show) #ver,body:has(#ovDex.show) #
 </div></div>
 <div class="ov" id="ovDex"><div class="card"><h2>단골 도감</h2><div id="dexBody"></div><button class="btn" id="bDexX">닫기</button></div></div>
 
-<script src="config.js?v=1.2.40"></script>
-<script src="app-info.js?v=1.2.40"></script>
-<script src="game.js?v=1.2.40"></script>
+<script src="config.js?v=1.2.41"></script>
+<script src="app-info.js?v=1.2.41"></script>
+<script src="game.js?v=1.2.41"></script>
 </body></html>

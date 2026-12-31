@@ -8,7 +8,7 @@
   python3 test/bot.py --out a.json             결과 저장
   python3 test/bot.py --base a.json            저장해 둔 결과와 나란히 비교
 
-실력: low=초보, mid=보통, high=고수, idle=15일차에 다 산 채로 손 안 대기(자동화가 너무 센지 확인용), boss=idle에서 직원 응원만 하기.
+실력: low=초보, mid=보통, high=고수, idle=15일차에 다 산 채로 손 안 대기(자동화가 너무 센지 확인용).
 사람을 흉내 낸 값이라 숫자 자체보다 '전후 차이'와 '날짜끼리 차이'를 본다.
 준비: pip install playwright (크로미움은 playwright가 찾는 것을 쓴다)"""
 import argparse, functools, http.server, json, os, re, statistics as st, sys, threading, time
@@ -34,7 +34,7 @@ ap.add_argument('--xtra', type=int, default=0, help='1=신메뉴와 지역 세�
 ap.add_argument('--out', default='')
 ap.add_argument('--base', default='')
 
-SKN = {'low': '초보', 'mid': '보통', 'high': '고수', 'idle': '손 안 대기', 'boss': '사장님'}
+SKN = {'low': '초보', 'mid': '보통', 'high': '고수', 'idle': '손 안 대기'}
 
 HOOK = r"""
 window.__T=(()=>{
@@ -43,7 +43,7 @@ window.__T=(()=>{
 const SK={low:{act:.55,swp:.28,late:.9,early:.12,heat:6,top:1.7,topE:32,dr:14,miss:.10},
           mid:{act:.36,swp:.17,late:.5,early:.05,heat:10,top:1.2,topE:18,dr:8,miss:.03},
           high:{act:.24,swp:.10,late:.25,early:.01,heat:16,top:.85,topE:9,dr:4,miss:.005},
-          idle:null,boss:null};   // boss=idle처럼 손은 안 대고, 사장님 모드에서 음료를 원하는 직원만 응원한다
+          idle:null};
 let seed=1,bs=1;
 const mk=(g,s)=>()=>{let a=g()|0;a=a+0x6D2B79F5|0;s(a);let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const rng=mk(()=>seed,v=>seed=v),br=mk(()=>bs,v=>bs=v);   // 손님 운과 봇의 실수는 따로 뽑는다
@@ -112,8 +112,6 @@ function bot(k){
  }
 }
 // 음료를 원하는 직원 10명 중 8명을 0.5~1.3초 만에 알아채고 누른다
-function cheerBot(){let n=null,at=0;return ()=>{if(typeof CW==="undefined")return;const q=Object.keys(CW).find(k=>CW[k].rq>0);
- if(!q){n=null;return}if(q!==n){n=q;at=br()<.8?VT+.5+.8*br():1e9}if(VT>=at){at=1e9;cheer(q)}}}
 function play(o){
  const R=Math.random,P=performance.now,ST=window.setTimeout,CT=window.clearTimeout,RA=window.requestAnimationFrame;
  seed=o.seed*7919+5;bs=o.seed*104729+3;VT=0;TQ=[];let id=1;
@@ -122,11 +120,11 @@ function play(o){
  const log={sk:o.sk,seed:o.seed,buy:{},days:[]};
  try{
   localStorage.clear();localStorage.setItem(HKEY,"1");RD=0;S=fresh();
-  if(o.sk==="idle"||o.sk==="boss"||o.full){for(const t of [...TOOLS,...AUTO])S.own[t.k]=true;if(o.maxlv)for(const t of AUTO)S.lv[t.k]=LMAX-1;S.stars=50;S.day=15;grantUnl(1);for(const k of o.off||[]){if(!o.unown&&AUTO.some(a=>a.k===k))S.off[k]=true;else delete S.own[k]}}
+  if(o.sk==="idle"||o.full){for(const t of [...TOOLS,...AUTO])S.own[t.k]=true;if(o.maxlv)for(const t of AUTO)S.lv[t.k]=LMAX-1;S.stars=50;S.day=15;grantUnl(1);for(const k of o.off||[]){if(!o.unown&&AUTO.some(a=>a.k===k))S.off[k]=true;else delete S.own[k]}}
   for(let d=1;d<=o.days;d++){
    if((d-1)%o.perday===0){const y=new Date();y.setDate(y.getDate()-1);S.att.d=S.att.n?ymd(y):""}
    if(o.flat){S.gm=o.flat;S.ez=S.fl=0}const c0=S.coins,s0=S.stars,day=S.day;if(o.ch&&S.day>=CHDAY)S.ch={d:S.day,k:o.ch};if(o.xtra){for(const m of MENUS)if(S.own[m.a]&&S.own[m.b])S.own[m.k]=true;for(const x of AWN)if(x.a)S.own['aw_'+x.k]=true;for(const x of DECO)if(x.a)S.own['de_'+x.k]=true}startDay();paused=false;
-   const g=G,ev=G.ev?Object.keys(EVT).find(k=>EVT[k]===G.ev):"",gl=goal(),k=SK[o.sk],b=k?bot(k):o.sk==="boss"?cheerBot():()=>{};if("bm" in S)S.bm=k?0:1;
+   const g=G,ev=G.ev?Object.keys(EVT).find(k=>EVT[k]===G.ev):"",gl=goal(),k=SK[o.sk],b=k?bot(k):()=>{};
    const area=S.area,ez=S.ez,wage=AUTO.filter(t=>on(t.k)).reduce((a,t)=>a+t.w,0);let burn=0,t=0,occ=0,fvt=0,fvn=0,pf=0,cu=0;const seen=new WeakSet();const DT=1/30,s9=H=>H.filter(h=>h.s===9).length;
    while(G===g&&t<200){const n9=s9(g.h);b(DT);if(G!==g)break;step(DT);if(G===g)burn+=Math.max(0,s9(g.h)-n9);VT+=DT;t+=DT;run();if(G===g){occ+=g.c.filter(c=>c&&!c.leaving).length*DT;for(const c of g.c)if(c&&!seen.has(c)){seen.add(c);cu++}if(g.fever){fvt+=DT;if(!pf)fvn++}pf=g.fever}}
    log.days.push({d:day,ev,area,ez,goal:gl,earn:g.earn,star:S.ds[day],gain:S.coins-c0,wage,served:g.served,lost:g.lost,perf:g.perfect,burn,mis:g.m.filter(m=>m.done).length,stars:S.stars,seats:g.c.length,occ:occ/t,fvt,fvn,cu});

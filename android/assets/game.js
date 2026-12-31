@@ -491,7 +491,7 @@ function serve(){
  if(c.r.a){const id=c.r.id;S.vs[id]=(S.vs[id]|0)+1;if(st===3)friend(c.r)}
  const lo=[["late",c.pat*1.6],["bake",bake],["top",tp],["drink",dq]].sort((a,b)=>a[1]-b[1])[0];addRv(c,st,lo[1]<.8?lo[0]:"ok");
  const R=[["e3","이게 뭐예요"],["e2","그럭저럭"],["e1","맛있어요"],["e0","최고예요!"]][st];
- const el=c.el;setHTML(el.querySelector(".bubble"), `<div class="re"><img src="img/${R[0]}.webp" alt=""><span>${R[1]}</span>${st?`<span class="st">${STAR(st)}</span>`:""}</div>`);c.leaving=true;c.html=[...el.childNodes].map(n=>n.cloneNode(true));el.classList.add("leave");pop(el.querySelector(".who")||el,(mn?`${IC(mn.k)} ${mn.n} `:"")+`${CN} +${cm(got)}`+(G.fever?` ×${fvX()}`:"")+(tipN>0&&!RD?` · 팁 ${cm(tipN)}`:""));flyCoin(el);if(st===3){pop($("boss"),IC("e0"));petSet(1)}
+ const el=c.el;setHTML(el.querySelector(".bubble"), `<div class="re"><i class="fc" style="background-image:url(img/${R[0]}.webp)"></i><span>${R[1]}</span>${st?`<span class="st">${STAR(st)}</span>`:""}</div>`);c.leaving=true;c.html=[...el.childNodes].map(n=>n.cloneNode(true));el.classList.add("leave");pop(el.querySelector(".who")||el,(mn?`${IC(mn.k)} ${mn.n} `:"")+`${CN} +${cm(got)}`+(G.fever?` ×${fvX()}`:"")+(tipN>0&&!RD?` · 팁 ${cm(tipN)}`:""));flyCoin(el);if(st===3){pop($("boss"),IC("e0"));petSet(1)}
  const i=b.ci;if(leaf)leafPay(c,i,leaf);else setTimeout(()=>{if(G&&G.c[i]===c){G.c[i]=null;renderC()}},1200);
  clearBox();renderTop();sfx(st>=2?"coin":"bad");checkAch();if(G.tut)tutEnd()
 }
@@ -507,7 +507,7 @@ function friend(r){const n=S.fr[r.id]=(S.fr[r.id]|0)+1;if(!FR.includes(n))return
  setTimeout(()=>banner(`${UI("star")} ${r.n}의 ${two?"다음 ":""}이야기가 열렸어요${two?` ${CN} +${cm(FRC)}`:""}`),900);
  const g=DECO.find(d=>d.g&&d.a===r.a);if(two&&g&&!S.own["de_"+g.k]&&REGS.every(x=>x.a!==r.a||(S.fr[x.id]|0)>=FR[1])){S.own["de_"+g.k]=true;applyTheme();setTimeout(()=>banner(`${IC("d_"+g.k)} 단골 선물 · ${g.n}`),1200)}}
 function leave(c,i){const el=c.el;c.leaving=true;addRv(c,0,"gone");sfx("bad");if(c.r===CRIT)banner(IC("c_crit")+" 평론가가 기다리다 떠났어요");
- if(el){setHTML(el.querySelector(".bubble"), '<div class="re"><img src="img/e3.webp" alt=""><span>너무 늦어요…</span></div>');c.html=[...el.childNodes].map(n=>n.cloneNode(true));el.classList.add("leave")}
+ if(el){setHTML(el.querySelector(".bubble"), '<div class="re"><i class="fc" style="background-image:url(img/e3.webp)"></i><span>너무 늦어요…</span></div>');c.html=[...el.childNodes].map(n=>n.cloneNode(true));el.classList.add("leave")}
  setTimeout(()=>{if(G&&G.c[i]===c){G.c[i]=null;renderC()}},1200)}
 function renderTray(){const t=$("tray");t.querySelectorAll(".b").forEach(e=>e.remove());
  G.tray.forEach((b,i)=>{const d=document.createElement("div");d.className="b"+(b.q===4?" p":"")+(wipe&&wipe.set.has(b)?" x":"");d.dataset.i=i;setHTML(d, `<i style="background:${fC(b.f)}"></i>`); t.insertBefore(d,$("trayN"))});

@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#14162c">
 <meta name="color-scheme" content="only light">
-<meta name="app-version" content="1.2.53">
+<meta name="app-version" content="1.2.54">
 <title>타코톡톡</title>
 <link rel="preload" href="fonts/noto-400.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/noto-700.woff" as="font" type="font/woff" crossorigin>
@@ -19,6 +19,8 @@
 /* 게임 글꼴을 써서 어떤 폰에서도 같게 보여요. 글꼴에 없는 글자가 폰 글꼴로 나와도 칸이 안 늘어나게 줄 간격을 고정해요 */
 html{line-height:1.4}
 button,input{font-family:inherit;line-height:inherit}
+/* 폰 브라우저가 그림 크기를 바꿔도 늘어나지 않게 비율을 지켜요 */
+img{object-fit:contain}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 :root{--bg:#fff8ec;--ink:#4a2c17;--y:#ffc93c}
 /* 줄 간격을 정해 둬요: 폰 글꼴(손글씨 등)에 따라 줄이 두 배로 벌어지지 않게 */
@@ -72,7 +74,7 @@ html,body{height:100%;background:#1d2140;font-family:NotoKR,GameSym,GameEmoji,sy
 .cust{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;cursor:pointer;position:relative;min-width:0;transition:transform .6s,opacity .6s}
 .cust.empty{cursor:default}.cust.leave,.cust.enter,.cust.empty{pointer-events:none}
 .cust.enter{transform:translateX(140%);opacity:0}
-.cust.leave{transform:translateX(-140%);opacity:0;transition-delay:.5s}
+.cust.leave{transform:translateY(10%);opacity:0;transition-duration:.35s;transition-delay:.6s}
 .bubble{background:#fff4dc;color:#3a2418;border-radius:12px;padding:3px 7px 4px;position:relative;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:5px}
 .bubble::after{content:"";position:absolute;bottom:-6px;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff4dc;border-bottom:0}
 .cust.vip .bubble{background:#ffefc2}.cust.vip .bubble::after{border-top-color:#ffefc2}
@@ -89,7 +91,7 @@ html,body{height:100%;background:#1d2140;font-family:NotoKR,GameSym,GameEmoji,sy
 .pat{width:56px;height:5px;border-radius:3px;overflow:hidden;background:rgba(58,36,24,.18);flex:none}
 .pat i{display:block;height:100%;background:#7be36b}
 .badge{font-size:12px}
-.re{font-size:11.5px;font-weight:900;line-height:1.25;display:flex;flex-direction:column;align-items:center;white-space:nowrap;letter-spacing:-.3px}.re>img{width:28px;height:28px;display:block}.re .st{display:flex;gap:1px}.re .st .ui{width:12px;height:12px}@media (max-height:380px){.re>img{width:22px;height:22px}}@media (max-height:330px){.re{font-size:10px}.re>img{width:18px;height:18px}.re .st .ui{width:10px;height:10px}}
+.re{font-size:11.5px;font-weight:900;line-height:1.25;display:flex;flex-direction:column;align-items:center;text-align:center;word-break:keep-all;letter-spacing:-.3px}.re .fc{flex:none;display:block;width:28px;height:28px;background:center/contain no-repeat}.re .st{display:flex;gap:1px}.re .st .ui{width:12px;height:12px}@media (max-height:380px){.re .fc{width:22px;height:22px}}@media (max-height:330px){.re{font-size:10px}.re .fc{width:18px;height:18px}.re .st .ui{width:10px;height:10px}}
 #bottom{display:flex;gap:6px;height:118px;flex:none}
 #trayBox{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
 #tray{flex:1;border:solid transparent;border-width:7px 7px 8px;border-image:url(img/tray.webp) 24 28 26 fill/7px 7px 8px stretch;padding:2px 38px 2px 2px;touch-action:none;display:flex;flex-wrap:wrap;gap:2px;align-content:flex-start;position:relative;overflow:hidden}
@@ -375,7 +377,7 @@ body:not(:has(.ov.show)) #ver,body:has(#ovEnd.show) #ver,body:has(#ovDex.show) #
 </div></div>
 <div class="ov" id="ovDex"><div class="card"><h2>단골 도감</h2><div id="dexBody"></div><button class="btn" id="bDexX">닫기</button></div></div>
 
-<script src="config.js?v=1.2.53"></script>
-<script src="app-info.js?v=1.2.53"></script>
-<script src="game.js?v=1.2.53"></script>
+<script src="config.js?v=1.2.54"></script>
+<script src="app-info.js?v=1.2.54"></script>
+<script src="game.js?v=1.2.54"></script>
 </body></html>

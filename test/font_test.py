@@ -22,19 +22,27 @@ function tapCust2(){paused=false;tapCust(2);for(const t of c.top)G.box.amt[t]=k?
 const el=c.el,R=e=>e.getBoundingClientRect(),b=R(el.querySelector(".bubble")),w=R(el.querySelector(".who")),o=[...document.querySelectorAll(".cust:not(.leave) .who")].map(e=>R(e).height),out=[];
 if(b.height>Math.max(72,innerHeight*.2))out.push("말풍선이 김 "+Math.round(b.height));if(w.height<Math.max(...o)*.8)out.push("손님이 눌림 "+Math.round(w.height)+"/"+Math.round(Math.max(...o)));
 if(b.top<R(document.querySelector("#awn")).top+8)out.push("말풍선이 천막에 가림");return out})'''
+# 폰 브라우저(다크 모드 등)가 그림 높이를 무시하고 원본 크기로 그리는 상황 (12/31 실제로 '최고예요!' 이모지가 길게 늘어났어요)
+RAW = '.re>img{height:86px!important}.gv img,.who{height:86px!important}'
+FACE = """(()=>{const R=e=>e.getBoundingClientRect(),out=[],l=document.querySelector(".cust.leave"),f=l.querySelector(".re>*"),a=R(f),b=R(l.querySelector(".bubble"));
+if(Math.abs(a.width-a.height)>3)out.push("이모지가 찌그러짐 "+Math.round(a.width)+"×"+Math.round(a.height));
+if(f.tagName!=="IMG"&&getComputedStyle(f).backgroundImage==="none")out.push("이모지가 안 보임");
+if(+getComputedStyle(l).opacity>.05)for(const e of document.querySelectorAll(".cust:not(.leave):not(.empty) .bubble")){const n=R(e);if(Math.min(b.right,n.right)-Math.max(b.left,n.left)>4&&Math.min(b.bottom,n.bottom)-Math.max(b.top,n.top)>4){out.push("옆 손님 주문을 가림");break}}
+return out})()"""
 bad = 0
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'])
-    for font in ('보통 글꼴', '줄 간격 큰 글꼴'):
+    for font in ('보통 글꼴', '줄 간격 큰 글꼴', '그림 크기 무시'):
         for w, h in ((600, 300), (740, 360), (840, 346), (900, 400), (1024, 768)):
             for kind in ('true', 'false', '"leave"'):
                 c = b.new_context(viewport={'width': w, 'height': h}, bypass_csp=True, service_workers='block'); g = c.new_page(); er = []
                 g.on('pageerror', lambda e: er.append(str(e)))
                 g.route('**/game.js*', lambda r: r.fulfill(status=200, content_type='application/javascript; charset=utf-8', body=js))
                 g.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); g.wait_for_timeout(250)
-                if font != '보통 글꼴': g.add_style_tag(content=TALL)
-                g.evaluate('c=>{__e(c)}', SETUP); g.wait_for_timeout(250)
+                if font != '보통 글꼴': g.add_style_tag(content=TALL + (RAW if font == '그림 크기 무시' else ''))
+                g.evaluate('c=>{__e(c)}', SETUP); g.wait_for_timeout(900)   # 손님이 다 들어온 뒤에 재요
                 out = (g.evaluate('c=>__e(c)', MEAS) if kind == 'true' else []) + g.evaluate('c=>__e(c)', f'({REACT})({kind})') + er
+                for _ in range(6): out += [x for x in g.evaluate('c=>__e(c)', FACE) if x not in out]; g.wait_for_timeout(150)
                 bad += len(out); print('❌' if out else '✅', font, f'{w}×{h}', {'true': '최고예요', 'false': '아쉬워요', '"leave"': '늦어요'}[kind], ' / '.join(out))
                 c.close()
     b.close()

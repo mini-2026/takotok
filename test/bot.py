@@ -60,7 +60,7 @@ function shop(o,log){
    renderTabs();const b=$("tabBody").querySelector(`button[data-key="${k}"]`);if(!b||b.disabled)continue;
    b.click();if(S.own[k]){log.buy[k]=S.day-1;any=true;break}}
   if(!any&&o.auto&&typeof lCost!=="undefined"){      // 알바 레벨업: 켠 것 중 싼 것부터
-   renderTabs();const t=AUTO.filter(t=>on(t.k)&&lvOf(t.k)<LMAX).sort((a,b)=>lCost(a)-lCost(b))[0],b=t&&$("tabBody").querySelector(`button[data-lv="${t.k}"]`);
+   renderTabs();const b=[...$("tabBody").querySelectorAll("button[data-lv]")].filter(e=>lvOf(e.dataset.lv)<LMAX).sort((a,b)=>lCost(AUTO.find(t=>t.k===a.dataset.lv))-lCost(AUTO.find(t=>t.k===b.dataset.lv)))[0];
    if(b&&!b.disabled){b.click();log.lv=(log.lv||0)+1;any=true;continue}}
   if(!any&&typeof REC!=="undefined"){                // 상점을 다 샀으면 비법 연구: 싼 것부터
    renderTabs();const L=REC.filter(x=>rl(x.k)<RMAX).sort((a,b)=>rl(a.k)-rl(b.k)),b=L[0]&&$("tabBody").querySelector(`button[data-key="${L[0].k}"]`);

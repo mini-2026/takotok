@@ -36,6 +36,15 @@ const AUTO=[{k:"a_burn",w:10,n:"청소 알바",d:"탄 칸을 바로 치워요",c
  {k:"a_calm",w:35,n:"안내 알바",d:"손님이 덜 지치고, 화나면 달래요",c:3000,s:27},
  {k:"a_pro",w:60,n:"집게 장인",d:"집게 알바가 빨리 '완벽'으로 옮겨요",c:5500,s:38,need:"a_pick"}];
 const on=k=>!!(S.own[k]&&!S.off[k]);
+// 상점에서는 하는 일이 비슷한 자동화를 한 칸으로 묶어요. 새 일손을 먼저 들이고, 그다음 단계가 낮은 것부터 올려요. 켜고 끄기도 같이. 저장 키는 그대로
+const AGRP=[{n:"불판 알바",d:"뒤집고, 탄 칸을 치워요",ks:["a_burn","helper"]},{n:"반죽 기계",d:"주문을 보고 반죽·속을 넣어요",ks:["a_bat","a_smart","row"]},{n:"집게 알바",d:"다 익은 걸 쟁반에 옮겨요",ks:["a_pick","a_pro"]},
+ {n:"소스·음료 알바",d:"소스·음료·토핑을 넣어요",ks:["a_sauce","a_drink","a_top"]},{n:"떨이 알바",ks:["a_sale"]},{n:"안내 알바",ks:["a_calm"]},{n:"포장·계산 알바",d:"상자에 담고 내줘요",ks:["a_box","a_serve"]}];
+const agOf=k=>AGRP.find(g=>g.ks.includes(k)),agT=k=>AUTO.find(t=>t.k===k)||TOOLS.find(t=>t.k===k),agOwn=g=>g.ks.some(k=>S.own[k]),agOn=g=>g.ks.some(k=>k!=="row"&&on(k));
+const agLv=g=>g.ks.reduce((a,k)=>a+(S.own[k]?k==="row"?1:lvOf(k):0),0),agMax=g=>g.ks.reduce((a,k)=>a+(k==="row"?1:LMAX),0);
+// 다음에 할 것: {t, buy:새로 들이기} 또는 {t, lock:별이 모자람}, 다 했으면 null
+function agNext(g){const L=g.ks.map(agT),nw=L.filter(t=>!S.own[t.k]&&(!t.need||S.own[t.need])),b=nw.find(t=>(t.s||0)<=S.stars);if(b)return{t:b,c:b.c,buy:1};
+ const u=L.filter(t=>t.k!=="row"&&S.own[t.k]&&lvOf(t.k)<LMAX).sort((a,b)=>lvOf(a.k)-lvOf(b.k)||lCost(a)-lCost(b))[0];if(u)return{t:u,c:lCost(u)};
+ const lk=nw.sort((a,b)=>a.s-b.s)[0]||L.find(t=>!S.own[t.k]);return lk?{t:lk,c:lk.c,buy:1,lock:1}:null}
 // 비법 연구: 상점을 다 산 뒤에도 코인을 쓸 곳. 단계마다 값이 1.45배씩 올라요 (최대 9만)
 const REC=[{k:"r_dough",n:"비법 반죽",d:"손님이 내는 코인 +3%",im:"s_r_dough"},{k:"r_sauce",n:"비법 소스",d:"팁 +6%",im:"s_r_sauce"},{k:"r_wait",n:"시원한 대기석",d:"손님이 2% 더 기다려요",im:"s_r_wait"}];
 const RMAX=15,RSTAR=30,rl=k=>S.rec[k]|0,rCost=k=>Math.min(90000,Math.round(3000*Math.pow(1.45,rl(k))/100)*100);
@@ -151,7 +160,7 @@ function cleanS(r){try{if(!r||typeof r!=="object"||!(r.day>=1))return null;
  const s=fresh();s.day=Math.max(1,Math.min(9999,r.day|0));s.coins=Math.max(0,Math.min(1e9,Math.trunc(+r.coins)||0));s.stars=Math.max(0,Math.min(99999,r.stars|0));
  if(r.own&&typeof r.own==="object")for(const k of OWNKEYS)if(has(r.own,k)&&r.own[k]===true)s.own[k]=true;
  if(r.own&&typeof r.own==="object"&&has(r.own,"plate")&&r.own.plate===true)s.own.t30=s.own.t40=true; // 예전 큰 쟁반(36개)은 40개로
- if(r.off&&typeof r.off==="object")for(const t of AUTO)if(has(r.off,t.k)&&r.off[t.k]===true)s.off[t.k]=true;
+ if(r.off&&typeof r.off==="object")for(const t of AUTO)if(has(r.off,t.k)&&r.off[t.k]===true&&agOf(t.k).ks.every(k=>k==="row"||!s.own[k]||r.off[k]===true))s.off[t.k]=true;
  if(r.lv&&typeof r.lv==="object")for(const t of AUTO)if(has(r.lv,t.k)&&s.own[t.k]){const v=Math.max(0,Math.min(LMAX-1,r.lv[t.k]|0));if(v)s.lv[t.k]=v}
  if(r.dex&&typeof r.dex==="object")for(const g of REGS)if(has(r.dex,g.id)){const v=r.dex[g.id]|0;if(v>=0&&v<=3)s.dex[g.id]=v}
  if(r.st&&typeof r.st==="object")for(const k of STK)if(has(r.st,k))s.st[k]=Math.max(0,Math.min(1e9,r.st[k]|0));
@@ -502,9 +511,9 @@ function step(dt){
  const cook=(G.fever?dt*1.3:dt)*(S.own.fire3?1.25:S.own.fire2?1.2:S.own.fire?1.15:1);
  // 집게 알바: 내가 방금(3초 안) 불판을 만졌으면 '완벽'을 뺏지 않게 타기 직전까지 기다리고, 손을 떼면 바로 옮겨요
  G.hand=Math.max(0,(G.hand||0)-dt);const pickAt=G.hand?5.6:on("a_pro")?3.4:4.2;
- for(const [i,h] of G.h.entries()){if(h.s===9&&on("a_burn")){h.t+=dt;if(h.t>.8/spd("a_burn")){tapHole(i);crewGo("a_burn",holeX(i)+.08)}continue}if(!h.s||h.s===9)continue;const t0=h.t,WL=(h.s===1?W1:W2)[1];h.t+=cook;if(t0<=WL&&h.t>WL)hiss();
+ for(const [i,h] of G.h.entries()){if(h.s===9&&(on("a_burn")||boss())){h.t+=dt;if(h.t>(on("a_burn")?.8/spd("a_burn"):3)){tapHole(i);crewGo("a_burn",holeX(i)+.08)}continue}if(!h.s||h.s===9)continue;const t0=h.t,WL=(h.s===1?W1:W2)[1];h.t+=cook;if(t0<=WL&&h.t>WL)hiss();
   if(h.s===1&&h.f&&on("helper")&&h.t>=3.8-.12*lx("helper")){crewGo("helper",holeX(i));h.q=2;h.s=2;h.t=0}
-  if(h.s===2&&on("a_pick")&&h.t>=pickAt&&G.tray.length<cap()){crewGo("a_pick",holeX(i)-.12);const q=h.q+(on("a_pro")||Math.random()<.1*lx("a_pick")?2:1);G.tray.push({f:h.f,q});if(q===4){G.ap=(G.ap||0)+1;mis("perf",1);mis("combo",G.ap,1)}else G.ap=0;h.s=0;h.t=0;h.f=null;drawHole(h);renderTray();continue}
+  if(h.s===2&&on("a_pick")&&h.t>=pickAt&&G.tray.length<cap()){crewGo("a_pick",holeX(i)-.12);const q=h.q+(on("a_pro")||Math.random()<.1*lx("a_pick")?2:1);G.tray.push({f:h.f,q});if(q===4){G.ap=(G.ap||0)+1;G.best=Math.max(G.best,G.ap);mis("perf",1);mis("combo",G.ap,1)}else G.ap=0;h.s=0;h.t=0;h.f=null;drawHole(h);renderTray();continue}
   if(h.s===1&&h.t>W1[2]||h.s===2&&h.t>W2[2]){h.s=9;h.t=0;sfx("burn");if(G.combo){G.combo=0;renderCombo()}}
   drawHole(h)}
  autoRun(dt);autoStaff(dt);bossStep(dt);
@@ -527,11 +536,16 @@ const POURT=.9,ROWT=.45,ROWG=.35; // 반죽 한 칸에 드는 시간(초), 한 �
 function fillWant(){const own=fils(),R=folk(),w={};for(const k of own)w[k]=.2/own.length;for(const r of R)w[S.own[r.fav]?r.fav:"oct"]+=.8/R.length;return w}
 // 반죽 기계: 주문에 모자란 것부터 굽고, 남는 칸에는 여유분을 미리 구워요. 여유분은 쟁반의 일부까지만 채워 주문받은 것이 못 들어가는 일이 없게 해요
 // 주문 보는 기계가 있으면 여유분도 잘 나가는 맛으로, 없으면 골라 둔 속재료로 구워요
+// 지금 구울 주문: 급한 손님부터, 쟁반에 다 담을 수 있는 만큼만. 모든 주문을 조금씩 구우면 쟁반이 가득 차도 아무에게도 못 줘요
+function needNow(){const nd={},L=G.c.filter((c,i)=>c&&!c.leaving&&!(G.box&&G.box.ci===i)).sort((a,b)=>a.pat-b.pat),all={};
+ for(const c of L)for(const k in c.fil)all[k]=(all[k]||0)+c.fil[k];
+ let room=Math.min(cap(),24+6*lx("a_bat"));const have={};for(const b of G.tray)have[b.f]=(have[b.f]||0)+1;for(const k in have)room-=Math.max(0,have[k]-(all[k]||0));
+ L.forEach((c,j)=>{if(j&&c.n>room)return;room-=c.n;for(const k in c.fil)nd[k]=(nd[k]||0)+c.fil[k]});return{nd,all}}
 function pourPlan(){
  const cols=S.own.row?grillCols():1,em=G.h.map((h,i)=>h.s===0?i:-1).filter(i=>i>=0);if(!em.length)return[];
- const nd={},have={};G.c.forEach((c,i)=>{if(c&&!c.leaving&&!(G.box&&G.box.ci===i))for(const k in c.fil)nd[k]=(nd[k]||0)+c.fil[k]});
+ const {nd,all}=needNow(),have={};
  for(const b of G.tray)have[b.f]=(have[b.f]||0)+1;for(const h of G.h)if(h.f&&h.s!==9)have[h.f]=(have[h.f]||0)+1;
- let sp=0;const ex={};for(const k in have){ex[k]=Math.max(0,have[k]-(nd[k]||0));sp+=ex[k]}for(const k in nd)nd[k]=Math.max(0,nd[k]-(have[k]||0));
+ let sp=0;const ex={};for(const k in have){ex[k]=Math.max(0,have[k]-(all[k]||0));sp+=ex[k]}for(const k in nd)nd[k]=Math.max(0,nd[k]-(have[k]||0));
  const rush=Object.values(nd).some(v=>v>0);let go=em.slice(0,1);
  // 한 줄 굽기: 빈 칸이 가장 많은 줄을 한 번에. 급한 주문이 없으면 한 줄이 다 빌 때까지 기다려요
  if(S.own.row){const n={};for(const i of em)(n[i/cols|0]=n[i/cols|0]||[]).push(i);go=Object.values(n).sort((a,b)=>b.length-a.length)[0];if(!rush&&go.length<cols)return[]}
@@ -540,16 +554,19 @@ function pourPlan(){
   if(k)nd[k]--;else{if(sp>=T)break;k=selF;if(sm)for(const f in w)if(w[f]*T-(ex[f]||0)>(w[k]||0)*T-(ex[k]||0))k=f;ex[k]=(ex[k]||0)+1;sp++}
   out.push([i,k])}
  return out}
+// 완벽만 찾는 손님: 완벽한 것이 나올 수 있고 아직 덜 지쳤으면, 덜 익힌 것으로 서둘러 담지 않고 기다려요
+function waitPf(c){return c.r.t==="gour"&&c.pat>.35&&(on("a_pro")||lx("a_pick")>0||G.hand>0)&&Object.keys(c.fil).some(k=>G.tray.filter(b=>b.f===k&&b.q===4).length<c.fil[k])}
 function autoRun(dt){
+ if(boss()&&on("a_bat"))for(const h of G.h)if(h.s===1&&!h.f)h.f=selF; // 직접 굽다가 반죽만 부어 둔 칸도 이어서 구워요
  if(on("a_bat")){G.ab-=dt;if(G.ab<=0){const go=pourPlan(),sv=selF;G.ab=go.length?go.length*(S.own.row?ROWT:POURT)/spd("a_bat"):.2;
   go.forEach(([i,k],n)=>{selF=k;hush=n>0;tapHole(i);hush=true;tapHole(i);if(S.own.row)G.h[i].t=-n*ROWG});hush=false;selF=sv}}
- if(on("a_box")&&!G.box){G.abx-=dt;if(G.abx<=0){G.abx=.8/spd("a_box");let bi=-1;G.c.forEach((c,i)=>{if(c&&!c.leaving&&canFill(c)&&(bi<0||c.pat<G.c[bi].pat))bi=i});if(bi>=0){tapCust(bi);crewGo("a_box",.15,1.1);crewGo("a_top",.27,1.3)}}}
+ if(on("a_box")&&!G.box){G.abx-=dt;if(G.abx<=0){G.abx=.8/spd("a_box");let bi=-1;G.c.forEach((c,i)=>{if(c&&!c.leaving&&canFill(c)&&!waitPf(c)&&(bi<0||c.pat<G.c[bi].pat))bi=i});if(bi>=0){tapCust(bi);crewGo("a_box",.15,1.1);crewGo("a_top",.27,1.3)}}}
  if(on("a_serve")&&G.box&&!pour){const c=G.c[G.box.ci],a=G.box.amt;if(c&&c.top.every(k=>!S.own[k]||a[k]>=70)&&(!c.dr||G.box.dr)){G.asv+=dt;if(G.asv>.8/spd("a_serve")){G.asv=0;crewGo("a_serve",.03,.8);serve();G.spawn=Math.min(G.spawn,3)}}else G.asv=0}}
-// 떨이 알바: 쟁반이 반 넘게 차면 지금 주문에 필요 없는 것을 4개씩 팔아요. 안내 알바: 모두 15% 천천히 지치고, 화난 손님은 한 명씩 달래요
+// 떨이 알바: 쟁반이 반 넘게 차거나 여유분이 넉넉하면 지금 주문에 필요 없는 것을 4개씩 팔아요. 안내 알바: 모두 15% 천천히 지치고, 화난 손님은 한 명씩 달래요
 function autoStaff(dt){
- if(on("a_sale")){G.sl=(G.sl||0)-dt;if(G.sl<=0&&G.tray.length>=cap()*.5){const nd={};G.c.forEach(c=>{if(c&&!c.leaving)for(const k in c.fil)nd[k]=(nd[k]||0)+c.fil[k]});
+ if(on("a_sale")){G.sl=(G.sl||0)-dt;if(G.sl<=0&&G.tray.length>=cap()*.3){const nd={};G.c.forEach(c=>{if(c&&!c.leaving)for(const k in c.fil)nd[k]=(nd[k]||0)+c.fil[k]});
   const ex=[];for(const b of [...G.tray].sort((a,b)=>b.q-a.q)){if(nd[b.f]>0)nd[b.f]--;else ex.push(b)}
-  const out=ex.slice(-4);if(out.length){G.tray=G.tray.filter(b=>!out.includes(b));const v=Math.max(1,Math.round(out.length*2*AR().mult*(1+.25*lx("a_sale"))));S.coins+=RD?Math.ceil(v/2):v;G.earn+=v;G.sl=3;pop($("tray"),`떨이 ${out.length}개 ${CN} +${v}`);sfx("coin");renderTray();renderTop()}}}
+  const out=G.tray.length>=cap()*.5||ex.length>=cap()*.3?ex.slice(-4):[];if(out.length){G.tray=G.tray.filter(b=>!out.includes(b));const v=Math.max(1,Math.round(out.length*2*AR().mult*(1+.25*lx("a_sale"))));S.coins+=RD?Math.ceil(v/2):v;G.earn+=v;G.sl=3;pop($("tray"),`떨이 ${out.length}개 ${CN} +${v}`);sfx("coin");renderTray();renderTop()}}}
  if(on("a_calm")){G.cm=(G.cm||0)-dt;if(G.cm<=0){const c=G.c.filter(c=>c&&!c.leaving&&c.ang&&!c.calm).sort((a,b)=>a.pat-b.pat)[0];
   if(c){c.calm=true;c.ang=false;c.pat=Math.min(1,c.pat+.25+.04*lx("a_calm"));G.cm=5;renderC();if(c.el)pop(c.el,"조금만 기다려 주세요")}}}}
 function autoBox(){const c=G.c[G.box.ci];if(!c)return;
@@ -617,28 +634,34 @@ function renderCh(){const b=$("bCh"),v=S.day>=CHDAY;b.hidden=!v;if(!v)return;con
 $("bCh").onclick=()=>{S.ch=S.ch.d===S.day?{d:0,k:""}:{d:S.day,k:chOffer().k};sfx("tap");save();renderCh()};
 // 다음 목표 한 줄: 별이 되는 것 중 가장 싼 것. 없으면 별이 모자란 것
 function nextBuy(){const L=[...TOOLS,...AUTO].filter(t=>!S.own[t.k]&&(!t.need||S.own[t.need])),ok=L.filter(t=>(t.s||0)<=S.stars).sort((a,b)=>a.c-b.c)[0],lk=L.sort((a,b)=>(a.s||0)-(b.s||0))[0];
- return ok?(S.coins>=ok.c?`지금 '${ok.n}' 살 수 있어요`:`'${ok.n}'까지 <span class="coin"></span> ${ok.c-S.coins}`):lk?`'${lk.n}'까지 ${UI("star")} ${lk.s-S.stars}`:""}
+ const nm=t=>{const g=agOf(t.k);return g?g.n:t.n};
+ return ok?(S.coins>=ok.c?`지금 '${nm(ok)}' ${agOf(ok.k)&&agOwn(agOf(ok.k))?"올릴":"살"} 수 있어요`:`'${nm(ok)}'까지 <span class="coin"></span> ${ok.c-S.coins}`):lk?`'${nm(lk)}'까지 ${UI("star")} ${lk.s-S.stars}`:""}
 const TABS=[["shop","상점"],["deco","꾸미기"],["area","지역"],["dex","도감"],["ach","업적"]];
 function renderTabs(){setHTML($("tabs"), `<span class="have" aria-label="가진 코인"><span class="coin"></span> ${S.coins}</span><span class="have" aria-label="모은 별">${UI("star")} ${S.stars}</span>`+TABS.map(t=>`<button class="tab${t[0]===tab?" on":""}" data-k="${t[0]}">${t[1]}</button>`).join(""));
  $("tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.k;renderTabs();$("tabBody").scrollTop=0});
  $("bPast").classList.toggle("on",tab==="past");const B=$("tabBody");
  const item=(key,n,d,c,ok,act,label,im)=>`<div class="it">${im?PIC(im):""}<div><b>${n}</b>${[].concat(d).filter(Boolean).map(x=>`<small>${x}</small>`).join("")}</div><button data-key="${key}" ${ok?"":"disabled"}>${label||'<span class="coin"></span> '+c}</button></div>`;
- const auT=t=>{const v=lvOf(t.k),mx=v>=LMAX,o=S.off[t.k];return `<div class="it au">${PIC(TPIC(t.k))}<div><b>${t.n} <span class="lv" role="img" aria-label="${v}단계">${"●".repeat(v)}${"○".repeat(LMAX-v)}</span></b><small>${mx?t.d:`▲ ${lTxt(t.k)}`}</small><small>하루 알바비 ${wageOf(t)}</small></div><div class="ab"><button data-lv="${t.k}" ${mx||S.coins<lCost(t)?"disabled":""}${mx?"":` aria-label="${t.n} 레벨업 ${lCost(t)}코인"`}>${mx?"최고 단계":`<i class="up"></i><span class="coin"></span> ${lCost(t)}`}</button><button class="sw${o?"":" on"}" data-key="${t.k}" aria-pressed="${!o}">${o?"꺼짐":"켜짐"}</button></div></div>`};
+ const auG=g=>{const x=agNext(g),ow=agOwn(g),o=agOn(g),v=agLv(g),m=agMax(g),im=[...g.ks].reverse().find(k=>k!=="row"&&S.own[k])||g.ks[0],w=g.ks.reduce((a,k)=>a+(k!=="row"&&S.own[k]?wageOf(agT(k)):0),0);
+  const lb=!x?"최고 단계":x.lock?x.t.need&&!S.own[x.t.need]?"잠김":`${UI("star")} ${x.t.s}`:`${ow?'<i class="up"></i>':""}<span class="coin"></span> ${x.c}`;
+  return `<div class="it au">${PIC(TPIC(im))}<div><b>${g.n}${ow?` <span class="lv n">${v}/${m}</span>`:""}</b><small>${!x?g.d||agT(g.ks[0]).d:!ow?x.t.d:`▲ ${x.buy?x.t.d:lTxt(x.t.k)}`}</small><small>하루 알바비 ${ow?w:x.t.w}</small></div><div class="ab"><button data-g="${g.ks[0]}" ${x?x.buy?`data-key="${x.t.k}"`:`data-lv="${x.t.k}"`:""} ${!x||x.lock||S.coins<x.c?"disabled":""}${x&&!x.lock?` aria-label="${g.n} ${ow?"레벨업":"사기"} ${x.c}코인"`:""}>${lb}</button>${ow?`<button class="sw${o?" on":""}" data-sw="${g.ks[0]}" aria-pressed="${o}">${o?"켜짐":"꺼짐"}</button>`:""}</div></div>`};
  if(tab==="shop"){
-  const lk=t=>(t.s||0)>S.stars,tl=(t,auto)=>item(t.k,t.n,auto?[t.d,`하루 알바비 ${t.w}`]:t.d,t.c,auto&&S.own[t.k]?1:!S.own[t.k]&&!lk(t)&&S.coins>=t.c,0,S.own[t.k]?(auto?(S.off[t.k]?"꺼짐":"켜짐"):"보유"):lk(t)?`${UI("star")} ${t.s}`:0,TPIC(t.k)),
+  const lk=t=>(t.s||0)>S.stars,tl=t=>item(t.k,t.n,t.d,t.c,!S.own[t.k]&&!lk(t)&&S.coins>=t.c,0,S.own[t.k]?"보유":lk(t)?`${UI("star")} ${t.s}`:0,TPIC(t.k)),
    gr=g=>{const k=grpNext(g),v=grpLv(g),m=g.v.length,t=k&&TOOLS.find(x=>x.k===k);return `<div class="it">${PIC(TPIC(g.ks[0]))}<div><b>${g.n} <span class="lv" role="img" aria-label="${v}단계">${"●".repeat(v)}${"○".repeat(m-v)}</span></b><small>${g.p}${t?`<span class="nw">${g.v[v-1]} → ${g.v[v]}</span>`:g.v[v-1]}</small></div><button ${t?`data-key="${k}"`:""} ${!t||lk(t)||S.coins<t.c?"disabled":""}${t?` aria-label="${g.n} 레벨업 ${lk(t)?`별 ${t.s}개 필요`:t.c+"코인"}"`:""}>${!t?"최고 단계":lk(t)?`${UI("star")} ${t.s}`:`<i class="up"></i><span class="coin"></span> ${t.c}`}</button></div>`},
-   ones=TOOLS.filter(t=>!grpOf(t.k)&&(!t.need||S.own[t.need]||S.own[t.k])),buy=ones.filter(t=>!S.own[t.k]),got=ones.filter(t=>S.own[t.k]);
+   ones=TOOLS.filter(t=>!grpOf(t.k)&&!agOf(t.k)&&(!t.need||S.own[t.need]||S.own[t.k])),buy=ones.filter(t=>!S.own[t.k]),got=ones.filter(t=>S.own[t.k]);
   const nb=nextBuy();setHTML(B, `${nb?`<div class="nx">${IC("v_goal")} ${nb}</div>`:""}<div class="sec">도구</div><div class="grid">${[...TGRP].sort((a,b)=>!grpNext(a)-!grpNext(b)).map(gr).join("")}${buy.map(t=>tl(t)).join("")}</div>
-  <div class="sec">자동화 · 코인으로 5단계까지 레벨업 · 켜도 하루 목표는 그대로</div><div class="grid">${AUTO.filter(t=>!t.need||S.own[t.need]||S.own[t.k]).sort((a,b)=>a.s-b.s).map(t=>S.own[t.k]?auT(t):tl(t,1)).join("")}</div>
+  <div class="sec">자동화 · 켜도 하루 목표는 그대로</div><div class="grid">${AGRP.map(auG).join("")}</div>
   <div class="sec">비법 연구 · 단계마다 효과가 쌓여요</div><div class="grid">${REC.map(x=>{const v=rl(x.k),c=rCost(x.k);return item(x.k,x.n,[x.d,`${v}/${RMAX}단계`],c,v<RMAX&&S.stars>=RSTAR&&S.coins>=c,0,v>=RMAX?"완료":S.stars<RSTAR?`${UI("star")} ${RSTAR}`:0,x.im)}).join("")}</div>
   <div class="sec">신메뉴 · 두 맛을 같이 주문한 손님이 15% 더 내요</div><div class="grid">${[...MENUS].sort((x,y)=>(!!S.own[x.k]-!!S.own[y.k])||Math.max(unlDay(x.a),unlDay(x.b))-Math.max(unlDay(y.a),unlDay(y.b))).map(m=>{const o=S.own[m.k],u=S.own[m.a]&&S.own[m.b],c=mnCost();return `<div class="it">${o?PIC(m.k):`<span class="mx">${PIC("f_"+m.a)}${PIC("f_"+m.b)}</span>`}<div><b>${o?m.n:"???"}</b><small>${FIL[m.a].n} + ${FIL[m.b].n}</small></div><button data-key="${m.k}" ${!o&&u&&S.coins>=c?"":"disabled"}>${o?"개발 완료":u?`<span class="coin"></span> ${c}`:Math.max(unlDay(m.a),unlDay(m.b))+"일차"}</button></div>`}).join("")}</div>
   ${got.length?`<div class="sec">산 도구</div><div class="grid">${got.map(t=>tl(t)).join("")}</div>`:""}
   <div class="sec">속재료 · 하루 지날 때마다 열려요</div><div class="grid">${Object.keys(FIL).filter(k=>FIL[k].cost).sort((a,b)=>unlDay(a)-unlDay(b)).map(k=>item(k,FIL[k].n,"새 주문이 생겨요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차","f_"+k)).join("")}</div>
   <div class="sec">음료</div><div class="grid">${Object.keys(DRK).map(k=>item(k,DRK[k].n,"음료 주문이 생겨요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차","k_"+k)).join("")}</div>
   <div class="sec">토핑</div><div class="grid">${Object.keys(TOP).filter(k=>TOP[k].cost).map(k=>item(k,TOP[k].n,"코인을 더 받아요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차","t_"+k)).join("")}</div>`);
-  B.querySelectorAll("button[data-lv]").forEach(b=>b.onclick=()=>{const t=AUTO.find(x=>x.k===b.dataset.lv);if(!t||!S.own[t.k]||lvOf(t.k)>=LMAX)return;const c=lCost(t);if(S.coins<c)return;S.coins-=c;S.lv[t.k]=lvOf(t.k);save();sfx("coin");const y=B.scrollTop;renderTabs();B.scrollTop=y;const e=B.querySelector(`button[data-lv="${t.k}"]`);if(e)pop(e,`${lvOf(t.k)}단계!`)});B.querySelectorAll("button[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key,au=AUTO.find(x=>x.k===k),mn=MENUS.find(m=>m.k===k);
+  B.querySelectorAll("button[data-lv]").forEach(b=>b.onclick=()=>{const t=AUTO.find(x=>x.k===b.dataset.lv);if(!t||!S.own[t.k]||lvOf(t.k)>=LMAX)return;const c=lCost(t);if(S.coins<c)return;S.coins-=c;S.lv[t.k]=lvOf(t.k);save();sfx("coin");const y=B.scrollTop;renderTabs();B.scrollTop=y;agPop(t.k)});
+  const agPop=k=>{const g=agOf(k),e=B.querySelector(`button[data-g="${g.ks[0]}"]`);if(e)pop(e,`${agLv(g)}단계!`)};
+  B.querySelectorAll("button[data-sw]").forEach(b=>b.onclick=()=>{const g=agOf(b.dataset.sw),o=agOn(g);for(const k of g.ks)if(k!=="row"&&S.own[k]){if(o)S.off[k]=true;else delete S.off[k]}save();sfx("tap");const y=B.scrollTop;renderTabs();B.scrollTop=y});
+  B.querySelectorAll("button[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key,au=AUTO.find(x=>x.k===k),mn=MENUS.find(m=>m.k===k);
    if(mn){const c=mnCost();if(S.own[k]||!S.own[mn.a]||!S.own[mn.b]||S.coins<c)return;S.coins-=c;S.own[k]=true;save();sfx("fever");pop(b,`${mn.n}!`);const y=B.scrollTop;renderTabs();B.scrollTop=y;return}
-   if(REC.some(x=>x.k===k)){const c=rCost(k);if(rl(k)>=RMAX||S.stars<RSTAR||S.coins<c)return;S.coins-=c;S.rec[k]=rl(k)+1;save();sfx("coin");pop(b,`${rl(k)}단계!`);const y=B.scrollTop;renderTabs();B.scrollTop=y;return}if(au&&S.own[k]){if(S.off[k])delete S.off[k];else S.off[k]=true;save();renderTabs();return}const t=TOOLS.find(x=>x.k===k)||au;if(t&&(t.s||0)>S.stars)return;const c=t?t.c:FIL[k]?FIL[k].cost:DRK[k]?DRK[k].cost:TOP[k].cost;if(S.own[k]||S.coins<c)return;S.coins-=c;S.own[k]=true;save();const g=grpOf(k),y=B.scrollTop;sfx("coin");if(!g)pop(b,"샀어요!");renderTabs();B.scrollTop=y;if(g){const e=B.querySelector(`button[data-key="${grpNext(g)}"]`);if(e)pop(e,`${grpLv(g)}단계!`)}})}
+   if(REC.some(x=>x.k===k)){const c=rCost(k);if(rl(k)>=RMAX||S.stars<RSTAR||S.coins<c)return;S.coins-=c;S.rec[k]=rl(k)+1;save();sfx("coin");pop(b,`${rl(k)}단계!`);const y=B.scrollTop;renderTabs();B.scrollTop=y;return}const t=TOOLS.find(x=>x.k===k)||au;if(t&&(t.s||0)>S.stars)return;const c=t?t.c:FIL[k]?FIL[k].cost:DRK[k]?DRK[k].cost:TOP[k].cost;if(S.own[k]||S.coins<c)return;const ag=agOf(k),ao=ag&&!agOn(ag)&&agOwn(ag);S.coins-=c;S.own[k]=true;if(ao&&k!=="row")S.off[k]=true;save();const g=grpOf(k),y=B.scrollTop;sfx("coin");if(!g&&!ag)pop(b,"샀어요!");renderTabs();B.scrollTop=y;if(ag)agPop(k);if(g){const e=B.querySelector(`button[data-key="${grpNext(g)}"]`);if(e)pop(e,`${grpLv(g)}단계!`)}})}
  if(tab==="deco"){
   const aw=a=>item("aw_"+a.k,a.n,"",a.cost,S.own["aw_"+a.k]?S.awn!==a.k:S.coins>=a.cost,0,S.awn===a.k?"사용 중":S.own["aw_"+a.k]?"쓰기":0,"w_"+a.k),
    de=d=>item("de_"+d.k,d.n,d.g?`${AREAS.find(a=>a.k===d.a).n} 단골 이야기 ${REGS.filter(x=>x.a===d.a&&(S.fr[x.id]|0)>=FR[1]).length}/5`:"가게에 놓여요",d.cost,!d.g&&!S.own["de_"+d.k]&&S.coins>=d.cost,0,S.own["de_"+d.k]?"보유":d.g?"선물":0,"d_"+d.k);

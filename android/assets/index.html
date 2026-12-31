@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#14162c">
 <meta name="color-scheme" content="only light">
-<meta name="app-version" content="1.2.46">
+<meta name="app-version" content="1.2.47">
 <title>타코톡톡</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/g7.webp">
@@ -237,6 +237,15 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 #awn #stage.nm{font-size:13.5px;color:#fff4dc;background:linear-gradient(#9a6233,#7a4a24);border:2px solid var(--ink);border-radius:7px;padding:1px 8px;margin-top:-1px;text-shadow:0 1px 1px rgba(0,0,0,.5)}
 #ovNm{z-index:12}#ovNm .nmr{display:flex;gap:8px;justify-content:center;margin:8px 0}#nmI{flex:1;min-width:0;max-width:260px;font:inherit;font-weight:800;font-size:17px;text-align:center;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px;user-select:text;-webkit-user-select:text}#ovNm .btn{margin:0;min-height:44px}#ovNm .card{width:min(420px,94vw)}
 
+/* 가게 동물·불판 모양·쟁반·꾸미기 나누기 */
+#pet{position:absolute;z-index:3;right:calc(max(38px,15vh) + 14px);bottom:1px;height:max(32px,12.5vh);cursor:pointer;touch-action:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}#pet[hidden]{display:none}#app.pet #decd{right:calc(max(56px,17vh) + max(34px,13vh))}
+@media (max-height:380px){#pet{height:10.5vh;right:calc(11.5vh + 10px)}}
+#grill{isolation:isolate}#grill.fr{gap:0}#grill.fr .hole{margin:var(--fm)}.hole .fr{position:absolute;z-index:-1;inset:calc(var(--fm)*-1);width:calc(100% + var(--fm)*2);height:calc(100% + var(--fm)*2);max-width:none}
+#app[data-tra=bam] #tray{border-image-source:url(img/ty_bam.webp);border-image-slice:19 19 19 19 fill}#app[data-tra=marb] #tray{border-image-source:url(img/ty_marb.webp);border-image-slice:19 19 19 19 fill}#app[data-tra=saku] #tray{border-image-source:url(img/ty_saku.webp);border-image-slice:19 19 19 19 fill}#app[data-tra=black] #tray{border-image-source:url(img/ty_black.webp);border-image-slice:19 19 19 19 fill}
+#app[data-tra=marb] #trayN,#app[data-tra=saku] #trayN{color:var(--ink)}
+#app[data-tra=bam] #ctr{filter:hue-rotate(38deg) brightness(1.15)}#app[data-tra=marb] #ctr{filter:grayscale(.92) brightness(1.7)}#app[data-tra=saku] #ctr{filter:hue-rotate(-38deg) brightness(1.55)}#app[data-tra=black] #ctr{filter:grayscale(.7) brightness(.5)}
+.dgs{display:flex;gap:6px;position:sticky;top:0;z-index:2;background:#fff8ec;padding:2px 0 4px}.dgs button{flex:1;min-height:36px;border:2px solid var(--ink);border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-weight:800;font-size:13px;cursor:pointer}.dgs button.on{background:var(--y)}
+
 /* 재료가 많아지면 칸을 촘촘하게 */
 #fils.many .chip{flex:1 1 0;min-width:0;flex-direction:column;gap:0;font-size:10px;padding:2px 1px;max-width:58px}#fils.many{gap:3px}
 #drk.many .dk{min-width:0;font-size:10.5px;padding:3px 5px}
@@ -312,7 +321,7 @@ body:not(:has(.ov.show)) #ver,body:has(#ovEnd.show) #ver,body:has(#ovDex.show) #
  <div id="main">
   <div id="left"><div id="grillWrap"><div id="grill"></div><button type="button" id="octo" aria-label="문어 잡기" hidden><img src="img/n_octo.webp" alt=""></button></div><div id="fils"></div><div id="drk"></div></div>
   <div id="side">
-      <div id="scene"><div id="awn"><span id="stage">노점</span></div><div id="decs" aria-hidden="true"></div><div id="gar" aria-hidden="true"></div><div id="fx" aria-hidden="true"></div><div id="custs"></div><div id="ctr"></div><div id="decd" aria-hidden="true"></div><div id="bossW"><img id="boss" src="img/su_base.webp" alt=""><b id="bossT"></b></div></div>
+      <div id="scene"><div id="awn"><span id="stage">노점</span></div><div id="decs" aria-hidden="true"></div><div id="gar" aria-hidden="true"></div><div id="fx" aria-hidden="true"></div><div id="custs"></div><div id="ctr"></div><div id="decd" aria-hidden="true"></div><img id="pet" alt="" hidden><div id="bossW"><img id="boss" src="img/su_base.webp" alt=""><b id="bossT"></b></div></div>
    <div id="bottom">
     <div id="trayBox"><div id="tray"><span id="trayN">0</span><button id="delB" type="button" aria-label="버리기" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div></div>
     <div id="pack">
@@ -349,7 +358,7 @@ body:not(:has(.ov.show)) #ver,body:has(#ovEnd.show) #ver,body:has(#ovDex.show) #
 </div></div>
 <div class="ov" id="ovDex"><div class="card"><h2>단골 도감</h2><div id="dexBody"></div><button class="btn" id="bDexX">닫기</button></div></div>
 
-<script src="config.js?v=1.2.46"></script>
-<script src="app-info.js?v=1.2.46"></script>
-<script src="game.js?v=1.2.46"></script>
+<script src="config.js?v=1.2.47"></script>
+<script src="app-info.js?v=1.2.47"></script>
+<script src="game.js?v=1.2.47"></script>
 </body></html>

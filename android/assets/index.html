@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#14162c">
 <meta name="color-scheme" content="only light">
-<meta name="app-version" content="1.2.35">
+<meta name="app-version" content="1.2.36">
 <title>타코톡톡</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/g7.webp">
@@ -124,7 +124,7 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 .dex.lock{opacity:.4}
 .dex .f{height:44px;display:grid;place-items:center;font-size:22px}.dex .f img{height:44px}.dex b{display:block;font-size:12px}
 .pop{position:fixed;font-weight:900;font-size:15px;pointer-events:none;color:#ffd23c;text-shadow:-1.5px 0 var(--ink),1.5px 0 var(--ink),0 -1.5px var(--ink),0 1.5px var(--ink);transition:transform .8s,opacity .8s;z-index:12;white-space:nowrap}
-.coin{display:inline-block;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff3a0,#e0a800);border:1.5px solid #8a5a00;vertical-align:-2px}
+.coin{display:inline-block;width:1.25em;height:1.25em;background:url(img/coin.webp) center/contain no-repeat;vertical-align:-.25em}
 #banner{position:fixed;left:50%;top:50px;transform:translateX(-50%);background:var(--y);border:3px solid var(--ink);border-radius:12px;padding:3px 14px;font-weight:900;display:none;z-index:6;width:max-content;box-sizing:border-box;text-align:center;line-height:1.25;word-break:keep-all}
 .stars{font-size:26px;letter-spacing:4px;margin:2px 0}
 #drk{display:flex;gap:4px;justify-content:center}
@@ -329,7 +329,7 @@ body:not(:has(.ov.show)) #ver,body:has(#ovEnd.show) #ver,body:has(#ovDex.show) #
 </div></div>
 <div class="ov" id="ovDex"><div class="card"><h2>단골 도감</h2><div id="dexBody"></div><button class="btn" id="bDexX">닫기</button></div></div>
 
-<script src="config.js?v=1.2.35"></script>
-<script src="app-info.js?v=1.2.35"></script>
-<script src="game.js?v=1.2.35"></script>
+<script src="config.js?v=1.2.36"></script>
+<script src="app-info.js?v=1.2.36"></script>
+<script src="game.js?v=1.2.36"></script>
 </body></html>

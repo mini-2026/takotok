@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#14162c">
 <meta name="color-scheme" content="only light">
-<meta name="app-version" content="1.2.52">
+<meta name="app-version" content="1.2.53">
 <title>타코톡톡</title>
 <link rel="preload" href="fonts/noto-400.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/noto-700.woff" as="font" type="font/woff" crossorigin>
@@ -30,7 +30,7 @@ html,body{height:100%;background:#1d2140;font-family:NotoKR,GameSym,GameEmoji,sy
 .pill{background:#2c2f55;border:1px solid #c9a66b;border-radius:6px;padding:3px 9px;font-weight:800;font-size:13px;white-space:nowrap;color:#fff4dc}
 .bar{height:10px;border:1px solid #c9a66b;border-radius:5px;background:#2c2f55;overflow:hidden}
 .bar i{display:block;height:100%}
-#timebar{flex:1}#timebar i{background:#ffb347}
+#timebar{flex:1;min-width:40px}#top #combo{flex:none}#timebar i{background:#ffb347}
 #goal{width:90px;flex:0 1 90px;min-width:36px}#top .pill{flex:none}#goal i{background:#7be36b;width:0}
 .cust.angry .bubble{box-shadow:0 0 0 3px #e5533d}.cust.angry .pat i{background:#e5533d}.cust.crit .bubble{background:#ffe0e8}.cust.crit .bubble::after{border-top-color:#ffe0e8}
 .mis{font-size:12px;text-align:left;margin:4px auto;display:inline-block}.mis p{margin:1px 0}.mis small{opacity:.7}
@@ -298,7 +298,7 @@ html,body{height:100%;background:#1d2140;font-family:NotoKR,GameSym,GameEmoji,sy
 .ec .grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
 /* 마감 창 정리 12/27: 결과는 표처럼, 버튼은 나란히(버전 표시와 안 겹치게), 상점 칸은 줄 맞춤 */
 .eb{display:flex;gap:8px;width:100%;flex:none;margin:6px 0 max(0px,calc(25px - 3vh))}.ec .eb .btn{flex:1;margin:0;min-width:0;min-height:44px;padding:6px 4px;white-space:nowrap}#bPast.on{background:#ffe9a8}
-.eg{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#ffe9a8;border-radius:10px;padding:5px 10px;margin:5px 0;font-size:13px;white-space:nowrap}.eg b{font-size:15px}.eg small{font-weight:700;opacity:.75;font-size:12px}
+.eg{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#ffe9a8;border-radius:10px;padding:5px 10px;margin:5px 0;font-size:13px;white-space:nowrap}@media (max-width:680px){#ovEnd .eg,.eg{gap:3px;padding:3px 6px!important;font-size:11px!important}.eg b{font-size:12px!important;letter-spacing:-.3px}.eg small{font-size:9.5px!important}}.eg b{font-size:15px}.eg small{font-weight:700;opacity:.75;font-size:12px}
 .es{display:grid;grid-template-columns:1fr 1fr;gap:4px}.ec .es p{display:flex;justify-content:space-between;gap:4px;margin:0;padding:4px 8px;border-radius:8px;background:rgba(74,44,23,.07);font-size:12px;white-space:nowrap}.es span{opacity:.8}
 /* 주문 말풍선: 모두 아이콘으로. game.js fitB가 l1→l2→l3로 줄여서 글자·아이콘이 말풍선·천막 밖으로 안 나가게 해요 */
 .bubble .nm,.bubble .say{display:block;overflow:visible;-webkit-line-clamp:none;letter-spacing:-.3px}
@@ -375,7 +375,7 @@ body:not(:has(.ov.show)) #ver,body:has(#ovEnd.show) #ver,body:has(#ovDex.show) #
 </div></div>
 <div class="ov" id="ovDex"><div class="card"><h2>단골 도감</h2><div id="dexBody"></div><button class="btn" id="bDexX">닫기</button></div></div>
 
-<script src="config.js?v=1.2.52"></script>
-<script src="app-info.js?v=1.2.52"></script>
-<script src="game.js?v=1.2.52"></script>
+<script src="config.js?v=1.2.53"></script>
+<script src="app-info.js?v=1.2.53"></script>
+<script src="game.js?v=1.2.53"></script>
 </body></html>

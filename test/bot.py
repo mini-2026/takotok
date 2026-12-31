@@ -74,7 +74,7 @@ function bot(k){
  const spend=t=>{busy=t*(1+Math.abs(N())*.25)};
  const plan=(h,W)=>{let p=tg.get(h);if(!p||p.s!==h.s||h.t<p.t){p={s:h.s,at:br()<k.early?W[0]-.35:W[0]+.1+Math.abs(N())*k.late,t:0};tg.set(h,p)}p.t=h.t;return p.at};
  const tap=i=>{spend(Math.abs(i-lastI)===1?k.swp:k.act);lastI=i;G.hand=3;tapHole(i)};
- let ocT=0;return dt=>{
+ const want=new WeakMap();let ocT=0;return dt=>{
   busy-=dt;
   if(pour){if(pour.v>=pour.aim)endPour();return}
   if(busy>0||!G)return;
@@ -96,6 +96,8 @@ function bot(k){
    if(c.dr&&!box.dr&&!box.nod){if(br()<k.miss){box.nod=1;return}
     pour={k:c.dr,v:0,el:document.querySelector(`.dk[data-d="${c.dr}"]`),id:1,aim:Math.min(108,72+N()*k.dr)};return}
    if(!on("a_serve")||c.pat<.3){spend(k.act);serve()}return}
+  // 신메뉴: 익기 전에 두 번째 속재료 넣기
+  {const i=H.findIndex(h=>h.s===1&&h.f&&want.has(h)&&h.f===MN[want.get(h)].a);if(i>=0){if(H[i].t<W1[0]-.2){selF=MN[want.get(H[i])].b;spend(k.act*.5);tap(i)}want.delete(H[i]);return}}
   // 3) 다 모인 손님 담기 — 급한 손님부터
   const can=G.c.map((c,i)=>[c,i]).filter(([c])=>c&&!c.leaving&&canFill(c)).sort((a,b)=>a[0].pat-b[0].pat);
   if(can.length){spend(k.act);tapCust(can[0][1]);return}
@@ -103,10 +105,10 @@ function bot(k){
   // 4) 반죽만 있는 칸에 속 넣기, 빈 칸에 반죽 — 모자란 속부터, 남으면 문어를 조금 미리
   const need={};G.c.forEach(c=>{if(c&&!c.leaving)for(const f in c.fil)need[f]=(need[f]||0)+c.fil[f]});
   if(G.t>9)need.oct=(need.oct||0)+4;
-  G.tray.forEach(b=>{if(need[b.f])need[b.f]--});H.forEach(h=>{if(h.f&&h.s<9&&need[h.f])need[h.f]--});
+  G.tray.forEach(b=>{if(need[b.f])need[b.f]--});H.forEach(h=>{const f=h.s===1&&want.get(h)||h.f;if(f&&h.s<9&&need[f])need[f]--});
   let bk=null;for(const f in need)if(need[f]>0&&S.own[f]&&(!bk||need[f]>need[bk]))bk=f;
   const live=H.filter(h=>h.s===1||h.s===2).length;
-  const raw=H.findIndex(h=>h.s===1&&!h.f);if(raw>=0){selF=bk||"oct";tap(raw);return}
+  const raw=H.findIndex(h=>h.s===1&&!h.f);if(raw>=0){const mn=bk&&typeof MN!=="undefined"&&MN[bk];selF=mn?mn.a:bk||"oct";want.delete(H[raw]);if(mn)want.set(H[raw],bk);tap(raw);return}
   const burnt=H.findIndex(h=>h.s===9);if(burnt>=0&&!on("a_burn")){tap(burnt);return}
   if(bk&&live<k.heat&&G.t>7){const e=H.findIndex(h=>h.s===0);if(e>=0){selF=bk;tap(e);return}}
  }

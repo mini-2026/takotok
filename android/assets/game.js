@@ -13,7 +13,7 @@ function setHTML(el,h){if(!el)return;el.replaceChildren(...(Array.isArray(h)?h.m
 const VIPO=2; // 오사카 VIP 팁 배수: 다른 지역(3배)과 같으면 오사카만 너무 많이 벌어요
 const KEY="tako_save",BKEY="tako_save_bak",HKEY="tako_help",DAY_LEN=90;
 const FIL={oct:{n:"문어",c:"#b0507a",cost:0},chz:{n:"치즈",c:"#ffd84a",cost:150},shr:{n:"새우",c:"#ff8a65",cost:300},rice:{n:"떡",c:"#ffffff",cost:300},hot:{n:"불닭",c:"#e53935",cost:500},saus:{n:"소시지",c:"#a0522d",cost:500},negi:{n:"대파",c:"#5fbf4a",cost:500},choco:{n:"초코",c:"#3b2218",cost:500}};
-const TOP={sauce:{n:"소스",c:"#5a2f12",m:"line",w:5,cost:0},mayo:{n:"마요",c:"#fffbe8",m:"line",w:2.5,cost:100},katsuo:{n:"가쓰오",c:"#e8a58c",m:"flake",cost:250,need:"mayo"},aonori:{n:"파래",c:"#3d8b37",m:"dot",cost:400,need:"katsuo"},wasabi:{n:"와사비",c:"#a5cf4a",m:"line",w:2.5,cost:400,need:"aonori"},pche:{n:"치즈가루",c:"#ffd84a",m:"dot",cost:400,need:"wasabi"}};
+const TOP={sauce:{n:"소스",c:"#5a2f12",m:"line",w:5,cost:0},mayo:{n:"마요",c:"#fffbe8",m:"line",w:2.5,cost:100},katsuo:{n:"가쓰오",c:"#e8a58c",m:"flake",cost:250,need:"mayo"},aonori:{n:"파래",c:"#3d8b37",m:"dot",cost:400,need:"katsuo"},wasabi:{n:"와사비",c:"#a5cf4a",m:"line",w:2.5,cost:400,need:"aonori"}};
 const DRK={ramune:{n:"라무네",e:"🥤",cost:300},tea:{n:"녹차",e:"🍵",cost:500},cola:{n:"콜라",e:"",cost:500},milk:{n:"딸기우유",e:"",cost:500}};
 const TOOLS=[
  {k:"h9",n:"불판 넓히기",d:"9칸",c:300},{k:"h12",n:"불판 넓히기 II",d:"12칸",c:800,need:"h9"},
@@ -80,9 +80,11 @@ const NMMAX=8,cleanNm=v=>typeof v==="string"?Array.from(v.replace(/[\u0000-\u001
 const NMS=["문어네 포차","톡톡 타코","달빛 포차","빨판 식당","동글동글","타코 연구소","뜨끈한 골목","여덟 다리","노릇노릇","한입에 쏙"];
 // 지역 세트: 천막 + 장식 + 단골 선물을 다 모으면 그 지역에서 코인 +5%, 가게에 전구 줄이 걸려요
 const SETB=.05,setHas=a=>[...AWN.filter(x=>x.a===a).map(x=>"aw_"+x.k),...DECO.filter(x=>x.a===a).map(x=>"de_"+x.k)].filter(k=>S.own[k]).length,setOn=a=>setHas(a)===3;
-// 신메뉴: 두 맛을 같이 주문한 손님이 더 내요
+// 신메뉴: 한 알에 속재료 2가지를 넣어요. 알의 속(f)에는 메뉴 이름(mn_…)이 들어가고, 신메뉴 알만큼 값을 더 받아요
 const MENUS=[["oct","chz","치즈문어"],["oct","shr","바다 한 접시"],["oct","rice","쫀득문어"],["oct","hot","매콤문어"],["chz","shr","치즈새우"],["chz","rice","치즈떡"],["chz","hot","치즈불닭"],["shr","rice","새우떡"],["shr","hot","불새우"],["rice","hot","불떡"],["oct","negi","파송송문어"],["chz","saus","치즈소시지"],["saus","negi","파소시지"],["shr","negi","파새우"],["hot","saus","불소시지"],["chz","negi","파치즈"],["rice","choco","초코떡"],["chz","choco","초코치즈"]].map(m=>({k:"mn_"+m[0]+"_"+m[1],a:m[0],b:m[1],n:m[2]}));
-const MENUB=.15,mnOf=f=>MENUS.find(m=>S.own[m.k]&&f[m.a]&&f[m.b]);
+const MENUB=.4,MN=Object.fromEntries(MENUS.map(m=>[m.k,m])),mixOf=(x,y)=>MENUS.find(m=>S.own[m.k]&&(m.a===x&&m.b===y||m.a===y&&m.b===x)),
+ // 속 하나의 이름·재료 목록·쟁반 점 색
+ fN=k=>has(MN,k)?MN[k].n:FIL[k].n,fP=k=>has(MN,k)?[MN[k].a,MN[k].b]:[k],fC=k=>{const p=fP(k);return p[1]?`linear-gradient(90deg,${FIL[p[0]].c} 50%,${FIL[p[1]].c} 50%)`:FIL[p[0]].c};
 // 오늘의 도전: 마감 화면에서 고르면 다음 장사에 조건이 붙고, 별 3개를 받으면 그날 번 코인을 한 번 더 받아요
 const CHDAY=5,CHA=[{k:"g9",n:"불판 9칸만",ok:()=>S.own.h12},{k:"fast",n:"손님이 두 배 급해요",ok:()=>!allAuto()},{k:"nofev",n:"피버 없이",ok:()=>allAuto()},{k:"tray",n:"쟁반에 15개까지만",ok:()=>true}];
 const chNow=()=>!RD&&S.ch.d===S.day?S.ch.k:"",chOffer=()=>{const L=CHA.filter(c=>c.ok());return L[S.day%L.length]};
@@ -115,7 +117,7 @@ const UNL=[[2,"mayo"],[3,"chz"],[4,"ramune"],[5,"ar_school"],[6,"rice"],[7,"kats
  // 신메뉴: 두 맛이 다 열린 뒤에 하나씩
  [7,"mn_oct_chz"],[8,"mn_oct_rice"],[11,"mn_chz_rice"],[13,"mn_oct_shr"],[15,"mn_chz_shr"],[17,"mn_oct_hot"],[19,"mn_shr_rice"],[21,"mn_chz_hot"],[23,"mn_shr_hot"],[25,"mn_rice_hot"],
  // 12일차 뒤에도 새 재료가 계속 열려요
- [14,"saus"],[16,"cola"],[18,"wasabi"],[20,"negi"],[22,"milk"],[25,"pche"],[28,"choco"],
+ [14,"saus"],[16,"cola"],[18,"wasabi"],[20,"negi"],[22,"milk"],[28,"choco"],
  [24,"mn_chz_saus"],[26,"mn_oct_negi"],[27,"mn_hot_saus"],[29,"mn_shr_negi"],[30,"mn_chz_negi"],[31,"mn_saus_negi"],[32,"mn_rice_choco"],[33,"mn_chz_choco"]].sort((a,b)=>a[0]-b[0]),isBusy=k=>TOOLS.some(t=>t.k===k)&&UNL.some(u=>u[1]===k);
 const unlDay=k=>{const u=UNL.find(x=>x[1]===k);return u?u[0]:1};
 const AREAS=[
@@ -212,7 +214,7 @@ function cleanS(r){try{if(!r||typeof r!=="object"||!(r.day>=1))return null;
 function backup(){try{if(loadK(KEY))localStorage.setItem(BKEY,localStorage.getItem(KEY))}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));if(window.saveOk)saveOk()}catch(e){if(window.saveFail)saveFail()}}
 function grantUnl(mv){const nw=[];for(const [d,k] of UNL)if(d<=S.day&&!S.own[k]){S.own[k]=true;nw.push(k);if(mv&&k.startsWith("ar_"))S.area=k.slice(3)}return nw}
-const unlName=k=>{if(k.startsWith("ar_"))return IC("w_red")+" "+AREAS.find(a=>"ar_"+a.k===k).n;if(isBusy(k)){const g=grpOf(k);return `${g.n} <small>(${g.p}${g.v[g.ks.indexOf(k)+1]})</small>`}const mn=MENUS.find(m=>m.k===k);if(mn)return `${IC(k)} ${mn.n}`;return (FIL[k]||TOP[k]||DRK[k]).n};
+const unlName=k=>{if(k.startsWith("ar_"))return IC("w_red")+" "+AREAS.find(a=>"ar_"+a.k===k).n;if(isBusy(k)){const g=grpOf(k);return `${g.n} <small>(${g.p}${g.v[g.ks.indexOf(k)+1]})</small>`}const mn=MENUS.find(m=>m.k===k);if(mn)return `${IC(k)} ${mn.n} <small>(${FIL[mn.a].n}+${FIL[mn.b].n})</small>`;return (FIL[k]||TOP[k]||DRK[k]).n};
 const nextUnl=()=>{const n=UNL.find(x=>x[0]>S.day);return n&&{d:n[0],ks:UNL.filter(x=>x[0]===n[0]).map(x=>x[1])}};
 const AR=()=>AREAS.find(a=>a.k===S.area);
 const cap=()=>chNow()==="tray"?15:S.own.t50?50:S.own.t40?40:S.own.t30?30:24;
@@ -265,7 +267,7 @@ function saveRun(){runT=0;if(!G||G.tut||G.t<=0)return;const g={rush:G.rush};for(
 // 읽을 때는 허용한 값만 받아들이고, 하나라도 이상하면 그날 처음부터 시작해요
 function loadRun(){let o;try{o=JSON.parse(localStorage.getItem(RKEY));if(!o||typeof o!=="object"||typeof o.b!=="string"||o.b!==localStorage.getItem(KEY))return false}catch(e){return false}
  const pS=S,pR=RD,num=(v,a,b)=>{if(typeof v!=="number"||!(v>=a&&v<=b))throw 0;return v},int=(v,a,b)=>{if(!Number.isInteger(num(v,a,b)))throw 0;return v},
-  who=id=>{const r=id==="crit"?CRIT:REGS.find(x=>x.id===id)||NREG.find(x=>x.id===id);if(!r)throw 0;return r},fil=k=>{if(typeof k!=="string"||!has(FIL,k)||!S.own[k])throw 0;return k},arr=(a,n)=>{if(!Array.isArray(a)||a.length>n)throw 0;return a};
+  who=id=>{const r=id==="crit"?CRIT:REGS.find(x=>x.id===id)||NREG.find(x=>x.id===id);if(!r)throw 0;return r},fil=k=>{if(typeof k!=="string"||!has(FIL,k)&&!has(MN,k)||!S.own[k])throw 0;return k},arr=(a,n)=>{if(!Array.isArray(a)||a.length>n)throw 0;return a};
  try{const s=cleanS(o.s),g=o.g,n={};if(!s||!g||typeof g!=="object")throw 0;S=s;RD=int(o.rd,0,s.day-1);
   for(const k of RN)n[k]=num(g[k],k==="t"?.01:-99,k==="t"?DAY_LEN:1e9);for(const k of RO)n[k]=g[k]==null?0:num(g[k],0,1e9);n.rush=g.rush===true;
   if(arr(g.h,20).length!==holes()||arr(g.c,6).length!==seats())throw 0;
@@ -304,7 +306,7 @@ function buildGrill(){
  const avH=innerHeight-42-34-50-rows*7-(drinks().length?34:0)-(fils().length>5?6:0),avW=innerWidth*0.46-22-cols*7;
  const h0=Math.max(innerHeight<330?33:38,Math.min(avH/rows,avW/cols,92)),fr=S.gri!=="iron",hs=fr?h0-7/rows:h0,sz=fr?(hs+7)*GRZ[S.gri]:hs;
  g.style.setProperty("--hs",sz+"px");g.style.setProperty("--fm",(hs+7-sz)/2+"px");g.classList.toggle("fr",fr);
- G.h.forEach((h,i)=>{const d=document.createElement("div");d.className="hole";d.dataset.i=i;setHTML(d, '<div class="ring"></div><img class="fi" alt="" hidden>'+(fr?`<img class="fr" src="img/gr_${S.gri}.webp" alt="">`:""));g.appendChild(d);h.el=d;drawHole(h)});if(G.oc)octoAt();
+ G.h.forEach((h,i)=>{const d=document.createElement("div");d.className="hole";d.dataset.i=i;setHTML(d, '<div class="ring"></div><img class="fi" alt="" hidden><img class="fi f2" alt="" hidden>'+(fr?`<img class="fr" src="img/gr_${S.gri}.webp" alt="">`:""));g.appendChild(d);h.el=d;drawHole(h)});if(G.oc)octoAt();
 }
 function buildFils(){const b=$("fils");b.classList.toggle("many",fils().length>5);setHTML(b, fils().map(k=>`<div class="chip${k===selF?" on":""}" data-f="${k}"><img class="ico" src="img/f_${k}.webp" alt="">${FIL[k].n}</div>`).join(""));
  b.querySelectorAll(".chip").forEach(c=>c.addEventListener("pointerdown",()=>{selF=c.dataset.f;setDel(false);buildFils()}))}
@@ -347,7 +349,9 @@ function tapHole(i){
  const h=G.h[i],el=h.el;
  if(h.s===0){h.s=1;h.t=0;h.q=0;h.f=null;sfx("tap")}
  else if(h.s===1){
+  const mx=h.f&&h.f!==selF&&!has(MN,h.f)&&h.t<W1[0]?mixOf(h.f,selF):null;
   if(!h.f){h.f=selF;sfx("tap")}
+  else if(mx){h.f=mx.k;sfx("tap");pop(el,mx.n)}
   else{if(h.t<1.5){yet(el);return}h.q=h.t>=W1[0]?2:1;h.s=2;h.t=0;sfx("flip")}}
  else if(h.s===2){
   if(h.t<1.2){yet(el);return}
@@ -362,9 +366,9 @@ function tapHole(i){
 }
 function drawHole(h){
  const el=h.el;el.className="hole"+(h.s?" s"+h.s:"");
- let g="g0";if(h.s===1)g=h.f==="oct"?"g2":"g1";else if(h.s===2)g=h.t<.35?"g3":h.t>=W2[0]?"g5":"g4";else if(h.s===9)g="g6";
+ let g="g0";if(h.s===1)g=h.f&&fP(h.f).includes("oct")?"g2":"g1";else if(h.s===2)g=h.t<.35?"g3":h.t>=W2[0]?"g5":"g4";else if(h.s===9)g="g6";
  if(el._g!==g){el._g=g;el.style.backgroundImage=`url(img/${g}.webp)`}
- const fi=el.querySelector(".fi"),show=h.s===1&&h.f&&h.f!=="oct";fi.hidden=!show;if(show&&fi._f!==h.f){fi._f=h.f;fi.src=`img/f_${h.f}.webp`}
+ const L=h.s===1&&h.f?fP(h.f).filter(k=>k!=="oct"):[];el.querySelectorAll(".fi").forEach((fi,j)=>{const k=L[j];fi.hidden=!k;if(k&&fi._f!==k){fi._f=k;fi.src=`img/f_${k}.webp`}});
  let p=0;const W=h.s===1?W1:W2;
  if(h.s===1&&!h.f&&h.t>1)el.classList.add("need");
  if(h.s===1||h.s===2){p=Math.min(100,h.t/W[1]*100);if(h.s===1&&!h.f){}else if(h.t>=W[0]&&h.t<=W[1])el.classList.add("ready");if(h.t>W[1])el.classList.add("late")}
@@ -377,8 +381,10 @@ function newCust(){
  const counts=S.own.box8?[4,6,8]:[4,6],own=fils();
  const n=r.t==="kid"?4:r.t==="vip"?counts[counts.length-1]:counts[Math.random()*counts.length|0];
  const fav=S.own[r.fav]?r.fav:"oct",fil={};
- const other=own.filter(k=>k!==fav);
- if(other.length&&Math.random()<.45+.25*heat()&&r.t!=="kid"){const o=other[Math.random()*other.length|0],m=2*(1+(Math.random()*(n/2-1)|0));fil[fav]=n-m;fil[o]=m}else fil[fav]=n;
+ const other=own.filter(k=>k!==fav),mk=MENUS.filter(m=>S.own[m.k]);
+ // 신메뉴 주문: 모두 신메뉴이거나, 좋아하는 맛과 섞어서
+ if(mk.length&&r.t!=="kid"&&Math.random()<.4){const L=mk.filter(m=>m.a===fav||m.b===fav),P=L.length&&Math.random()<.6?L:mk,m=P[Math.random()*P.length|0],q=Math.random()<.5?n:2*(1+(Math.random()*(n/2-1)|0));fil[m.k]=q;if(q<n)fil[fav]=n-q}
+ else if(other.length&&Math.random()<.45+.25*heat()&&r.t!=="kid"){const o=other[Math.random()*other.length|0],m=2*(1+(Math.random()*(n/2-1)|0));fil[fav]=n-m;fil[o]=m}else fil[fav]=n;
  // 토핑은 한 주문에 3가지까지
  const ex=extras().map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const top=["sauce",...(r.t==="kid"?[]:r.t==="gour"?ex:ex.filter(()=>Math.random()<.5)).slice(0,3)];
  const strict=(chNow()==="fast"?.5:1)*(S.area==="osaka"?.8:D()<10?1.2:1)*(1-.45*heat()),deco=1+decoN()*.03+(S.own.chair3?.25:S.own.chair2?.2:S.own.chair?.15:0)+rl("r_wait")*.02;
@@ -407,7 +413,7 @@ function renderC(){
   if(c.leaving){d.className="cust leave";setHTML(d, c.html||"");put();c.el=d;return}
   d.className="cust "+c.r.t+(c.r===CRIT?" crit":"")+(c.ang?" angry":"")+(c.anim?" enter":"")+(c.fg?" fg":"")+(G.box&&G.box.ci===i?" box":canFill(c)?" can":"");
   const talk=G.t>c.born-3;
-  setHTML(d, `<div class="bubble">${crowd?"":talk?`<div class="say">${c.r.say}</div>`:`<div class="nm">${c.r.t!=="n"?`<span class="badge">${UI(c.r.t)}</span> `:""}${c.r.n}</div>`}<div class="ord">${Object.keys(c.fil).map(k=>`<span><img class="ico" src="img/f_${k}.webp" alt="${FIL[k].n}"><i class="x">×</i>${c.fil[k]}</span>`).join("")}</div><div class="tops">${crowd&&c.r.t!=="n"?UI(c.r.t):""}${c.dr?`<img class="ico" src="img/k_${c.dr}.webp" alt="${DRK[c.dr].n}">`:""}${c.top.filter(t=>t!=="sauce").map(t=>`<img class="ico" src="img/t_${t}.webp" alt="${TOP[t].n}">`).join("")}${c.r.t==="gour"&&!crowd?'<span class="tag">완벽만</span>':""}</div><div class="pat"><i style="width:${c.pat*100}%"></i></div></div><img class="who" src="img/c_${c.r.img||c.r.id}.webp" alt="${c.r.n}">`);
+  setHTML(d, `<div class="bubble">${crowd?"":talk?`<div class="say">${c.r.say}</div>`:`<div class="nm">${c.r.t!=="n"?`<span class="badge">${UI(c.r.t)}</span> `:""}${c.r.n}</div>`}<div class="ord">${Object.keys(c.fil).map(k=>`<span${has(MN,k)?` class="mx2" aria-label="${fN(k)}"`:""}>${fP(k).map(p=>`<img class="ico" src="img/f_${p}.webp" alt="${FIL[p].n}">`).join("<b>+</b>")}<i class="x">×</i>${c.fil[k]}</span>`).join("")}</div><div class="tops">${crowd&&c.r.t!=="n"?UI(c.r.t):""}${c.dr?`<img class="ico" src="img/k_${c.dr}.webp" alt="${DRK[c.dr].n}">`:""}${c.top.filter(t=>t!=="sauce").map(t=>`<img class="ico" src="img/t_${t}.webp" alt="${TOP[t].n}">`).join("")}${c.r.t==="gour"&&!crowd?'<span class="tag">완벽만</span>':""}</div><div class="pat"><i style="width:${c.pat*100}%"></i></div></div><img class="who" src="img/c_${c.r.img||c.r.id}.webp" alt="${c.r.n}">`);
   d.addEventListener("pointerdown",()=>{if(!paused)setDel(false);tapCust(i)});c.el=d;put();L.push(d);
   if(c.anim){c.anim=false;requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove("enter")))}});
  if(L.length)fitB(L);
@@ -417,7 +423,7 @@ function tapCust(i){
  if(paused)return;const c=G.c[i];if(!c||c.leaving)return;if(c.fg){c.fg=false;c.gt=G.t;if(c.el)c.el.classList.remove("fg")}
  if(G.box){if(G.box.ci===i)serve();else pop(c.el,"포장 중인 상자부터!");return}
  const lack=Object.keys(c.fil).map(k=>[k,c.fil[k]-G.tray.filter(b=>b.f===k).length]).filter(x=>x[1]>0);
- if(lack.length){pop(c.el,lack.map(x=>`${FIL[x[0]].n} ${x[1]}개`).join(" · ")+" 더!");return}
+ if(lack.length){pop(c.el,lack.map(x=>`${fN(x[0])} ${x[1]}개`).join(" · ")+" 더!");return}
  const balls=[];for(const k in c.fil){const mine=G.tray.filter(b=>b.f===k).sort((a,b)=>b.q-a.q).slice(0,c.fil[k]);for(const b of mine){G.tray.splice(G.tray.indexOf(b),1);balls.push(b)}}
  G.box={ci:i,balls,amt:Object.fromEntries(Object.keys(TOP).map(k=>[k,0]))};
  renderTray();renderC();drawBox();autoBox();renderMeters();renderDrk();sfx("box");$("serveBtn").disabled=false;$("boxMsg").textContent="";
@@ -468,7 +474,7 @@ function serve(){
  let pay=(c.n*8+ex*c.n*2+(c.dr&&dq>0?15:0))*mult*(1+rl("r_dough")*.03),tip=pay*.6*sc*(c.r.t==="vip"?S.area==="osaka"?VIPO:3:1)*(1+rl("r_sauce")*.06)*(1+.03*lx("a_sauce")+.03*lx("a_top")+(on("a_pro")?.03*lx("a_pick"):0)+(c.dr?.05*lx("a_drink"):0)+(allP?.04*lx("a_pro"):0));
  const ht=1-.25*heat();pay*=ht;tip*=ht; // 손님이 많이 오는 만큼 한 명 값은 조금 낮춰요
  if(night()){pay*=NPAY;tip*=NPAY}
- const mn=mnOf(c.fil);if(mn){pay*=1+MENUB;tip*=1+MENUB}if(setOn(S.area)){pay*=1+SETB;tip*=1+SETB}
+ const mk=Object.keys(c.fil).find(k=>has(MN,k)),mn=mk&&MN[mk];if(mn){const m=1+MENUB*c.fil[mk]/c.n;pay*=m;tip*=m}if(setOn(S.area)){pay*=1+SETB;tip*=1+SETB}
  if(c.r.t==="gour"){if(allP&&st===3)pay*=2;else{pay*=.3;tip=0}}
  if(c.r.t==="kid"&&st>=2)tip+=10;
  if(G.ev===EVT.rain)tip*=2;if(c.r===CRIT&&st===3){pay*=3;tip*=3;stat("crit",1)}
@@ -502,7 +508,7 @@ function leave(c,i){const el=c.el;c.leaving=true;addRv(c,0,"gone");sfx("bad");if
  if(el){setHTML(el.querySelector(".bubble"), '<div class="re"><img src="img/e3.webp" alt="">너무 늦어요…</div>');c.html=[...el.childNodes].map(n=>n.cloneNode(true));el.classList.add("leave")}
  setTimeout(()=>{if(G&&G.c[i]===c){G.c[i]=null;renderC()}},1200)}
 function renderTray(){const t=$("tray");t.querySelectorAll(".b").forEach(e=>e.remove());
- G.tray.forEach((b,i)=>{const d=document.createElement("div");d.className="b"+(b.q===4?" p":"")+(wipe&&wipe.set.has(b)?" x":"");d.dataset.i=i;setHTML(d, `<i style="background:${FIL[b.f].c}"></i>`); t.insertBefore(d,$("trayN"))});
+ G.tray.forEach((b,i)=>{const d=document.createElement("div");d.className="b"+(b.q===4?" p":"")+(wipe&&wipe.set.has(b)?" x":"");d.dataset.i=i;setHTML(d, `<i style="background:${fC(b.f)}"></i>`); t.insertBefore(d,$("trayN"))});
  $("trayN").textContent=G.tray.length+"/"+cap();
  // 쟁반에 다 보이도록 개수에 맞춰 크기를 줄여요
  const cs=getComputedStyle(t),W=t.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=t.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
@@ -722,7 +728,7 @@ function recHTML(){const m=REGS.filter(r=>S.vs[r.id]).sort((a,b)=>S.vs[b.id]-S.v
 const achHTML=()=>recHTML()+`<div class="grid">${ACH.map(a=>`<div class="it">${PIC("m_"+(a.im||a.k)).replace("pc",S.ach[a.k]?"pc":"pc off")}<div><b>${a.n}</b><small>${a.d} · <span class="nw"><span class="coin"></span> ${a.r}</span></small></div><button disabled>${S.ach[a.k]?"완료":Math.min(a.v(S.st),a.m)+"/"+a.m}</button></div>`).join("")}</div>`;
 function dexHTML(){return AREAS.map(a=>{const open=S.own["ar_"+a.k],cur=S.area;
  const rs=REGS.filter(r=>r.a===a.k),n=Math.min(5,3+rs.filter(r=>(S.dex[r.id]|0)>=3).length);
- return `<div class="sec">${a.n}</div><div class="grid" style="grid-template-columns:repeat(5,minmax(0,1fr))">${rs.map((r,i)=>{const seen=open&&i<n;const f=S.fr[r.id]|0,nx=FR.find(x=>x>f);return `<div class="dex${seen?"":" lock"}"${seen?` data-r="${r.id}" role="button" tabindex="0"`:""}><div class="f"><img src="img/c_${r.id}.webp" alt=""></div><b>${seen?r.n:"???"}</b>${seen?STAR(S.dex[r.id]|0,3)+`<small>${nx?`이야기 ${f}/${nx}`:"이야기 완성"}</small>`:""}</div>`}).join("")}</div>`}).join("")+`<div class="sec">신메뉴 · 두 맛을 같이 주문한 손님이 15% 더 내요</div><div class="grid" style="grid-template-columns:repeat(5,minmax(0,1fr))">${[...MENUS].sort((x,y)=>unlDay(x.k)-unlDay(y.k)).map(m=>{const o=S.own[m.k];return `<div class="dex${o?"":" lock"}"><div class="f"><img src="img/${m.k}.webp" alt=""></div><b>${o?m.n:"???"}</b><small>${o?`${FIL[m.a].n} + ${FIL[m.b].n}`:unlDay(m.k)+"일차"}</small></div>`}).join("")}</div>`+'<p style="opacity:.7;margin-top:6px">손님을 별 3개로 대접하면 그 지역에 새 단골이 와요 · 손님을 누르면 이야기를 볼 수 있어요</p>'}
+ return `<div class="sec">${a.n}</div><div class="grid" style="grid-template-columns:repeat(5,minmax(0,1fr))">${rs.map((r,i)=>{const seen=open&&i<n;const f=S.fr[r.id]|0,nx=FR.find(x=>x>f);return `<div class="dex${seen?"":" lock"}"${seen?` data-r="${r.id}" role="button" tabindex="0"`:""}><div class="f"><img src="img/c_${r.id}.webp" alt=""></div><b>${seen?r.n:"???"}</b>${seen?STAR(S.dex[r.id]|0,3)+`<small>${nx?`이야기 ${f}/${nx}`:"이야기 완성"}</small>`:""}</div>`}).join("")}</div>`}).join("")+`<div class="sec">신메뉴 · 한 알에 속재료 2가지를 넣어요 · 값 40% 더</div><div class="grid" style="grid-template-columns:repeat(5,minmax(0,1fr))">${[...MENUS].sort((x,y)=>unlDay(x.k)-unlDay(y.k)).map(m=>{const o=S.own[m.k];return `<div class="dex${o?"":" lock"}"><div class="f"><img src="img/${m.k}.webp" alt=""></div><b>${o?m.n:"???"}</b><small>${o?`${FIL[m.a].n} + ${FIL[m.b].n}`:unlDay(m.k)+"일차"}</small></div>`}).join("")}</div>`+'<p style="opacity:.7;margin-top:6px">손님을 별 3개로 대접하면 그 지역에 새 단골이 와요 · 손님을 누르면 이야기를 볼 수 있어요</p>'}
 
 $("sndBtn").onclick=()=>{const on=!(SND.sfx||SND.bgm);SND.sfx=on;SND.bgm=on;sndSave();if(on){ac();bgmStart()}};
 $("bSfx").onclick=()=>{SND.sfx=!SND.sfx;sndSave();sfx("tap")};$("bBgm").onclick=()=>{SND.bgm=!SND.bgm;sndSave()};

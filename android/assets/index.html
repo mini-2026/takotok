@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#14162c">
 <meta name="color-scheme" content="only light">
-<meta name="app-version" content="1.2.47">
+<meta name="app-version" content="1.2.48">
 <title>타코톡톡</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/g7.webp">
@@ -237,6 +237,10 @@ html,body{height:100%;background:#1d2140;font-family:system-ui,-apple-system,"Ap
 #awn #stage.nm{font-size:13.5px;color:#fff4dc;background:linear-gradient(#9a6233,#7a4a24);border:2px solid var(--ink);border-radius:7px;padding:1px 8px;margin-top:-1px;text-shadow:0 1px 1px rgba(0,0,0,.5)}
 #ovNm{z-index:12}#ovNm .nmr{display:flex;gap:8px;justify-content:center;margin:8px 0}#nmI{flex:1;min-width:0;max-width:260px;font:inherit;font-weight:800;font-size:17px;text-align:center;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px;user-select:text;-webkit-user-select:text}#ovNm .btn{margin:0;min-height:44px}#ovNm .card{width:min(420px,94vw)}
 
+/* 신메뉴: 한 알에 속재료 2가지 */
+.hole .f2{right:auto;left:-2px}.ord .mx2{background:#ffe08a;border-radius:6px;padding:0 3px;gap:0}.ord .mx2 b{font-size:.85em;margin:0 -1px}.mnh .ico{vertical-align:middle;margin:0 2px}
+@media(max-height:340px){#ovHelp .hg img{max-height:19vh!important}#ovHelp .card{padding:6px 12px}#ovHelp h2{margin:0}#ovHelp .hn{margin:2px 0}#ovHelp .btn{margin-top:3px}}
+#app #tops.many{grid-template-columns:repeat(6,1fr)}#app #tops.many .tc{grid-column:span 2}#app #tops.many .tc:nth-child(4),#app #tops.many .tc:nth-child(5){grid-column:span 3}
 /* 가게 동물·불판 모양·쟁반·꾸미기 나누기 */
 #pet{position:absolute;z-index:3;right:calc(max(38px,15vh) + 14px);bottom:1px;height:max(32px,12.5vh);cursor:pointer;touch-action:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}#pet[hidden]{display:none}#app.pet #decd{right:calc(max(56px,17vh) + max(34px,13vh))}
 @media (max-height:380px){#pet{height:10.5vh;right:calc(11.5vh + 10px)}}
@@ -346,6 +350,7 @@ body:not(:has(.ov.show)) #ver,body:has(#ovEnd.show) #ver,body:has(#ovDex.show) #
 <div class="ov" id="ovHelp"><div class="card hc">
  <h2>게임 방법</h2>
  <div class="hg"><div><img src="img/help1.webp" alt="" width="130" height="130"><p><b>1</b> 불판을 쓸어 반죽을 붓고 속재료를 넣어요</p></div><div><img src="img/help2.webp" alt="" width="130" height="130"><p><b>2</b> 초록 테두리일 때 다시 쓸어 뒤집고 담아요</p></div><div><img src="img/help3.webp" alt="" width="130" height="130"><p><b>3</b> 손님을 누르면 상자에 담겨요. 토핑을 문질러 초록 칸만큼 뿌려요</p></div><div><img src="img/help4.webp" alt="" width="130" height="130"><p><b>4</b> 내주기를 누르면 끝! 완벽하면 피버가 차요</p></div></div>
+ <p class="hn mnh"><img class="ico" src="img/f_chz.webp" alt="치즈">+<img class="ico" src="img/f_hot.webp" alt="불닭"> 주문은 한 알에 둘 다 넣어요. 치즈를 넣고, 익기 전에 불닭을 골라 한 번 더 눌러요</p>
  <p class="hn">테두리가 빨강이 되면 타요 · 음료는 버튼을 꾹 눌러 초록 칸에서 떼요</p>
  <p class="hn" id="hNew" hidden>도망치는 문어는 눌러서 잡아요 · 너구리 돈은 나뭇잎만 누르면 코인이 돼요</p>
  <button class="btn" id="bHelp">시작</button>
@@ -358,7 +363,7 @@ body:not(:has(.ov.show)) #ver,body:has(#ovEnd.show) #ver,body:has(#ovDex.show) #
 </div></div>
 <div class="ov" id="ovDex"><div class="card"><h2>단골 도감</h2><div id="dexBody"></div><button class="btn" id="bDexX">닫기</button></div></div>
 
-<script src="config.js?v=1.2.47"></script>
-<script src="app-info.js?v=1.2.47"></script>
-<script src="game.js?v=1.2.47"></script>
+<script src="config.js?v=1.2.48"></script>
+<script src="app-info.js?v=1.2.48"></script>
+<script src="game.js?v=1.2.48"></script>
 </body></html>

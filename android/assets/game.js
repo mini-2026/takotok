@@ -816,4 +816,5 @@ titleBtns();
 S=fresh();applyTheme();renderSnd();
 requestAnimationFrame(loop);
 if(window.AppInfo)AppInfo.init();
+document.fonts.ready.then(()=>dispatchEvent(new Event('resize')));   /* 글꼴이 들어온 뒤 자리를 다시 맞춰요 */
 }

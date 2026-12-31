@@ -96,7 +96,7 @@ const ACH=[{k:"sv50",n:"손님 50명",d:"손님 50명 대접",f:s=>s.served>=50,
  {k:"pf100",n:"완벽 100",d:"완벽하게 100개 굽기",f:s=>s.perf>=100,m:100,v:s=>s.perf,r:200},{k:"pf1000",n:"굽기 달인",d:"완벽하게 1000개 굽기",f:s=>s.perf>=1000,m:1000,v:s=>s.perf,r:800},
  {k:"cb15",n:"손이 안 보여",d:"연속 완벽 15번",f:s=>s.combo>=15,m:15,v:s=>s.combo,r:300},{k:"d10",n:"10일 장사",d:"10일 마감하기",f:s=>s.days>=10,m:10,v:s=>s.days,r:200},
  {k:"d30",n:"한 달 장사",d:"30일 마감하기",f:s=>s.days>=30,m:30,v:s=>s.days,r:600},{k:"cr3",n:"평론가 인정",d:"평론가에게 별 3개 3번",f:s=>s.crit>=3,m:3,v:s=>s.crit,r:500},
- {k:"sv1000",im:"sv300",n:"소문난 맛집",d:"손님 1,000명 대접",f:s=>s.served>=1000,m:1000,v:s=>s.served,r:1500},{k:"d60",im:"d30",n:"두 달 장사",d:"60일 마감하기",f:s=>s.days>=60,m:60,v:s=>s.days,r:2000},{k:"d100",im:"d30",n:"백일 장사",d:"100일 마감하기",f:s=>s.days>=100,m:100,v:s=>s.days,r:5000}];
+ {k:"sv1000",n:"소문난 맛집",d:"손님 1,000명 대접",f:s=>s.served>=1000,m:1000,v:s=>s.served,r:1500},{k:"d60",n:"두 달 장사",d:"60일 마감하기",f:s=>s.days>=60,m:60,v:s=>s.days,r:2000},{k:"d100",n:"백일 장사",d:"100일 마감하기",f:s=>s.days>=100,m:100,v:s=>s.days,r:5000}];
 const STK=["served","sold","perf","combo","days","crit"];
 const EVT={rain:{n:"비 오는 날",e:"v_rain",d:"손님은 적지만 팁 2배 · 목표 +10%"},busy:{n:"손님 많은 날",e:"v_busy",d:"손님이 훨씬 자주 와요 · 목표 -10%"},crit:{n:"평론가 오는 날",e:"c_crit",d:"별 3개면 보너스 3배"}};
 const CRIT={id:"crit",img:"crit",a:"",n:"음식 평론가",f:"🧐",t:"gour",fav:"oct",say:"맛을 평가하러 왔어요"};
@@ -196,7 +196,7 @@ const awnImg=c=>{const p=(x,f)=>`<path d="M${x} -2v22a14 11 0 0 0 28 0v-22z" fil
  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 32">${p(0,c)}${p(28,"#fff4dc")}<path d="M0 1h56" stroke="#fff" stroke-width="2" opacity=".35"/></svg>`)}")`};
 function applyTheme(){const g=`linear-gradient(${AR().bg},#14162c)`;document.body.style.background=AR().bg;$("app").style.background=g;
  $("awn").style.setProperty("--awimg",awnImg(AWN.find(a=>a.k===S.awn).c));
- setHTML($("decs"), DECO.filter(d=>S.own["de_"+d.k]&&(!d.a||d.a===S.area)).map(d=>`<img src="img/d_${d.k}.webp" alt="">`).join(""));$("gar").classList.toggle("on",setOn(S.area));$("scene").classList.toggle("night",night());octoGone();$("scene").style.backgroundImage=`url(img/bg_${S.area}.webp)`;$("ctr").style.backgroundImage=`url(img/st_${STAGES.indexOf(stage())}.webp)`}
+ setHTML($("decs"), DECO.filter(d=>S.own["de_"+d.k]&&(!d.a||d.a===S.area)).map(d=>`<img src="img/d_${d.k}.webp" alt="">`).join(""));$("gar").classList.toggle("on",setOn(S.area));$("scene").classList.toggle("night",night());octoGone();$("scene").style.backgroundImage=`url(img/bg_${night()?"night":S.area}.webp)`;$("ctr").style.backgroundImage=`url(img/st_${STAGES.indexOf(stage())}.webp)`}
 function startDay(){
  dropRun();
  G={t:DAY_LEN,h:Array.from({length:holes()},()=>({s:0,t:0,q:0,f:null})),tray:[],c:Array(seats()).fill(null),spawn:1.5,box:null,ab:0,abx:0,asv:0,earn:0,served:0,lost:0,perfect:0,combo:0,fv:0,best:0,fever:0,rush:false,fx:0,fn:0,fe:0,on:0};
@@ -237,7 +237,7 @@ function loadRun(){let o;try{o=JSON.parse(localStorage.getItem(RKEY));if(!o||typ
 function intro(){attend();if(S.bm===2&&boss()){S.bm=1;banner("사장님 모드가 열렸어요!")}if(S.ez&&!RD)banner(IC("v_goal")+" 오늘은 목표가 낮아요 · 천천히 해 봐요");if(D()===4&&!RD)banner(IC("k_ramune")+" 음료는 꾹 누르고 초록 칸에서 떼요");if(chNow())banner(`${UI("fire")} 도전! ${CHA.find(c=>c.k===chNow()).n}`);if(G.ev)banner(`${IC(G.ev.e)} ${G.ev.n} · ${G.ev.d}`);if(G.m.length)banner(IC("v_goal")+" 오늘의 미션 "+G.m.map(m=>m.n).join(" · "))}
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 function attend(){const t=new Date(),td=ymd(t);if(S.att.d===td)return;const y=new Date(t);y.setDate(t.getDate()-1);
- S.att.n=S.att.d===ymd(y)?S.att.n+1:1;S.att.d=td;const r=50*Math.min(7,S.att.n);S.coins+=r;save();renderTop();banner(`${IC("m_d10")} 출석 ${S.att.n}일째 · 보너스 ${CN} +${r}`);return r}
+ S.att.n=S.att.d===ymd(y)?S.att.n+1:1;S.att.d=td;const r=50*Math.min(7,S.att.n);S.coins+=r;save();renderTop();banner(`${IC("coins")} 출석 ${S.att.n}일째 · 보너스 ${CN} +${r}`);return r}
 // 이어하기로 들어온 날도 출석해요. 장사 전 저장에 보너스를 더해서, 포기해도 오늘 번 코인이 섞이지 않아요
 function attendRun(){const run=S,b=loadK(KEY);if(!b)return;S=b;const r=attend();S=run;if(!r)return;S.att={...b.att};S.coins+=r;renderTop();saveRun()}
 const MNAME={serve:"손님 {v}명 대접",perf:"완벽 {v}개 굽기",combo:"연속 완벽 {v}번",star3:"별 3개 대접 {v}번",nolost:"놓친 손님 2명 이하로 마감",drink:"음료 {v}잔 내주기"};

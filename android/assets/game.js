@@ -37,7 +37,7 @@ const AUTO=[{k:"a_burn",w:10,n:"청소 알바",d:"탄 칸을 바로 치워요",c
  {k:"a_pro",w:60,n:"집게 장인",d:"집게 알바가 빨리 '완벽'으로 옮겨요",c:5500,s:38,need:"a_pick"}];
 const on=k=>!!(S.own[k]&&!S.off[k]);
 // 비법 연구: 상점을 다 산 뒤에도 코인을 쓸 곳. 단계마다 값이 1.45배씩 올라요 (최대 9만)
-const REC=[{k:"r_dough",n:"비법 반죽",d:"손님이 내는 코인 +3%",im:"ball"},{k:"r_sauce",n:"비법 소스",d:"팁 +6%",im:"t_sauce"},{k:"r_wait",n:"시원한 대기석",d:"손님이 2% 더 기다려요",im:"s_seat"}];
+const REC=[{k:"r_dough",n:"비법 반죽",d:"손님이 내는 코인 +3%",im:"s_r_dough"},{k:"r_sauce",n:"비법 소스",d:"팁 +6%",im:"s_r_sauce"},{k:"r_wait",n:"시원한 대기석",d:"손님이 2% 더 기다려요",im:"s_r_wait"}];
 const RMAX=15,RSTAR=30,rl=k=>S.rec[k]|0,rCost=k=>Math.min(90000,Math.round(3000*Math.pow(1.45,rl(k))/100)*100);
 // 알바 레벨업: 1단계에서 시작해 5단계까지. 단계마다 일을 더 잘하고 알바비도 4%씩 올라요
 const LMAX=5,LCOST=[.6,1,1.6,2.5],lvOf=k=>1+(S.lv[k]|0),lx=k=>on(k)?S.lv[k]|0:0,spd=k=>1+.15*lx(k),lCost=t=>Math.round(t.c*LCOST[lvOf(t.k)-1]/100)*100,wageOf=t=>Math.round(t.w*(1+.04*(S.lv[t.k]|0)));
@@ -257,7 +257,7 @@ function buildGrill(){
  const n=holes(),cols=grillCols(),rows=n/cols;
  const g=$("grill");setHTML(g, "");g.style.gridTemplateColumns=`repeat(${cols},auto)`;
  const avH=innerHeight-42-34-50-rows*7-(drinks().length?34:0),avW=innerWidth*0.46-22-cols*7;
- g.style.setProperty("--hs",(boss()?Math.max(20,Math.min((avH-KITH)/rows,avW/cols,64)):Math.max(38,Math.min(avH/rows,avW/cols,92)))+"px");
+ g.style.setProperty("--hs",(boss()?Math.max(innerHeight<330?17:20,Math.min((avH-KITH)/rows,avW/cols,64)):Math.max(38,Math.min(avH/rows,avW/cols,92)))+"px");
  G.h.forEach((h,i)=>{const d=document.createElement("div");d.className="hole";d.dataset.i=i;setHTML(d, '<div class="ring"></div><img class="fi" alt="" hidden>');g.appendChild(d);h.el=d;drawHole(h)});buildKit();if(G.oc)octoAt();
 }
 function buildFils(){const b=$("fils");setHTML(b, fils().map(k=>`<div class="chip${k===selF?" on":""}" data-f="${k}"><img class="ico" src="img/f_${k}.webp" alt="">${FIL[k].n}</div>`).join(""));
@@ -436,7 +436,7 @@ function serve(){
  if(c.r.a){const id=c.r.id;S.vs[id]=(S.vs[id]|0)+1;if(st===3)friend(c.r)}
  const lo=[["late",c.pat*1.6],["bake",bake],["top",tp],["drink",dq]].sort((a,b)=>a[1]-b[1])[0];addRv(c,st,lo[1]<.8?lo[0]:"ok");
  const R=[["e3","이게 뭐예요"],["e2","그럭저럭"],["e1","맛있어요"],["e0","최고예요!"]][st];
- const el=c.el;setHTML(el.querySelector(".bubble"), `<div class="re"><img src="img/${R[0]}.webp" alt="">${R[1]} ${STAR(st)}</div>`);c.leaving=true;c.html=[...el.childNodes].map(n=>n.cloneNode(true));el.classList.add("leave");pop(el,(mn?mn.n+" ":"")+`${CN} +${got}`+(G.fever?` ×${fvX()}`:"")+(tipN>0&&!RD?` · 팁 ${tipN}`:""));flyCoin(el);
+ const el=c.el;setHTML(el.querySelector(".bubble"), `<div class="re"><img src="img/${R[0]}.webp" alt="">${R[1]} ${STAR(st)}</div>`);c.leaving=true;c.html=[...el.childNodes].map(n=>n.cloneNode(true));el.classList.add("leave");pop(el,(mn?`${IC(mn.k)} ${mn.n} `:"")+`${CN} +${got}`+(G.fever?` ×${fvX()}`:"")+(tipN>0&&!RD?` · 팁 ${tipN}`:""));flyCoin(el);
  const i=b.ci;if(leaf)leafPay(c,i,leaf);else setTimeout(()=>{if(G&&G.c[i]===c){G.c[i]=null;renderC()}},1200);
  clearBox();renderTop();sfx(st>=2?"coin":"bad");checkAch();if(G.tut)tutEnd()
 }
@@ -631,7 +631,7 @@ function renderTabs(){setHTML($("tabs"), `<span class="have" aria-label="가진 
   const nb=nextBuy();setHTML(B, `${nb?`<div class="nx">${IC("v_goal")} ${nb}</div>`:""}<div class="sec">도구</div><div class="grid">${[...TGRP].sort((a,b)=>!grpNext(a)-!grpNext(b)).map(gr).join("")}${buy.map(t=>tl(t)).join("")}</div>
   <div class="sec">자동화 · 코인으로 5단계까지 레벨업 · 켜도 하루 목표는 그대로</div><div class="grid">${AUTO.filter(t=>!t.need||S.own[t.need]||S.own[t.k]).sort((a,b)=>a.s-b.s).map(t=>S.own[t.k]?auT(t):tl(t,1)).join("")}</div>
   <div class="sec">비법 연구 · 단계마다 효과가 쌓여요</div><div class="grid">${REC.map(x=>{const v=rl(x.k),c=rCost(x.k);return item(x.k,x.n,[x.d,`${v}/${RMAX}단계`],c,v<RMAX&&S.stars>=RSTAR&&S.coins>=c,0,v>=RMAX?"완료":S.stars<RSTAR?`${UI("star")} ${RSTAR}`:0,x.im)}).join("")}</div>
-  <div class="sec">신메뉴 · 두 맛을 같이 주문한 손님이 15% 더 내요</div><div class="grid">${[...MENUS].sort((x,y)=>(!!S.own[x.k]-!!S.own[y.k])||Math.max(unlDay(x.a),unlDay(x.b))-Math.max(unlDay(y.a),unlDay(y.b))).map(m=>{const o=S.own[m.k],u=S.own[m.a]&&S.own[m.b],c=mnCost();return `<div class="it"><span class="mx">${PIC("f_"+m.a)}${PIC("f_"+m.b)}</span><div><b>${o?m.n:"???"}</b><small>${FIL[m.a].n} + ${FIL[m.b].n}</small></div><button data-key="${m.k}" ${!o&&u&&S.coins>=c?"":"disabled"}>${o?"개발 완료":u?`<span class="coin"></span> ${c}`:Math.max(unlDay(m.a),unlDay(m.b))+"일차"}</button></div>`}).join("")}</div>
+  <div class="sec">신메뉴 · 두 맛을 같이 주문한 손님이 15% 더 내요</div><div class="grid">${[...MENUS].sort((x,y)=>(!!S.own[x.k]-!!S.own[y.k])||Math.max(unlDay(x.a),unlDay(x.b))-Math.max(unlDay(y.a),unlDay(y.b))).map(m=>{const o=S.own[m.k],u=S.own[m.a]&&S.own[m.b],c=mnCost();return `<div class="it">${o?PIC(m.k):`<span class="mx">${PIC("f_"+m.a)}${PIC("f_"+m.b)}</span>`}<div><b>${o?m.n:"???"}</b><small>${FIL[m.a].n} + ${FIL[m.b].n}</small></div><button data-key="${m.k}" ${!o&&u&&S.coins>=c?"":"disabled"}>${o?"개발 완료":u?`<span class="coin"></span> ${c}`:Math.max(unlDay(m.a),unlDay(m.b))+"일차"}</button></div>`}).join("")}</div>
   ${got.length?`<div class="sec">산 도구</div><div class="grid">${got.map(t=>tl(t)).join("")}</div>`:""}
   <div class="sec">속재료 · 하루 지날 때마다 열려요</div><div class="grid">${Object.keys(FIL).filter(k=>FIL[k].cost).sort((a,b)=>unlDay(a)-unlDay(b)).map(k=>item(k,FIL[k].n,"새 주문이 생겨요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차","f_"+k)).join("")}</div>
   <div class="sec">음료</div><div class="grid">${Object.keys(DRK).map(k=>item(k,DRK[k].n,"음료 주문이 생겨요",0,0,0,S.own[k]?"보유":unlDay(k)+"일차","k_"+k)).join("")}</div>

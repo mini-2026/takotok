@@ -62,6 +62,17 @@ const DECUP=["lamp","bell","clock","neon"]; // 천막 아래에 거는 장식. �
 // 문어 사장님 옷·포장 상자 무늬: 모양만 바뀌어요 (첫 번째는 처음부터 있는 것)
 const SUIT=[{k:"base",n:"머리띠",cost:0},{k:"chef",n:"요리사",cost:500},{k:"stu",n:"학생",cost:1000},{k:"fest",n:"여름 축제",cost:2000},{k:"win",n:"겨울",cost:3500},{k:"sam",n:"사무라이",cost:7000},{k:"wiz",n:"마법사",cost:12000},{k:"king",n:"임금님",cost:20000}];
 const BOXS=[{k:"wood",n:"나무 상자",cost:0},{k:"red",n:"줄무늬 상자",cost:400},{k:"navy",n:"물결 상자",cost:1500},{k:"pink",n:"벚꽃 상자",cost:3000},{k:"black",n:"금테 상자",cost:9000}],bxImg=k=>k==="wood"?"box":"bx_"+k;
+// 계절 효과·피버 색
+const EFFS=[{k:"none",n:"없음",cost:0},{k:"sakura",n:"벚꽃",cost:1500},{k:"snow",n:"함박눈",cost:2500},{k:"maple",n:"단풍",cost:2500},{k:"fly",n:"반딧불이",cost:6000}];
+const FVCS=[{k:"fire",n:"불꽃",cost:0},{k:"blue",n:"파란 불꽃",cost:2000},{k:"pink",n:"분홍 불꽃",cost:2000},{k:"rain",n:"무지개",cost:10000}];
+// 골라 쓰는 꾸미기: p=산 기록 앞글자, s=저장 이름, 목록의 첫 번째는 처음부터 있는 것
+const WEAR=[{p:"su_",s:"suit",t:"문어 사장님 옷",L:SUIT,im:k=>"su_"+k},{p:"bx_",s:"box",t:"포장 상자",L:BOXS,im:bxImg},{p:"ef_",s:"eff",t:"계절 효과",L:EFFS,im:k=>`<span class="pc sw2 fx-${k}"></span>`},{p:"fc_",s:"fvc",t:"피버 색",L:FVCS,im:k=>`<span class="pc sw2 fc-${k}"></span>`}],wearOf=k=>WEAR.find(w=>k.startsWith(w.p)&&w.L.some(x=>w.p+x.k===k));
+// 맞춤 세트: 옷과 짝을 같이 쓰면 문어 사장님에게 금빛 후광과 이름표가 생겨요 (모양만)
+const SETS=[["요리왕","chef","box","red"],["벚꽃 반장","stu","eff","sakura"],["축제 대장","fest","box","navy"],["눈사람 친구","win","eff","snow"],["대장군","sam","box","black"],["별밤 마법사","wiz","eff","fly"],["무지개 임금님","king","fvc","rain"]].map(x=>({n:x[0],suit:x[1],s:x[2],k:x[3]}));
+const setNow=()=>SETS.find(x=>S.suit===x.suit&&S[x.s]===x.k);
+// 가게 이름: 8글자까지, 휴대폰에만 저장돼요
+const NMMAX=8,cleanNm=v=>typeof v==="string"?Array.from(v.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g,"").replace(/\s+/g," ").trim()).slice(0,NMMAX).join("").trim():"";
+const NMS=["문어네 포차","톡톡 타코","달빛 포차","빨판 식당","동글동글","타코 연구소","뜨끈한 골목","여덟 다리","노릇노릇","한입에 쏙"];
 // 지역 세트: 천막 + 장식 + 단골 선물을 다 모으면 그 지역에서 코인 +5%, 가게에 전구 줄이 걸려요
 const SETB=.05,setHas=a=>[...AWN.filter(x=>x.a===a).map(x=>"aw_"+x.k),...DECO.filter(x=>x.a===a).map(x=>"de_"+x.k)].filter(k=>S.own[k]).length,setOn=a=>setHas(a)===3;
 // 신메뉴: 두 맛을 같이 주문한 손님이 더 내요
@@ -134,7 +145,7 @@ const fevN=()=>12+Math.round(16*heat()),supN=()=>5+Math.round(5*heat());
 const waves=()=>D()<10?[50]:D()<25?[64,32]:D()<40?[72,48,24]:[78,59,40,21];
 const evt=()=>night()?EVT.night:D()<3||D()%3?null:EVT[["rain","busy","crit"][(D()/3|0)%3]];
 const STAGES=[{n:"노점",s:0,seat:3},{n:"푸드트럭",s:6,seat:3},{n:"가게",s:15,seat:4}];
-const OWNKEYS=[...TOOLS.map(t=>t.k),...AUTO.map(t=>t.k),...Object.keys(FIL),...Object.keys(TOP),...Object.keys(DRK),...AWN.map(a=>"aw_"+a.k),...DECO.map(d=>"de_"+d.k),...AREAS.map(a=>"ar_"+a.k),...MENUS.map(m=>m.k),...SUIT.map(x=>"su_"+x.k),...BOXS.map(x=>"bx_"+x.k)];
+const OWNKEYS=[...TOOLS.map(t=>t.k),...AUTO.map(t=>t.k),...Object.keys(FIL),...Object.keys(TOP),...Object.keys(DRK),...AWN.map(a=>"aw_"+a.k),...DECO.map(d=>"de_"+d.k),...AREAS.map(a=>"ar_"+a.k),...MENUS.map(m=>m.k),...WEAR.flatMap(w=>w.L.map(x=>w.p+x.k))];
 const $=id=>document.getElementById(id);
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 let S,G,paused=true,last=0,selF="oct",selT="sauce",tab="shop";
@@ -165,7 +176,7 @@ const CN='<span class="coin"></span>';
 const UI=k=>`<img class="ui" src="img/u_${k}.webp" alt="">`,STAR=(n,t)=>UI("star").repeat(n)+(t?UI("star0").repeat(t-n):"");
 const GMMAX=12; // 내 실력에 맞춘 목표 배수: 별 3개를 받으면 번 만큼 오르고(하루 최대 +64%), 아슬아슬하면 -4%, 못 채우면 -10%
 const gmUp=(m,x)=>Math.max(1,Math.min(GMMAX,Math.round((x>=1.5?m*(1.04+Math.min(.6,(x/1.5-1)*.9)):x<1?m*.9:x<1.2?m*.96:m)*1000)/1000));
-const fresh=()=>({day:1,coins:0,stars:0,area:"alley",awn:"red",suit:"base",box:"wood",own:{su_base:true,bx_wood:true,oct:true,sauce:true,aw_red:true,ar_alley:true},dex:{},st:{served:0,sold:0,perf:0,combo:0,days:0,crit:0},ach:{},att:{d:"",n:0},off:{},ds:{},rec:{},lv:{},ez:0,fl:0,gm:1,ch:{d:0,k:""},vs:{},fr:{},be:0,bd:0});
+const fresh=()=>({day:1,coins:0,stars:0,area:"alley",awn:"red",nm:"",...Object.fromEntries(WEAR.map(w=>[w.s,w.L[0].k])),own:{...Object.fromEntries(WEAR.map(w=>[w.p+w.L[0].k,true])),oct:true,sauce:true,aw_red:true,ar_alley:true},dex:{},st:{served:0,sold:0,perf:0,combo:0,days:0,crit:0},ach:{},att:{d:"",n:0},off:{},ds:{},rec:{},lv:{},ez:0,fl:0,gm:1,ch:{d:0,k:""},vs:{},fr:{},be:0,bd:0});
 const load=()=>loadK(KEY)||loadK(BKEY);
 function loadK(key){try{return cleanS(JSON.parse(localStorage.getItem(key)))}catch(e){return null}}
 function cleanS(r){try{if(!r||typeof r!=="object"||!(r.day>=1))return null;
@@ -189,7 +200,8 @@ function cleanS(r){try{if(!r||typeof r!=="object"||!(r.day>=1))return null;
  s.gm=typeof r.gm==="number"&&r.gm>=1&&r.gm<=GMMAX?r.gm:Math.min(GMMAX,(1+Math.max(0,AUTO.reduce((a,t)=>a+(s.own[t.k]&&!s.off[t.k]?Math.round(t.w*(1+.04*(s.lv[t.k]|0))):0),0)-30)*.01)*(1+.08*Math.max(0,Math.min(5,r.hd|0))));
  if(AREAS.some(a=>a.k===r.area)&&s.own["ar_"+r.area])s.area=r.area;
  if(AWN.some(a=>a.k===r.awn)&&s.own["aw_"+r.awn])s.awn=r.awn;
- if(SUIT.some(x=>x.k===r.suit)&&s.own["su_"+r.suit])s.suit=r.suit;if(BOXS.some(x=>x.k===r.box)&&s.own["bx_"+r.box])s.box=r.box;
+ for(const w of WEAR)if(has(r,w.s)&&w.L.some(x=>x.k===r[w.s])&&s.own[w.p+r[w.s]])s[w.s]=r[w.s];
+ s.nm=cleanNm(r.nm);
  return s}catch(e){return null}}
 // 마감할 때마다 직전 저장을 하나 남겨서, 저장이 깨져도 이어할 수 있어요
 function backup(){try{if(loadK(KEY))localStorage.setItem(BKEY,localStorage.getItem(KEY))}catch(e){}}
@@ -216,11 +228,13 @@ function regsOpen(){const rs=REGS.filter(r=>r.a===S.area);const n=Math.min(5,3+r
 // 천막: 줄무늬 2칸(색·크림)에 아래가 둥근 물결 모양, 옆으로 이어 붙여요
 const awnImg=c=>{const p=(x,f)=>`<path d="M${x} -2v22a14 11 0 0 0 28 0v-22z" fill="${f}" stroke="#4a2c1a" stroke-width="1.6"/><path d="M${x+1} 17h26v3a13 10 0 0 1-26 0z" fill="#000" opacity=".1"/>`;
  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 32">${p(0,c)}${p(28,"#fff4dc")}<path d="M0 1h56" stroke="#fff" stroke-width="2" opacity=".35"/></svg>`)}")`};
+// 계절 효과: 손님 뒤에서 천천히 내려요. 바뀔 때만 다시 만들어요
+let fxK="";function fxLook(){if(fxK===S.eff)return;fxK=S.eff;setHTML($("fx"),S.eff==="none"?"":Array.from({length:S.eff==="fly"?14:22},(_,i)=>`<i class="fx-${S.eff}" style="left:${(i*100/(S.eff==="fly"?14:22)+Math.random()*4).toFixed(1)}%;top:${S.eff==="fly"?(25+Math.random()*50).toFixed(0)+"%":"0"};animation-duration:${(S.eff==="fly"?5:10)+(i*5%7)}s;animation-delay:-${(i*3.7%15).toFixed(1)}s;--sz:${(.7+(i*3%5)*.12).toFixed(2)}"></i>`).join(""))}
 function applyTheme(){const g=`linear-gradient(${AR().bg},#14162c)`;document.body.style.background=AR().bg;$("app").style.background=g;
  $("awn").style.setProperty("--awimg",awnImg(AWN.find(a=>a.k===S.awn).c));
  const ds=DECO.filter(d=>S.own["de_"+d.k]&&(!d.a||d.a===S.area)),im=d=>`<img src="img/d_${d.k}.webp" alt="">`;
  setHTML($("decs"), ds.filter(d=>DECUP.includes(d.k)).map(im).join(""));setHTML($("decd"), ds.filter(d=>!DECUP.includes(d.k)).map(im).join(""));
- $("boss").src=`img/su_${S.suit}.webp`;$("boxWrap").style.backgroundImage=`url(img/${bxImg(S.box)}.webp)`;$("gar").classList.toggle("on",setOn(S.area));$("scene").classList.toggle("night",night());octoGone();$("scene").style.backgroundImage=`url(img/bg_${night()?"night":S.area}.webp)`;$("ctr").style.backgroundImage=`url(img/st_${STAGES.indexOf(stage())}.webp)`}
+ $("boss").src=`img/su_${S.suit}.webp`;const st=setNow();$("bossW").classList.toggle("set",!!st);$("bossT").textContent=st?st.n:"";$("ctr").classList.toggle("set",!!st);fxLook();$("app").dataset.fv=S.fvc;$("boxWrap").style.backgroundImage=`url(img/${bxImg(S.box)}.webp)`;$("gar").classList.toggle("on",setOn(S.area));$("scene").classList.toggle("night",night());octoGone();$("scene").style.backgroundImage=`url(img/bg_${night()?"night":S.area}.webp)`;$("ctr").style.backgroundImage=`url(img/st_${STAGES.indexOf(stage())}.webp)`}
 function startDay(){
  dropRun();
  G={t:DAY_LEN,h:Array.from({length:holes()},()=>({s:0,t:0,q:0,f:null})),tray:[],c:Array(seats()).fill(null),spawn:1.5,box:null,ab:0,abx:0,asv:0,earn:0,served:0,lost:0,perfect:0,combo:0,fv:0,best:0,fever:0,rush:false,fx:0,fn:0,fe:0,on:0};
@@ -487,7 +501,7 @@ function renderTray(){const t=$("tray");t.querySelectorAll(".b").forEach(e=>e.re
  document.querySelectorAll(".cust").forEach((d,i)=>{const c=G.c[i];if(c&&!c.leaving&&!(G.box&&G.box.ci===i))d.classList.toggle("can",canFill(c))})}
 function renderCombo(){setHTML($("combo"), G.fever?`${UI("fire")} ×${fvX()} · ${Math.ceil(G.fever)}`:G.fv>1?`${UI("fire")} ${G.fv}/${fevN()}`:"")}
 let dayH="";
-function renderTop(){const dh=D()+"일차"+(RD?" 다시":G&&chNow()?" 도전":"")+(G&&G.ev?" "+IC(G.ev.e):"");if(dh!==dayH)setHTML($("day"), dayH=dh);$("area").textContent=AR().n;$("stage").textContent=stage().n;$("coins").textContent=S.coins;
+function renderTop(){const dh=D()+"일차"+(RD?" 다시":G&&chNow()?" 도전":"")+(G&&G.ev?" "+IC(G.ev.e):"");if(dh!==dayH)setHTML($("day"), dayH=dh);$("area").textContent=AR().n;$("stage").textContent=S.nm||stage().n;$("stage").classList.toggle("nm",!!S.nm);$("coins").textContent=S.coins;
  $("timeI").style.width=(G?Math.max(0,G.t)/DAY_LEN*100:100)+"%";$("goalI").style.width=(G?Math.min(100,G.earn/goal()*100):0)+"%"}
 function pop(el,txt){const _n=performance.now();if(POPT[txt]&&_n-POPT[txt]<700)return;POPT[txt]=_n;const r=el.getBoundingClientRect();const p=document.createElement("div");p.className="pop";setHTML(p,txt);
  p.style.left=Math.max(75,Math.min(innerWidth-75,r.left+r.width/2))+"px";p.style.top=(r.top+r.height/3)+"px";p.style.transform="translate(-50%,0)";document.body.appendChild(p);
@@ -637,7 +651,7 @@ const TABS=[["shop","상점"],["deco","꾸미기"],["area","지역"],["dex","도
 function renderTabs(){setHTML($("tabs"), `<span class="have" aria-label="가진 코인"><span class="coin"></span> ${S.coins}</span><span class="have" aria-label="모은 별">${UI("star")} ${S.stars}</span>`+TABS.map(t=>`<button class="tab${t[0]===tab?" on":""}" data-k="${t[0]}">${t[1]}</button>`).join(""));
  $("tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.k;renderTabs();$("tabBody").scrollTop=0});
  $("bPast").classList.toggle("on",tab==="past");const B=$("tabBody");
- const item=(key,n,d,c,ok,act,label,im)=>`<div class="it">${im?PIC(im):""}<div><b>${n}</b>${[].concat(d).filter(Boolean).map(x=>`<small>${x}</small>`).join("")}</div><button data-key="${key}" ${ok?"":"disabled"}>${label||'<span class="coin"></span> '+c}</button></div>`;
+ const item=(key,n,d,c,ok,act,label,im)=>`<div class="it">${im?im[0]==="<"?im:PIC(im):""}<div><b>${n}</b>${[].concat(d).filter(Boolean).map(x=>`<small>${x}</small>`).join("")}</div><button data-key="${key}" ${ok?"":"disabled"}>${label||'<span class="coin"></span> '+c}</button></div>`;
  const auG=g=>{const x=agNext(g),ow=agOwn(g),o=agOn(g),v=agLv(g),m=agMax(g),im=[...g.ks].reverse().find(k=>k!=="row"&&S.own[k])||g.ks[0],w=g.ks.reduce((a,k)=>a+(k!=="row"&&S.own[k]?wageOf(agT(k)):0),0);
   const lb=!x?"최고 단계":x.lock?x.t.need&&!S.own[x.t.need]?"잠김":`${UI("star")} ${x.t.s}`:`${ow?'<i class="up"></i>':""}<span class="coin"></span> ${x.c}`;
   return `<div class="it au">${PIC(TPIC(im))}<div><b>${g.n}${ow?` <span class="lv n">${v}/${m}</span>`:""}</b><small>${!x?g.d||agT(g.ks[0]).d:!ow?x.t.d:`▲ ${x.buy?x.t.d:lTxt(x.t.k)}`}</small><small>하루 알바비 ${ow?w:x.t.w}</small></div><div class="ab"><button data-g="${g.ks[0]}" ${x?x.buy?`data-key="${x.t.k}"`:`data-lv="${x.t.k}"`:""} ${!x||x.lock||S.coins<x.c?"disabled":""}${x&&!x.lock?` aria-label="${g.n} ${ow?"레벨업":"사기"} ${x.c}코인"`:""}>${lb}</button>${ow?`<button class="sw${o?" on":""}" data-sw="${g.ks[0]}" aria-pressed="${o}">${o?"켜짐":"꺼짐"}</button>`:""}</div></div>`};
@@ -656,17 +670,22 @@ function renderTabs(){setHTML($("tabs"), `<span class="have" aria-label="가진 
    if(REC.some(x=>x.k===k)){const c=rCost(k);if(rl(k)>=RMAX||S.stars<RSTAR||S.coins<c)return;S.coins-=c;S.rec[k]=rl(k)+1;save();sfx("coin");pop(b,`${rl(k)}단계!`);const y=B.scrollTop;renderTabs();B.scrollTop=y;return}const t=TOOLS.find(x=>x.k===k)||au;if(t&&(t.s||0)>S.stars)return;const c=t?t.c:FIL[k]?FIL[k].cost:DRK[k]?DRK[k].cost:TOP[k].cost;if(S.own[k]||S.coins<c)return;const ag=agOf(k),ao=ag&&!agOn(ag)&&agOwn(ag);S.coins-=c;S.own[k]=true;if(ao&&k!=="row")S.off[k]=true;save();const g=grpOf(k),y=B.scrollTop;sfx("coin");if(!g&&!ag)pop(b,"샀어요!");renderTabs();B.scrollTop=y;if(ag)agPop(k);if(g){const e=B.querySelector(`button[data-key="${grpNext(g)}"]`);if(e)pop(e,`${grpLv(g)}단계!`)}})}
  if(tab==="deco"){
   const aw=a=>item("aw_"+a.k,a.n,"",a.cost,S.own["aw_"+a.k]?S.awn!==a.k:S.coins>=a.cost,0,S.awn===a.k?"사용 중":S.own["aw_"+a.k]?"쓰기":0,"w_"+a.k),
-   wr=(p,L,cur,im)=>L.map(x=>item(p+x.k,x.n,"",x.cost,S.own[p+x.k]?cur!==x.k:S.coins>=x.cost,0,cur===x.k?"사용 중":S.own[p+x.k]?"쓰기":0,im(x.k))).join(""),
+   wr=w=>`<div class="sec">${w.t}</div><div class="grid">${w.L.map(x=>{const o=S.own[w.p+x.k],u=S[w.s]===x.k;return item(w.p+x.k,x.n,"",x.cost,o?!u:S.coins>=x.cost,0,u?"사용 중":o?"쓰기":0,w.im(x.k))}).join("")}</div>`,
+   st=x=>{const w=WEAR.find(v=>v.s===x.s),a=S.own["su_"+x.suit],b=S.own[w.p+x.k],u=setNow()===x;return `<div class="it">${PIC("su_"+x.suit)}<div><b>${x.n}</b><small>${SUIT.find(v=>v.k===x.suit).n} 옷 + ${w.L.find(v=>v.k===x.k).n}</small></div><button data-set="${x.suit}" ${a&&b&&!u?"":"disabled"}>${u?"사용 중":a&&b?"입기":`${!!a+!!b}/2`}</button></div>`},
    de=d=>item("de_"+d.k,d.n,d.g?`${AREAS.find(a=>a.k===d.a).n} 단골 이야기 ${REGS.filter(x=>x.a===d.a&&(S.fr[x.id]|0)>=FR[1]).length}/5`:"가게에 놓여요",d.cost,!d.g&&!S.own["de_"+d.k]&&S.coins>=d.cost,0,S.own["de_"+d.k]?"보유":d.g?"선물":0,"d_"+d.k);
-  setHTML(B, `<div class="sec">문어 사장님 옷</div><div class="grid">${wr("su_",SUIT,S.suit,k=>"su_"+k)}</div>
-  <div class="sec">포장 상자</div><div class="grid">${wr("bx_",BOXS,S.box,bxImg)}</div>
+  setHTML(B, `<div class="sec">가게 이름</div><div class="grid"><div class="it">${PIC("s_seat")}<div><b id="nmNow"></b><small>천막에 간판으로 걸려요</small></div><button data-nm="1">${S.nm?"바꾸기":"이름 짓기"}</button></div></div>
+  ${wr(WEAR[0])}<div class="sec">맞춤 세트 · 같이 쓰면 사장님에게 금빛 후광이 생겨요</div><div class="grid">${SETS.map(st).join("")}</div>${WEAR.slice(1).map(wr).join("")}
   <div class="sec">천막 색</div><div class="grid">${AWN.filter(a=>!a.a).map(aw).join("")}</div>
   <div class="sec">장식 (하나마다 손님이 3% 더 기다려요)</div><div class="grid">${DECO.filter(d=>!d.a).map(de).join("")}</div>${AREAS.map(r=>S.own["ar_"+r.k]?`<div class="sec">${r.n} 세트 ${setHas(r.k)}/3 · 다 모으면 ${r.n}에서 코인 +5%</div><div class="grid">${AWN.filter(a=>a.a===r.k).map(aw).join("")}${DECO.filter(d=>d.a===r.k).map(de).join("")}</div>`:"").join("")}`);
-  B.querySelectorAll("button[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key;
+  $("nmNow").textContent=S.nm||"아직 없어요";
+  const redo=()=>{save();const y=B.scrollTop;renderTabs();B.scrollTop=y;applyTheme()};
+  B.querySelector("button[data-nm]").onclick=()=>{$("nmI").value=S.nm;$("ovNm").classList.add("show")};
+  B.querySelectorAll("button[data-set]").forEach(b=>b.onclick=()=>{const x=SETS.find(v=>v.suit===b.dataset.set),w=WEAR.find(v=>v.s===x.s);if(!S.own["su_"+x.suit]||!S.own[w.p+x.k])return;S.suit=x.suit;S[x.s]=x.k;sfx("fever");redo()});
+  B.querySelectorAll("button[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key,w=wearOf(k);
    if(k.startsWith("aw_")){const a=AWN.find(x=>"aw_"+x.k===k);if(!S.own[k]){if(S.coins<a.cost)return;S.coins-=a.cost;S.own[k]=true;sfx("coin");pop(b,"샀어요!")}S.awn=a.k}
-   else if(k.startsWith("su_")||k.startsWith("bx_")){const su=k[0]==="s",x=(su?SUIT:BOXS).find(x=>x.k===k.slice(3));if(!S.own[k]){if(S.coins<x.cost)return;S.coins-=x.cost;S.own[k]=true;sfx("coin");pop(b,"샀어요!")}else sfx("tap");S[su?"suit":"box"]=x.k}
+   else if(w){const x=w.L.find(x=>w.p+x.k===k);if(!S.own[k]){if(S.coins<x.cost)return;S.coins-=x.cost;S.own[k]=true;sfx("coin");pop(b,"샀어요!")}else sfx("tap");S[w.s]=x.k}
    else{const d=DECO.find(x=>"de_"+x.k===k);if(d.g||S.own[k]||S.coins<d.cost)return;S.coins-=d.cost;S.own[k]=true;sfx("coin");pop(b,"샀어요!")}
-   save();const y=B.scrollTop;renderTabs();B.scrollTop=y;applyTheme()})}
+   redo()})}
  if(tab==="area"){
   setHTML(B, `<div class="grid">${AREAS.map(a=>{const own=S.own["ar_"+a.k];return item("ar_"+a.k,a.n,`코인 ×${a.mult}`,0,own&&S.area!==a.k,0,S.area===a.k?"여기서 장사 중":own?"가기":unlDay("ar_"+a.k)+"일차","bg_"+a.k)}).join("")}</div>`);
   B.querySelectorAll("button[data-key]").forEach(b=>b.onclick=()=>{const a=AREAS.find(x=>"ar_"+x.k===b.dataset.key);
@@ -680,6 +699,12 @@ function renderTabs(){setHTML($("tabs"), `<span class="have" aria-label="가진 
 // 단골 이야기 창
 document.addEventListener("click",e=>{const d=e.target.closest(".dex[data-r]");if(!d)return;const r=REGS.find(x=>x.id===d.dataset.r);if(!r)return;const f=S.fr[r.id]|0;sfx("tap");
  setHTML($("stB"),`<div class="sf"><img src="img/c_${r.id}.webp" alt=""><div><b>${r.n}</b><small>${S.vs[r.id]|0}번 왔어요 · 별 3개 ${f}번</small></div></div>${STORY[r.id].map((t,i)=>f>=FR[i]?`<p class="sy">${t}</p>`:`<p class="sy no">별 3개로 ${FR[i]-f}번 더 대접하면 들려줘요</p>`).join("")}`);$("ovSt").classList.add("show")});
+// 가게 이름 짓기
+$("nmR").onclick=()=>{let n;do n=pick1(NMS);while(n===$("nmI").value);$("nmI").value=n;sfx("tap")};
+$("nmN").onclick=()=>{$("nmI").blur();$("ovNm").classList.remove("show")};
+$("nmY").onclick=()=>{S.nm=cleanNm($("nmI").value);$("nmI").blur();save();sfx("coin");$("ovNm").classList.remove("show");renderTabs();renderTop()};
+$("nmI").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();$("nmY").click()}});
+$("nmI").addEventListener("blur",()=>setTimeout(fitView,300));
 $("bSt").onclick=()=>$("ovSt").classList.remove("show");
 // 내 가게 기록
 function recHTML(){const m=REGS.filter(r=>S.vs[r.id]).sort((a,b)=>S.vs[b.id]-S.vs[a.id])[0],d3=Object.values(S.ds).filter(v=>v===3).length;
@@ -713,7 +738,7 @@ $("bGiveS").onclick=()=>{if(!G)return;const RP=RD,g=goal(),s=load();G=null;dropR
 $("bQuit").onclick=()=>{RD=0;$("tut").classList.remove("show");$("ovGive").classList.remove("show");G=null;dropRun();$("ovTitle").classList.add("show");titleBtns()};
 // 화면 비율 맞추기: 너무 작거나 큰 화면(분할 화면·폴드·태블릿)은 통째로 줄이거나 키워서 비율이 안 깨지게 해요
 const VPM=document.querySelector('meta[name="viewport"]'),VP0=VPM.content;let vpA=0,vpO=0,vpOff=false;
-function fitView(){const a=innerWidth/innerHeight;if(vpOff||Math.abs(a-vpA)<.01&&Math.abs(outerWidth-vpO)<2)return;vpA=a;vpO=outerWidth;VPM.content=VP0;
+function fitView(){if(document.activeElement===$("nmI"))return;const a=innerWidth/innerHeight;if(vpOff||Math.abs(a-vpA)<.01&&Math.abs(outerWidth-vpO)<2)return;vpA=a;vpO=outerWidth;VPM.content=VP0;
  setTimeout(()=>{const w=innerWidth,h=innerHeight;vpA=w/h;if(w<=h)return;const k=Math.min(w/740,h/360);if(k>=.99&&k<=1.3)return;
   VPM.content=VP0.replace("width=device-width,initial-scale=1","width="+Math.round(w/k));
   // 이 기능이 안 되는 브라우저면 원래대로 (오른쪽이 잘리지 않게)
@@ -730,7 +755,7 @@ window.onAppPause=()=>{saveRun();if(AC&&AC.state==="running")AC.suspend().catch(
 document.addEventListener("visibilitychange",()=>{if(document.hidden)window.onAppPause()});
 addEventListener("pagehide",()=>window.onAppPause());
 window.onBackKey=()=>{if(window.AppInfo&&AppInfo.close())return true;
- for(const id of ["ovSt","ovBak","ovNew","ovDex","ovHelp"])if($(id).classList.contains("show")){if(id==="ovHelp")$("bHelp").click();else $(id).classList.remove("show");return true}
+ for(const id of ["ovNm","ovSt","ovBak","ovNew","ovDex","ovHelp"])if($(id).classList.contains("show")){if(id==="ovHelp")$("bHelp").click();else $(id).classList.remove("show");return true}
  if($("ovGive").classList.contains("show")){$("bGiveN").click();return true}
  if($("ovPause").classList.contains("show")){$("bResume").click();return true}
  if(G&&!paused){window.onAppPause();return true}

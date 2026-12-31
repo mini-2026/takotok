@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#14162c">
 <meta name="color-scheme" content="only light">
-<meta name="app-version" content="1.2.51">
+<meta name="app-version" content="1.2.52">
 <title>타코톡톡</title>
 <link rel="preload" href="fonts/noto-400.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/noto-700.woff" as="font" type="font/woff" crossorigin>
@@ -14,8 +14,8 @@
 @font-face{font-family:NotoKR;src:url(fonts/noto-400.woff) format("woff");font-weight:400 500;font-display:block}
 @font-face{font-family:NotoKR;src:url(fonts/noto-700.woff) format("woff");font-weight:600 900;font-display:block}
 @font-face{font-family:GameSym;src:url(fonts/sym.woff) format("woff");font-weight:400 900;font-display:block}
-/* 색 이모지 글꼴을 못 쓰는 브라우저(아이폰 등)는 이 줄을 건너뛰고 폰 이모지를 써요 */
-@font-face{font-family:GameEmoji;src:url(fonts/emoji.woff) format("woff") tech(color-CBDT);font-weight:400 900;font-display:block}
+/* 이모지: 안드로이드·아이폰이 모두 지원하는 형식(sbix)이에요. 못 쓰는 브라우저는 이 줄을 건너뛰고 폰 이모지를 써요 */
+@font-face{font-family:GameEmoji;src:url(fonts/emoji.woff) format("woff") tech(color-sbix);font-weight:400 900;font-display:block}
 /* 게임 글꼴을 써서 어떤 폰에서도 같게 보여요. 글꼴에 없는 글자가 폰 글꼴로 나와도 칸이 안 늘어나게 줄 간격을 고정해요 */
 html{line-height:1.4}
 button,input{font-family:inherit;line-height:inherit}
@@ -375,7 +375,7 @@ body:not(:has(.ov.show)) #ver,body:has(#ovEnd.show) #ver,body:has(#ovDex.show) #
 </div></div>
 <div class="ov" id="ovDex"><div class="card"><h2>단골 도감</h2><div id="dexBody"></div><button class="btn" id="bDexX">닫기</button></div></div>
 
-<script src="config.js?v=1.2.51"></script>
-<script src="app-info.js?v=1.2.51"></script>
-<script src="game.js?v=1.2.51"></script>
+<script src="config.js?v=1.2.52"></script>
+<script src="app-info.js?v=1.2.52"></script>
+<script src="game.js?v=1.2.52"></script>
 </body></html>

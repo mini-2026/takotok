@@ -252,7 +252,7 @@ function applyTheme(){const g=`linear-gradient(${AR().bg},#14162c)`;document.bod
  $("boss").src=`img/su_${S.suit}.webp`;$("boss2").src=`img/su_${S.suit}2.webp`;bossLook();const st=setNow();$("bossW").classList.toggle("set",!!st);$("bossT").textContent=st?st.n:"";$("ctr").classList.toggle("set",!!st);fxLook();$("app").dataset.fv=S.fvc;$("app").dataset.tra=S.tra;petSet(0);$("app").classList.toggle("pet",S.pet!=="none");$("boxWrap").style.backgroundImage=`url(img/${bxImg(S.box)}.webp)`;$("gar").classList.toggle("on",setOn(S.area));$("scene").classList.toggle("night",night());octoGone(1);$("scene").style.backgroundImage=`url(img/bg_${night()?"night":S.area}.webp)`;$("ctr").style.backgroundImage=`url(img/st_${STAGES.indexOf(stage())}.webp)`}
 function startDay(){
  dropRun();
- G={t:DAY_LEN,h:Array.from({length:holes()},()=>({s:0,t:0,q:0,f:null})),tray:[],c:Array(seats()).fill(null),spawn:1.5,box:null,ab:0,abx:0,asv:0,earn:0,served:0,lost:0,perfect:0,combo:0,fv:0,best:0,fever:0,rush:false,fx:0,fn:0,fe:0,on:0};
+ G={t:DAY_LEN,h:Array.from({length:holes()},()=>({s:0,t:0,q:0,f:null})),tray:[],c:Array(seats()).fill(null),spawn:1.5,box:null,ab:0,abx:0,asv:0,earn:0,served:0,lost:0,perfect:0,combo:0,fv:0,best:0,fever:0,rush:false,fx:0,fn:0,fe:0,on:0,os:0};
  if(!S.own[selF])selF="oct";if(!S.own[selT])selT="sauce";
  G.ev=evt();G.m=RD?[]:mkMis();G.crit=G.ev===EVT.crit?1:0;
  setDel(false);applyTheme();buildGrill();buildFils();buildDrk();buildTops();renderTop();renderC();renderTray();clearBox();
@@ -262,7 +262,7 @@ function startDay(){
  if(ok)intro();renderCombo();renderMis();
 }
 // 장사 중 저장: 화면이 꺼지거나 앱이 꺼져도 하던 데서 이어져요. 하루가 끝나거나 포기하면 지워요
-const RKEY="tako_run",RN=["t","spawn","ab","abx","asv","earn","served","lost","perfect","combo","fv","best","fever","crit"],RO=["fx","fn","fe","on"];let runT=0; // RO: 나중에 생긴 값이라 없으면 0
+const RKEY="tako_run",RN=["t","spawn","ab","abx","asv","earn","served","lost","perfect","combo","fv","best","fever","crit"],RO=["fx","fn","fe","on","os"];let runT=0; // RO: 나중에 생긴 값이라 없으면 0
 function dropRun(){try{localStorage.removeItem(RKEY)}catch(e){}}
 function saveRun(){runT=0;if(!G||G.tut||G.t<=0)return;const g={rush:G.rush};for(const k of RN)g[k]=G[k];for(const k of RO)g[k]=G[k]||0;
  g.h=G.h.map(h=>[h.s,h.t,h.q,h.f]);g.tray=G.tray.concat(G.box?G.box.balls:[]).map(b=>[b.f,b.q]);
@@ -654,25 +654,35 @@ function fvMore(v){const a=Math.min(v,FXM-G.fx);if(a>0){G.fx+=a;G.fever+=a}}
 function fvServe(st,tot){if(chNow()==="nofev")return;if(!G.fever){if(st===3){G.fv++;feverUp()}renderCombo();return}
  G.fe+=tot;if(st>=2){G.fn++;fvMore(.8);if(G.fn===supN()){banner(UI("fire")+" 슈퍼 피버! 코인 3배");sfx("fever")}}renderCombo()}
 let fvL=-1;function fvLook(){const v=G&&G.fever>0?fvX()-1:0;if(v===fvL)return;fvL=v;bossLook();gw.classList.toggle("fever",v>0);const c=$("scene").classList;c.toggle("fv",v>0);c.toggle("sf",v>1);$("combo").classList.toggle("sf",v>1)}
-// 문어의 복수: 7일차부터 문어가 와요. 도둑 문어는 불판을 뛰어다니다 다 된 타코야끼를 훔치고, 눌러앉는 문어는 굽는 칸을 깔고 앉아 못 뒤집게 해서 태워요(자동화도 막혀요)
-// 한 번 올 때 [훔치는 수, 깔고 앉는 칸]: 둘을 더해 4까지만. 하루에 오는 횟수(OCN)도 날마다 늘어요
+// 문어의 복수: 7일차부터 문어가 와요. 도둑 문어는 불판을 뛰어다니다 다 된 타코야끼를 훔치고, 눌러앉는 문어는 굽는 칸을 깔고 앉아 못 뒤집게 해서 태워요(자동화도 막혀요). 도둑은 재빨리 눌러서 잡고, 눌러앉은 문어는 밀어서 떼어 내요
+// [도둑 한 마리가 훔치는 수, 도둑 한 마리당 눌러앉는 문어 수]. 하루에 오는 도둑 수(OCN)도 날마다 늘어요
 const OCP=()=>D()<16?[1,0]:D()<31?[1,1]:D()<46?[2,1]:[2,2];
-const OCN=()=>D()<7?0:Math.min(4,1+Math.floor((D()-1)/15))+(night()?1:0),oc=$("octo");["sit","sit2","thief2","end1","end2","end3"].forEach(k=>new Image().src=`img/n_${k}.webp`);
+const OCN=()=>D()<7?0:2*(Math.min(4,1+Math.floor((D()-1)/15))+(night()?1:0)),oc=$("octo");["sit","sit2","thief2","end1","end2","end3"].forEach(k=>new Image().src=`img/n_${k}.webp`);
+// 도둑과 눌러앉는 문어는 하루에 고르게 나눠서 한 마리씩 시간차를 두고 와요. OCS=j번째가 올 때(장사 시작 뒤 몇 초), OCG=앞 문어와의 최소 간격, 한 화면에는 4마리까지
+const OCS=(j,n,z)=>{const r=Math.sin(D()*12.9+j*78.2+z*37.7)*43758.5;return 10+68*(j+.15+.7*(r-Math.floor(r)))/n},OCG=n=>Math.max(1.8,Math.min(5,41/n));
 // 잡히면 그 자리에서 깜짝 놀란 얼굴로 사라져요 (보이기만 하고 게임 계산에는 영향 없음)
-function octoBye(el,im){const g=document.createElement("span");g.className="oct bye";g.style.cssText=el.style.cssText;setHTML(g,`<img src="img/${im}.webp" alt="">`);gw.appendChild(g);setTimeout(()=>g.remove(),650)}
+function octoBye(el,im){const g=document.createElement("span");g.className="oct bye";g.style.cssText=el.style.cssText;setHTML(g,`<img src="img/${im}.webp" alt="">`);gw.appendChild(g);setTimeout(()=>g.remove(),650);return g}
 function octoGone(all){oc.hidden=true;if(G)G.oc=null;if(all){document.querySelectorAll(".sit,.bye").forEach(e=>e.remove());if(G)G.sit=[]}}
-function octoGo(){const L=G.h.map((h,i)=>i).filter(i=>i!==G.oc.i&&!G.h[i].bl),b=L.filter(i=>G.h[i].s===1||G.h[i].s===2),p=b.length?b:L;if(!p.length)return;G.oc.i=p[Math.random()*p.length|0];G.oc.t=1.05-.35*heat();octoAt()}
+function octoGo(){const L=G.h.map((h,i)=>i).filter(i=>i!==G.oc.i&&!G.h[i].bl),b=L.filter(i=>G.h[i].s===1||G.h[i].s===2),p=b.length?b:L;if(!p.length)return;G.oc.i=p[Math.random()*p.length|0];G.oc.t=.85-.25*heat();octoAt()}
 function octoPut(el,i){const e=G.h[i].el.getBoundingClientRect(),w=gw.getBoundingClientRect(),z=Math.max(46,e.width*1.05);el.style.width=el.style.height=z+"px";el.style.left=e.left+e.width/2-w.left-gw.clientLeft-z/2+"px";el.style.top=e.top+e.height/2-w.top-gw.clientTop-z/2+"px"}
 function octoAt(){if(G.oc&&G.oc.i>=0)octoPut(oc,G.oc.i);for(const x of G.sit||[])octoPut(x.el,x.i)}
 // 눌러앉는 문어: 잘 익고 있는 칸에 앉아서, 쫓아내지 않으면 탈 때까지 안 비켜요
-function sitDown(){const L=G.h.map((h,i)=>i).filter(i=>{const h=G.h[i];return!h.bl&&i!==G.oc.i&&(h.s===1&&h.f&&h.t>.6&&h.t<W1[0]||h.s===2&&h.t>.4&&h.t<W2[0])});if(!L.length)return false;
+function sitDown(){const L=G.h.map((h,i)=>i).filter(i=>{const h=G.h[i];return!h.bl&&!(G.oc&&i===G.oc.i)&&(h.s===1&&h.f&&h.t>.6&&h.t<W1[0]||h.s===2&&h.t>.4&&h.t<W2[0])});if(!L.length)return false;
  const i=L[Math.random()*L.length|0],el=document.createElement("button"),x={i,el};el.type="button";el.className="oct sit";el.setAttribute("aria-label","문어 쫓아내기");setHTML(el,'<img src="img/n_sit.webp" alt="">');
- el.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();sitHit(x)});G.h[i].bl=true;G.sit.push(x);gw.appendChild(el);octoPut(el,i);sfx("tap");return true}
+ // 눌러서는 안 비켜요: 손가락을 따라오다가 어느 쪽으로든 밀면 떨어져요. 그냥 누르면 옆으로 살짝 밀렸다 돌아와요
+ let d=null;const mv=(a,b)=>el.style.transform=a||b?`translate(${a}px,${b}px)`:"";
+ el.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();if(paused||d)return;d={id:e.pointerId,x:e.clientX,y:e.clientY,t:0};try{el.setPointerCapture(e.pointerId)}catch(_){}});
+ el.addEventListener("pointermove",e=>{if(!d||paused||e.pointerId!==d.id)return;const a=e.clientX-d.x,b=e.clientY-d.y,l=Math.hypot(a,b);if(l>5)d.t=1;mv(a,b);if(l>=PUSH){d=null;sitHit(x,a/l,b/l)}});
+ const up=e=>{if(!d||e.pointerId!==d.id)return;const tap=!d.t;d=null;if(tap&&!paused){sfx("tap");mv(12,0);setTimeout(()=>{if(!d)mv(0,0)},130)}else mv(0,0)};
+ el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);G.h[i].bl=true;G.sit.push(x);gw.appendChild(el);octoPut(el,i);sfx("tap");return true}
 function sitOff(x){G.h[x.i].bl=false;x.el.remove();G.sit=G.sit.filter(y=>y!==x)}
-function sitHit(x){if(!G||paused||!G.sit.includes(x))return;octoBye(x.el,"n_sit2");sitOff(x);sfx("ok");if(G.fever)fvMore(.7);else{G.fv++;feverUp()}renderCombo()}
+const PUSH=24;function sitHit(x,a=1,b=0){if(!G||paused||!G.sit.includes(x))return;const g=octoBye(x.el,"n_sit2");g.classList.add("fly");g.style.setProperty("--dx",a*130+"px");g.style.setProperty("--dy",b*130+"px");sitOff(x);sfx("ok");if(G.fever)fvMore(.7);else{G.fv++;feverUp()}renderCombo()}
 function octoStep(dt){G.sit=G.sit||[];for(const x of G.sit){const k=G.h[x.i].s;if(k===9){pop(x.el,"문어 때문에 탔어요");sitOff(x)}else if(!k)sitOff(x)}
- const n=OCN();if(!G.oc){if(!G.sit.length&&G.on<n&&G.t>8&&G.t<DAY_LEN*(1-(G.on+.7)/(n+.8))&&G.h.some(h=>h.s===2)){G.on++;G.oc={i:-1,t:0,n:6,hp:D()<20?1:2,b:OCP()[1],bt:.5};octoGo();oc.hidden=false;sfx("tap")}return}
- if(G.oc.b>0&&(G.oc.bt-=dt)<=0){G.oc.bt=.9;if(sitDown())G.oc.b--}
+ const n=OCN(),m2=n*OCP()[1];G.og=Math.max(0,(G.og||0)-dt);
+ if(n&&!G.og&&G.t>6&&G.sit.length+(G.oc?1:0)<4){const e=DAY_LEN-G.t,a=!G.oc&&G.on<n&&G.h.some(h=>h.s===2)?OCS(G.on,n,0):99,b=G.os<m2?OCS(G.os,m2,1):99;
+  const sit=()=>{if(b>e||!sitDown())return false;G.os++;return true},thief=()=>{if(a>e)return false;G.on++;G.oc={i:-1,t:0,n:4,hp:D()<20?1:2};octoGo();oc.hidden=false;sfx("tap");return true};
+  if(a<b?thief()||sit():sit()||thief())G.og=OCG(n+m2)}
+ if(!G.oc)return;
  G.oc.t-=dt;if(G.oc.t>0)return;if(--G.oc.n>0){octoGo();return}
  // 다 된 것만 훔쳐요: 쟁반에 담긴 것부터, 없으면 불판에서 다 익은 것
  let k=0;const m=OCP()[0];while(k<m&&G.tray.length){G.tray.pop();k++}if(k)renderTray();

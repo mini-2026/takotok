@@ -242,11 +242,14 @@ let fxK="";function fxLook(){if(fxK===S.eff)return;fxK=S.eff;setHTML($("fx"),S.e
 // 가게 동물: 누르거나 별 3개를 받으면 잠깐 웃어요
 let petT=0;function petSet(on){clearTimeout(petT);const p=$("pet");p.hidden=S.pet==="none";if(p.hidden)return;const u=`img/p_${S.pet}${on?"2":""}.webp`;if(p.getAttribute("src")!==u)p.src=u;if(on)petT=setTimeout(()=>petSet(0),1400);else if(petSet.k!==S.pet){petSet.k=S.pet;new Image().src=`img/p_${S.pet}2.webp`}}
 $("pet").addEventListener("pointerdown",e=>{e.stopPropagation();if(paused)return;sfx("tap");petSet(1)});
+// 문어 사장님: 피버 동안, 그리고 별 3개 대접·완벽 5번 연속·문어 잡기 뒤 잠깐 활짝 웃어요 (보이기만 해요)
+let bsT=0;function bossLook(){$("bossW").classList.toggle("sm",bsT>0||!!(G&&G.fever>0))}
+function bossHi(){clearTimeout(bsT);bsT=setTimeout(()=>{bsT=0;bossLook()},1300);bossLook()}
 function applyTheme(){const g=`linear-gradient(${AR().bg},#14162c)`;document.body.style.background=AR().bg;$("app").style.background=g;
  $("awn").style.setProperty("--awimg",awnImg(AWN.find(a=>a.k===S.awn).c));
  const ds=DECO.filter(d=>S.own["de_"+d.k]&&(!d.a||d.a===S.area)),im=d=>`<img src="img/d_${d.k}.webp" alt="">`;
  setHTML($("decs"), ds.filter(d=>DECUP.includes(d.k)).map(im).join(""));setHTML($("decd"), ds.filter(d=>!DECUP.includes(d.k)).map(im).join(""));
- $("boss").src=`img/su_${S.suit}.webp`;const st=setNow();$("bossW").classList.toggle("set",!!st);$("bossT").textContent=st?st.n:"";$("ctr").classList.toggle("set",!!st);fxLook();$("app").dataset.fv=S.fvc;$("app").dataset.tra=S.tra;petSet(0);$("app").classList.toggle("pet",S.pet!=="none");$("boxWrap").style.backgroundImage=`url(img/${bxImg(S.box)}.webp)`;$("gar").classList.toggle("on",setOn(S.area));$("scene").classList.toggle("night",night());octoGone(1);$("scene").style.backgroundImage=`url(img/bg_${night()?"night":S.area}.webp)`;$("ctr").style.backgroundImage=`url(img/st_${STAGES.indexOf(stage())}.webp)`}
+ $("boss").src=`img/su_${S.suit}.webp`;$("boss2").src=`img/su_${S.suit}2.webp`;bossLook();const st=setNow();$("bossW").classList.toggle("set",!!st);$("bossT").textContent=st?st.n:"";$("ctr").classList.toggle("set",!!st);fxLook();$("app").dataset.fv=S.fvc;$("app").dataset.tra=S.tra;petSet(0);$("app").classList.toggle("pet",S.pet!=="none");$("boxWrap").style.backgroundImage=`url(img/${bxImg(S.box)}.webp)`;$("gar").classList.toggle("on",setOn(S.area));$("scene").classList.toggle("night",night());octoGone(1);$("scene").style.backgroundImage=`url(img/bg_${night()?"night":S.area}.webp)`;$("ctr").style.backgroundImage=`url(img/st_${STAGES.indexOf(stage())}.webp)`}
 function startDay(){
  dropRun();
  G={t:DAY_LEN,h:Array.from({length:holes()},()=>({s:0,t:0,q:0,f:null})),tray:[],c:Array(seats()).fill(null),spawn:1.5,box:null,ab:0,abx:0,asv:0,earn:0,served:0,lost:0,perfect:0,combo:0,fv:0,best:0,fever:0,rush:false,fx:0,fn:0,fe:0,on:0};
@@ -359,7 +362,7 @@ function tapHole(i){
   if(h.t<1.2){yet(el);return}
   if(G.tray.length>=cap()){pop(el,"쟁반이 가득!");return}
   const q=h.q+(h.t>=W2[0]?2:1);G.tray.push({f:h.f,q});
-  if(q===4){G.perfect++;G.combo++;if(G.fever)fvMore(.4);else G.fv++;G.best=Math.max(G.best,G.combo);stat("perf",1);stat("combo",G.combo,1);mis("perf",1);mis("combo",G.combo,1);pop(el,G.combo>1?`완벽 ×${G.combo}`:"완벽!");sfx("ok");
+  if(q===4){G.perfect++;G.combo++;if(G.fever)fvMore(.4);else G.fv++;G.best=Math.max(G.best,G.combo);stat("perf",1);stat("combo",G.combo,1);mis("perf",1);mis("combo",G.combo,1);pop(el,G.combo>1?`완벽 ×${G.combo}`:"완벽!");if(G.combo%5===0)bossHi();sfx("ok");
    feverUp()}
   else{G.combo=0;sfx("box")}
   h.s=0;h.t=0;h.f=null;renderTray()}
@@ -499,7 +502,7 @@ function serve(){
  if(c.r.a){const id=c.r.id;S.vs[id]=(S.vs[id]|0)+1;if(st===3)friend(c.r)}
  const lo=[["late",c.pat*1.6],["bake",bake],["top",tp],["drink",dq]].sort((a,b)=>a[1]-b[1])[0];addRv(c,st,lo[1]<.8?lo[0]:"ok");
  const R=[["e3","이게 뭐예요"],["e2","그럭저럭"],["e1","맛있어요"],["e0","최고예요!"]][st];
- const el=c.el;setHTML(el.querySelector(".bubble"), `<div class="re"><i class="fc" style="background-image:url(img/${R[0]}.webp)"></i><span>${R[1]}</span>${st?`<span class="st">${STAR(st)}</span>`:""}</div>`);c.leaving=true;c.html=[...el.childNodes].map(n=>n.cloneNode(true));el.classList.add("leave");pop(el.querySelector(".who")||el,(mn?`${IC(mn.k)} ${mn.n} `:"")+`${CN} +${cm(got)}`+(G.fever?` ×${fvX()}`:"")+(tipN>0&&!RD?` · 팁 ${cm(tipN)}`:""));flyCoin(el);if(st===3){pop($("boss"),IC("e0"));petSet(1)}
+ const el=c.el;setHTML(el.querySelector(".bubble"), `<div class="re"><i class="fc" style="background-image:url(img/${R[0]}.webp)"></i><span>${R[1]}</span>${st?`<span class="st">${STAR(st)}</span>`:""}</div>`);c.leaving=true;c.html=[...el.childNodes].map(n=>n.cloneNode(true));el.classList.add("leave");pop(el.querySelector(".who")||el,(mn?`${IC(mn.k)} ${mn.n} `:"")+`${CN} +${cm(got)}`+(G.fever?` ×${fvX()}`:"")+(tipN>0&&!RD?` · 팁 ${cm(tipN)}`:""));flyCoin(el);if(st===3){pop($("boss"),IC("e0"));petSet(1);bossHi()}
  const i=b.ci;if(leaf)leafPay(c,i,leaf);else setTimeout(()=>{if(G&&G.c[i]===c){G.c[i]=null;renderC()}},1200);
  clearBox();renderTop();sfx(st>=2?"coin":"bad");checkAch();if(G.tut)tutEnd()
 }
@@ -650,7 +653,7 @@ const FXM=5,fvX=()=>G.fever?G.fn>=supN()?3:2:1;
 function fvMore(v){const a=Math.min(v,FXM-G.fx);if(a>0){G.fx+=a;G.fever+=a}}
 function fvServe(st,tot){if(chNow()==="nofev")return;if(!G.fever){if(st===3){G.fv++;feverUp()}renderCombo();return}
  G.fe+=tot;if(st>=2){G.fn++;fvMore(.8);if(G.fn===supN()){banner(UI("fire")+" 슈퍼 피버! 코인 3배");sfx("fever")}}renderCombo()}
-let fvL=-1;function fvLook(){const v=G&&G.fever>0?fvX()-1:0;if(v===fvL)return;fvL=v;gw.classList.toggle("fever",v>0);const c=$("scene").classList;c.toggle("fv",v>0);c.toggle("sf",v>1);$("combo").classList.toggle("sf",v>1)}
+let fvL=-1;function fvLook(){const v=G&&G.fever>0?fvX()-1:0;if(v===fvL)return;fvL=v;bossLook();gw.classList.toggle("fever",v>0);const c=$("scene").classList;c.toggle("fv",v>0);c.toggle("sf",v>1);$("combo").classList.toggle("sf",v>1)}
 // 문어의 복수: 7일차부터 문어가 와요. 도둑 문어는 불판을 뛰어다니다 다 된 타코야끼를 훔치고, 눌러앉는 문어는 굽는 칸을 깔고 앉아 못 뒤집게 해서 태워요(자동화도 막혀요)
 // 한 번 올 때 [훔치는 수, 깔고 앉는 칸]: 둘을 더해 4까지만. 하루에 오는 횟수(OCN)도 날마다 늘어요
 const OCP=()=>D()<16?[1,0]:D()<31?[1,1]:D()<46?[2,1]:[2,2];
@@ -676,7 +679,7 @@ function octoStep(dt){G.sit=G.sit||[];for(const x of G.sit){const k=G.h[x.i].s;i
  for(const h of G.h)if(k<m&&!h.bl&&h.s===2&&h.t>=W2[0]){h.s=0;h.t=0;h.f=null;drawHole(h);k++}
  pop(oc,k?`문어가 ${k}개 훔쳐 갔어요`:"문어가 빈손으로 갔어요");sfx(k?"bad":"tap");octoGone()}
 function octoHit(){const o=G&&G.oc;if(!o||paused)return;if(--o.hp>0){sfx("tap");octoGo();return}
- const v=Math.max(15,Math.round(goal()*.012));G.earn+=v;S.coins+=RD?Math.round(v/2):v;const r=oc.getBoundingClientRect();pop({getBoundingClientRect:()=>({left:r.left,width:r.width,height:r.height,top:r.top-r.height*.75})},`잡았다! ${CN} +${cm(v)}`);octoBye(oc,"n_thief2");sfx("ok");if(G.fever)fvMore(2);else{G.fv+=3;feverUp()}renderCombo();renderTop();octoGone()}
+ const v=Math.max(15,Math.round(goal()*.012));G.earn+=v;S.coins+=RD?Math.round(v/2):v;const r=oc.getBoundingClientRect();pop({getBoundingClientRect:()=>({left:r.left,width:r.width,height:r.height,top:r.top-r.height*.75})},`잡았다! ${CN} +${cm(v)}`);octoBye(oc,"n_thief2");bossHi();sfx("ok");if(G.fever)fvMore(2);else{G.fv+=3;feverUp()}renderCombo();renderTop();octoGone()}
 oc.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();octoHit()});
 // 마감 화면 왼쪽: 다 안 보이면 줄 간격·별을 줄이고, 그래도 넘치면 스크롤
 function fitEnd(){const e=$("endS");e.className="";if(e.scrollHeight>e.clientHeight+1)e.className="tight"}

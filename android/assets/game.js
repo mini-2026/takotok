@@ -446,6 +446,9 @@ const GI=[0,1,2,3,4,5,6].map(k=>{const i=new Image();i.src=`img/g${k}.webp`;retu
 function drawBox(){sizeBox();cx.clearRect(0,0,cv.width,cv.height);
  if(!G||!G.box)return;const B=IMG.ball;ballPos(G.box.balls.length).forEach(([x,y,r])=>{if(B.complete&&B.naturalWidth)cx.drawImage(B,x-r,y-r,r*2,r*2);else{cx.fillStyle="#d98b35";cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}})}
 function redrawBox(){drawBox()}
+// 가쓰오·파래: 조각 그림 4가지 중 하나를 돌려 가며 뿌려요 (그림이 아직 안 불러와졌으면 단색 조각). [한 칸 크기, 그리는 크기]
+const BIT={katsuo:["x_kat",72,34],aonori:["x_aon",40,15]},BITI={};for(const k in BIT){BITI[k]=new Image();BITI[k].src=`img/${BIT[k][0]}.webp`}
+function sprinkle(k,x,y){const i=BITI[k],[,c,z0]=BIT[k],z=z0*(.8+Math.random()*.4);cx.save();cx.translate(x,y);cx.rotate(Math.random()*6.28);if(i.complete&&i.naturalWidth)cx.drawImage(i,(Math.random()*4|0)*c,0,c,c,-z/2,-z/2,z,z);else{cx.fillStyle=TOP[k].c;cx.fillRect(-z/4,-z/6,z/2,z/3)}cx.restore()}
 function clearBox(){G.box=null;drawBox();setHTML($("boxMsg"), "손님을 누르면<br>상자에 담아요");$("serveBtn").disabled=true;renderMeters();renderDrk()}
 function renderMeters(){document.querySelectorAll(".tc").forEach(c=>{const k=c.dataset.t,a=G&&G.box?G.box.amt[k]:0;c.querySelector(".m i").style.width=Math.min(100,a/2)+"%";
  const cu=G&&G.box?G.c[G.box.ci]:null;c.classList.toggle("req",!!(cu&&cu.top.includes(k)))})}
@@ -456,8 +459,7 @@ bw.addEventListener("pointermove",e=>{if(!rub||rub.id!==e.pointerId||paused||!G|
  addTop(x,y,d);rub.x=x;rub.y=y});
 function addTop(x,y,d){const T=TOP[selT],a=G.box.amt;
  if(T.m==="line")a[selT]+=d/cv.width*18;
- else{rub.acc+=d;if(d===0||rub.acc>14){rub.acc=0;a[selT]+=6;cx.fillStyle=T.c;for(let k=0;k<3;k++){const px=x+(Math.random()-.5)*30,py=y+(Math.random()-.5)*30;
-  if(T.m==="flake"){cx.save();cx.translate(px,py);cx.rotate(Math.random()*3);cx.fillRect(-5,-3,10,6);cx.restore()}else{cx.beginPath();cx.arc(px,py,2.5,0,7);cx.fill()}}}}
+ else{rub.acc+=d;if(d===0||rub.acc>14){rub.acc=0;a[selT]+=6;for(let j=T.m==="flake"?1:3;j--;)sprinkle(selT,x+(Math.random()-.5)*34,y+(Math.random()-.5)*34)}}
  renderMeters()}
 function topScore(c,a){let s=0,n=0;for(const k in TOP){if(!S.own[k])continue;const v=a[k];
  if(c.top.includes(k)){n++;s+=v>=70&&v<=130?1:v>=40&&v<=170?.6:v>0?.25:0}else if(v>15){n++;s+=.4}}
@@ -623,7 +625,7 @@ function autoStaff(dt){
 function autoBox(){const c=G.c[G.box.ci];if(!c)return;
  for(const k of c.top){if(!S.own[k]||!(k==="sauce"?on("a_sauce"):on("a_top")))continue;const T=TOP[k],W=cv.width,H=cv.height;
   if(T.m==="line"){const P=[];for(let j=0;j<=8;j++)P.push([W*.15+W*.7*j/8,H/2+((j+(k==="mayo"?1:0))%2?-1:1)*H*(k==="wasabi"?.12:j%8?.3:.22)]);sauceLine(k,P)}
-  else{cx.fillStyle=T.c;for(let j=0;j<36;j++){const x=W*(.15+.7*Math.random()),y=H*(.15+.7*Math.random());if(T.m==="flake"){cx.save();cx.translate(x,y);cx.rotate(Math.random()*3);cx.fillRect(-5,-3,10,6);cx.restore()}else{cx.beginPath();cx.arc(x,y,2.5,0,7);cx.fill()}}}
+  else for(let j=T.m==="flake"?16:40;j--;)sprinkle(k,W*(.15+.7*Math.random()),H*(.2+.6*Math.random()));
   G.box.amt[k]=100}
  if(c.dr&&on("a_drink"))G.box.dr={k:c.dr,q:1};renderMeters();renderDrk()}
 function endDay(){

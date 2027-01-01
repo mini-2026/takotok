@@ -26,6 +26,7 @@ ap.add_argument('--perday', type=int, default=5, help='하루에 몇 판 하는�
 ap.add_argument('--seed', type=int, default=1, help='같은 값이면 같은 운')
 ap.add_argument('--maxlv', type=int, default=0, help='idle에서 1=알바를 모두 5단계로')
 ap.add_argument('--full', type=int, default=0, help='1=15일차에 다 산 채로 시작(어느 실력이든)')
+ap.add_argument('--day', type=int, default=15, help='--full 1일 때 시작할 일차')
 ap.add_argument('--off', default='', help='끄거나 안 산 것으로 할 것. 예: a_smart,row')
 ap.add_argument('--ablate', type=int, default=0, help='1=다 산 채로 하나씩만 꺼 보며 켜는 게 이득인지 표로 (켜서 나빠지면 ⚠️)')
 ap.add_argument('--buy', default='', help='all 또는 a_pick,a_pro처럼: 자동화를 살 때마다, 사기 바로 전과 후를 비교')
@@ -81,7 +82,7 @@ function bot(k){
   if(busy>0||!G)return;
   // 문어와 너구리 나뭇잎: 알아채는 데 조금 걸리고, 초보는 자주 놓친다
   if(typeof octoHit!=="undefined"){if(G.oc){if(ocT>.5+k.late){ocT=-.3;spend(k.act);if(br()<.85-k.early)octoHit();return}}
-   const st=(G.sit||[])[0];if(st){if(siT>.5+k.late){siT=-.3;spend(k.act);if(br()<.85-k.early)sitHit(st);return}}
+   const st=(G.sit||[])[0];if(st){if(siT>.5+k.late){siT=-.3;spend(k.act*1.3);if(br()<.85-k.early)sitHit(st);return}}
    const lf=G.c.find(c=>c&&c.lf&&c.lf.L.includes(1)&&c.lf.t<LEAFT-.4-k.late);if(lf){spend(k.act);leafTap(lf,br()<k.early?lf.lf.L.findIndex(x=>x!==1):lf.lf.L.indexOf(1));return}}
   const H=G.h,act=[];
   // 1) 익은 칸: 뒤집거나 담기 — 탈 것 같은 칸부터
@@ -124,7 +125,7 @@ function play(o){
  const log={sk:o.sk,seed:o.seed,buy:{},days:[]};
  try{
   localStorage.clear();localStorage.setItem(HKEY,"1");RD=0;S=fresh();
-  if(o.sk==="idle"||o.full){for(const t of [...TOOLS,...AUTO])S.own[t.k]=true;if(o.maxlv)for(const t of AUTO)S.lv[t.k]=LMAX-1;S.stars=50;S.day=15;grantUnl(1);for(const k of o.off||[]){if(!o.unown&&AUTO.some(a=>a.k===k))S.off[k]=true;else delete S.own[k]}}
+  if(o.sk==="idle"||o.full){for(const t of [...TOOLS,...AUTO])S.own[t.k]=true;if(o.maxlv)for(const t of AUTO)S.lv[t.k]=LMAX-1;S.stars=50;S.day=o.day||15;grantUnl(1);for(const k of o.off||[]){if(!o.unown&&AUTO.some(a=>a.k===k))S.off[k]=true;else delete S.own[k]}}
   for(let d=1;d<=o.days;d++){
    if((d-1)%o.perday===0){const y=new Date();y.setDate(y.getDate()-1);S.att.d=S.att.n?ymd(y):""}
    if(o.flat){S.gm=o.flat;S.ez=S.fl=0}const c0=S.coins,s0=S.stars,day=S.day;if(o.ch&&S.day>=CHDAY)S.ch={d:S.day,k:o.ch};if(o.xtra){for(const m of MENUS)if(S.own[m.a]&&S.own[m.b])S.own[m.k]=true;for(const x of AWN)if(x.a)S.own['aw_'+x.k]=true;for(const x of DECO)if(x.a)S.own['de_'+x.k]=true}startDay();paused=false;
@@ -166,7 +167,7 @@ def run(A):
     js = patched(os.path.join(A.dir, 'game.js'))
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=A.dir))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    jobs = [dict(sk=s, seed=A.seed * 1000 + i, days=A.days, auto=A.auto, perday=A.perday, maxlv=A.maxlv, flat=4 if A.ablate else 1 if A.buy else 0, unown=1 if A.buy else 0, full=A.full, ch=A.ch, xtra=A.xtra, off=[k for k in A.off.split(',') if k])
+    jobs = [dict(sk=s, seed=A.seed * 1000 + i, days=A.days, auto=A.auto, perday=A.perday, maxlv=A.maxlv, flat=4 if A.ablate else 1 if A.buy else 0, unown=1 if A.buy else 0, full=A.full, day=A.day, ch=A.ch, xtra=A.xtra, off=[k for k in A.off.split(',') if k])
             for s in A.skills.split(',') for i in range(A.n)]
     res, errs, t0 = [], [], time.time()
     with sync_playwright() as p:

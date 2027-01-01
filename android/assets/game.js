@@ -646,8 +646,10 @@ let fvL=-1;function fvLook(){const v=G&&G.fever>0?fvX()-1:0;if(v===fvL)return;fv
 // 문어의 복수: 7일차부터 문어가 와요. 도둑 문어는 불판을 뛰어다니다 다 된 타코야끼를 훔치고, 눌러앉는 문어는 굽는 칸을 깔고 앉아 못 뒤집게 해서 태워요(자동화도 막혀요)
 // 한 번 올 때 [훔치는 수, 깔고 앉는 칸]: 둘을 더해 4까지만. 하루에 오는 횟수(OCN)도 날마다 늘어요
 const OCP=()=>D()<16?[1,0]:D()<31?[1,1]:D()<46?[2,1]:[2,2];
-const OCN=()=>D()<7?0:Math.min(4,1+Math.floor((D()-1)/15))+(night()?1:0),oc=$("octo");new Image().src="img/n_sit.webp";
-function octoGone(all){oc.hidden=true;if(G)G.oc=null;if(all){document.querySelectorAll(".sit").forEach(e=>e.remove());if(G)G.sit=[]}}
+const OCN=()=>D()<7?0:Math.min(4,1+Math.floor((D()-1)/15))+(night()?1:0),oc=$("octo");["sit","sit2","thief2"].forEach(k=>new Image().src=`img/n_${k}.webp`);
+// 잡히면 그 자리에서 깜짝 놀란 얼굴로 사라져요 (보이기만 하고 게임 계산에는 영향 없음)
+function octoBye(el,im){const g=document.createElement("span");g.className="oct bye";g.style.cssText=el.style.cssText;setHTML(g,`<img src="img/${im}.webp" alt="">`);gw.appendChild(g);setTimeout(()=>g.remove(),650)}
+function octoGone(all){oc.hidden=true;if(G)G.oc=null;if(all){document.querySelectorAll(".sit,.bye").forEach(e=>e.remove());if(G)G.sit=[]}}
 function octoGo(){const L=G.h.map((h,i)=>i).filter(i=>i!==G.oc.i&&!G.h[i].bl),b=L.filter(i=>G.h[i].s===1||G.h[i].s===2),p=b.length?b:L;if(!p.length)return;G.oc.i=p[Math.random()*p.length|0];G.oc.t=1.05-.35*heat();octoAt()}
 function octoPut(el,i){const e=G.h[i].el.getBoundingClientRect(),w=gw.getBoundingClientRect(),z=Math.max(46,e.width*1.05);el.style.width=el.style.height=z+"px";el.style.left=e.left+e.width/2-w.left-gw.clientLeft-z/2+"px";el.style.top=e.top+e.height/2-w.top-gw.clientTop-z/2+"px"}
 function octoAt(){if(G.oc&&G.oc.i>=0)octoPut(oc,G.oc.i);for(const x of G.sit||[])octoPut(x.el,x.i)}
@@ -656,7 +658,7 @@ function sitDown(){const L=G.h.map((h,i)=>i).filter(i=>{const h=G.h[i];return!h.
  const i=L[Math.random()*L.length|0],el=document.createElement("button"),x={i,el};el.type="button";el.className="oct sit";el.setAttribute("aria-label","문어 쫓아내기");setHTML(el,'<img src="img/n_sit.webp" alt="">');
  el.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();sitHit(x)});G.h[i].bl=true;G.sit.push(x);gw.appendChild(el);octoPut(el,i);sfx("tap");return true}
 function sitOff(x){G.h[x.i].bl=false;x.el.remove();G.sit=G.sit.filter(y=>y!==x)}
-function sitHit(x){if(!G||paused||!G.sit.includes(x))return;pop(x.el,"쫓아냈다!");sitOff(x);sfx("ok");if(G.fever)fvMore(.7);else{G.fv++;feverUp()}renderCombo()}
+function sitHit(x){if(!G||paused||!G.sit.includes(x))return;octoBye(x.el,"n_sit2");sitOff(x);sfx("ok");if(G.fever)fvMore(.7);else{G.fv++;feverUp()}renderCombo()}
 function octoStep(dt){G.sit=G.sit||[];for(const x of G.sit){const k=G.h[x.i].s;if(k===9){pop(x.el,"문어 때문에 탔어요");sitOff(x)}else if(!k)sitOff(x)}
  const n=OCN();if(!G.oc){if(!G.sit.length&&G.on<n&&G.t>8&&G.t<DAY_LEN*(1-(G.on+.7)/(n+.8))&&G.h.some(h=>h.s===2)){G.on++;G.oc={i:-1,t:0,n:6,hp:D()<20?1:2,b:OCP()[1],bt:.5};octoGo();oc.hidden=false;sfx("tap")}return}
  if(G.oc.b>0&&(G.oc.bt-=dt)<=0){G.oc.bt=.9;if(sitDown())G.oc.b--}
@@ -666,7 +668,7 @@ function octoStep(dt){G.sit=G.sit||[];for(const x of G.sit){const k=G.h[x.i].s;i
  for(const h of G.h)if(k<m&&!h.bl&&h.s===2&&h.t>=W2[0]){h.s=0;h.t=0;h.f=null;drawHole(h);k++}
  pop(oc,k?`문어가 ${k}개 훔쳐 갔어요`:"문어가 빈손으로 갔어요");sfx(k?"bad":"tap");octoGone()}
 function octoHit(){const o=G&&G.oc;if(!o||paused)return;if(--o.hp>0){sfx("tap");octoGo();return}
- const v=Math.max(15,Math.round(goal()*.012));G.earn+=v;S.coins+=RD?Math.round(v/2):v;pop(oc,`잡았다! ${CN} +${cm(v)}`);sfx("ok");if(G.fever)fvMore(2);else{G.fv+=3;feverUp()}renderCombo();renderTop();octoGone()}
+ const v=Math.max(15,Math.round(goal()*.012));G.earn+=v;S.coins+=RD?Math.round(v/2):v;const r=oc.getBoundingClientRect();pop({getBoundingClientRect:()=>({left:r.left,width:r.width,height:r.height,top:r.top-r.height*.75})},`잡았다! ${CN} +${cm(v)}`);octoBye(oc,"n_thief2");sfx("ok");if(G.fever)fvMore(2);else{G.fv+=3;feverUp()}renderCombo();renderTop();octoGone()}
 oc.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();octoHit()});
 // 마감 화면 왼쪽: 다 안 보이면 줄 간격·별을 줄이고, 그래도 넘치면 스크롤
 function fitEnd(){const e=$("endS");e.className="";if(e.scrollHeight>e.clientHeight+1)e.className="tight"}

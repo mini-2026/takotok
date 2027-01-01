@@ -74,12 +74,14 @@ function bot(k){
  const spend=t=>{busy=t*(1+Math.abs(N())*.25)};
  const plan=(h,W)=>{let p=tg.get(h);if(!p||p.s!==h.s||h.t<p.t){p={s:h.s,at:br()<k.early?W[0]-.35:W[0]+.1+Math.abs(N())*k.late,t:0};tg.set(h,p)}p.t=h.t;return p.at};
  const tap=i=>{spend(Math.abs(i-lastI)===1?k.swp:k.act);lastI=i;G.hand=3;tapHole(i)};
- const want=new WeakMap();let ocT=0;return dt=>{
+ const want=new WeakMap();let ocT=0,siT=0;return dt=>{
+  if(G&&typeof octoHit!=="undefined"){ocT=G.oc?ocT+dt:0;siT=G.sit&&G.sit.length?siT+dt:0}   // 손이 바빠도 눈에는 보인다
   busy-=dt;
   if(pour){if(pour.v>=pour.aim)endPour();return}
   if(busy>0||!G)return;
   // 문어와 너구리 나뭇잎: 알아채는 데 조금 걸리고, 초보는 자주 놓친다
-  if(typeof octoHit!=="undefined"){if(G.oc){ocT+=dt;if(ocT>.5+k.late){ocT=-.3;spend(k.act);if(br()<.85-k.early)octoHit();return}}else ocT=0;
+  if(typeof octoHit!=="undefined"){if(G.oc){if(ocT>.5+k.late){ocT=-.3;spend(k.act);if(br()<.85-k.early)octoHit();return}}
+   const st=(G.sit||[])[0];if(st){if(siT>.5+k.late){siT=-.3;spend(k.act);if(br()<.85-k.early)sitHit(st);return}}
    const lf=G.c.find(c=>c&&c.lf&&c.lf.L.includes(1)&&c.lf.t<LEAFT-.4-k.late);if(lf){spend(k.act);leafTap(lf,br()<k.early?lf.lf.L.findIndex(x=>x!==1):lf.lf.L.indexOf(1));return}}
   const H=G.h,act=[];
   // 1) 익은 칸: 뒤집거나 담기 — 탈 것 같은 칸부터

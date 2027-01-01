@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#14162c">
 <meta name="color-scheme" content="only light">
-<meta name="app-version" content="1.2.54">
+<meta name="app-version" content="1.2.55">
 <title>타코톡톡</title>
 <link rel="preload" href="fonts/noto-400.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/noto-700.woff" as="font" type="font/woff" crossorigin>
@@ -159,7 +159,7 @@ html,body{height:100%;background:#1d2140;font-family:NotoKR,GameSym,GameEmoji,sy
 #bCh{display:flex;align-items:center;gap:8px;width:100%;flex:none;margin-top:5px;min-height:42px;padding:3px 10px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font:inherit;text-align:left;cursor:pointer}#bCh[hidden]{display:none}#bCh.on{background:#ffe9a8}#bCh b{display:block;font-size:13px;line-height:1.25}#bCh small{font-size:11px;opacity:.8}#bCh .ck{flex:none}
 .cr{color:#7a6a5a}.cr.ok{color:#c0392b}.nx{background:#ffe9a8;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:800;text-align:left}
 .mx{position:relative;flex:none;width:44px;height:40px}.it .mx .pc{position:absolute;width:28px;height:28px;left:0;top:0}.it .mx .pc+.pc{left:auto;top:auto;right:0;bottom:0}
-.es.rc{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}.ec .es.rc p{flex-wrap:wrap;white-space:normal}.es.rc b{margin-left:auto;white-space:nowrap}.es.rc p{display:flex;justify-content:space-between;gap:6px;margin:0;padding:5px 8px;border-radius:8px;background:rgba(74,44,23,.07);font-size:12px;white-space:nowrap}.hc:has(#hNew:not([hidden])) .hg img{max-height:19vh}.hc:has(#hNew:not([hidden])) .hn{margin:3px 0}#octo{position:absolute;z-index:3;border:0;background:none;padding:0;cursor:pointer;transition:left .22s ease-out,top .22s ease-out;touch-action:none}#octo[hidden]{display:none}#octo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6));pointer-events:none}#octo::after{content:"";position:absolute;inset:-6px}
+.es.rc{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}.ec .es.rc p{flex-wrap:wrap;white-space:normal}.es.rc b{margin-left:auto;white-space:nowrap}.es.rc p{display:flex;justify-content:space-between;gap:6px;margin:0;padding:5px 8px;border-radius:8px;background:rgba(74,44,23,.07);font-size:12px;white-space:nowrap}.hc:has(#hNew:not([hidden])) .hg img{max-height:19vh}.hc:has(#hNew:not([hidden])) .hn{margin:3px 0}.oct{position:absolute;z-index:3;border:0;background:none;padding:0;cursor:pointer;transition:left .22s ease-out,top .22s ease-out;touch-action:none}.oct[hidden]{display:none}.oct img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6));pointer-events:none}.sit{z-index:2;transition:none}.oct::after{content:"";position:absolute;inset:-6px}
 #scene::before{content:"";position:absolute;inset:0;z-index:0;opacity:0;transition:opacity .5s;pointer-events:none}#scene.night::before{opacity:0}
 #scene.fv::before{opacity:1;background:linear-gradient(var(--fB),var(--fC))}#scene.night.fv::before{opacity:1;background:linear-gradient(rgba(40,20,70,.6),var(--fC))}#scene.sf::before{background:linear-gradient(var(--fD),var(--fE))!important}#scene.fv{box-shadow:0 0 0 3px var(--y)}#combo.sf{color:#ffb199}
 .cust.fg:not(.box) .ord,.cust.fg:not(.box) .tops{opacity:0}.cust .ord,.cust .tops{transition:opacity .6s}.cust.fg:not(.box) .bubble::before{content:"?";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-weight:900;font-size:18px;color:#7a6a9a}
@@ -337,7 +337,7 @@ body:not(:has(.ov.show)) #ver,body:has(#ovEnd.show) #ver,body:has(#ovDex.show) #
   <button class="ibtn" id="sndBtn" aria-label="소리"><img src="img/u_snd1.webp" alt=""></button><button class="ibtn" id="pauseBtn" aria-label="일시정지"><svg width="14" height="16"><rect x="1" y="1" width="4" height="14" fill="#fff4dc"/><rect x="9" y="1" width="4" height="14" fill="#fff4dc"/></svg></button>
  </div>
  <div id="main">
-  <div id="left"><div id="grillWrap"><div id="grill"></div><button type="button" id="octo" aria-label="문어 잡기" hidden><img src="img/n_octo.webp" alt=""></button></div><div id="fils"></div><div id="drk"></div></div>
+  <div id="left"><div id="grillWrap"><div id="grill"></div><button type="button" id="octo" class="oct" aria-label="도둑 문어 잡기" hidden><img src="img/n_thief.webp" alt=""></button></div><div id="fils"></div><div id="drk"></div></div>
   <div id="side">
       <div id="scene"><div id="awn"><span id="stage">노점</span></div><div id="decs" aria-hidden="true"></div><div id="gar" aria-hidden="true"></div><div id="fx" aria-hidden="true"></div><div id="custs"></div><div id="ctr"></div><div id="decd" aria-hidden="true"></div><img id="pet" alt="" hidden><div id="bossW"><img id="boss" src="img/su_base.webp" alt=""><b id="bossT"></b></div></div>
    <div id="bottom">
@@ -366,7 +366,7 @@ body:not(:has(.ov.show)) #ver,body:has(#ovEnd.show) #ver,body:has(#ovDex.show) #
  <div class="hg"><div><img src="img/help1.webp" alt="" width="130" height="130"><p><b>1</b> 불판을 쓸어 반죽을 붓고 속재료를 넣어요</p></div><div><img src="img/help2.webp" alt="" width="130" height="130"><p><b>2</b> 초록 테두리일 때 다시 쓸어 뒤집고 담아요</p></div><div><img src="img/help3.webp" alt="" width="130" height="130"><p><b>3</b> 손님을 누르면 상자에 담겨요. 토핑을 문질러 초록 칸만큼 뿌려요</p></div><div><img src="img/help4.webp" alt="" width="130" height="130"><p><b>4</b> 내주기를 누르면 끝! 완벽하면 피버가 차요</p></div></div>
  <p class="hn mnh"><img class="ico" src="img/f_chz.webp" alt="치즈">+<img class="ico" src="img/f_hot.webp" alt="불닭"> 주문은 한 알에 둘 다 넣어요. 치즈를 넣고, 익기 전에 불닭을 골라 한 번 더 눌러요</p>
  <p class="hn">테두리가 빨강이 되면 타요 · 음료는 버튼을 꾹 눌러 초록 칸에서 떼요</p>
- <p class="hn" id="hNew" hidden>도망치는 문어는 눌러서 잡아요 · 너구리 돈은 나뭇잎만 누르면 코인이 돼요</p>
+ <p class="hn" id="hNew" hidden>도둑 문어는 눌러서 잡고, 눌러앉은 문어는 타기 전에 눌러 쫓아내요 · 너구리 돈은 나뭇잎만 누르면 코인이 돼요</p>
  <button class="btn" id="bHelp">시작</button>
 </div></div>
 <div class="ov" id="ovPause"><div class="card"><h2>일시정지</h2><div id="pMis"></div><div class="set"><button class="btn sub" id="bSfx"></button><button class="btn sub" id="bBgm"></button><button class="btn sub" id="bHow">게임 방법</button><button class="btn sub bad" id="bGive">포기하기</button><button class="btn" id="bResume">계속하기</button></div></div></div>
@@ -377,7 +377,7 @@ body:not(:has(.ov.show)) #ver,body:has(#ovEnd.show) #ver,body:has(#ovDex.show) #
 </div></div>
 <div class="ov" id="ovDex"><div class="card"><h2>단골 도감</h2><div id="dexBody"></div><button class="btn" id="bDexX">닫기</button></div></div>
 
-<script src="config.js?v=1.2.54"></script>
-<script src="app-info.js?v=1.2.54"></script>
-<script src="game.js?v=1.2.54"></script>
+<script src="config.js?v=1.2.55"></script>
+<script src="app-info.js?v=1.2.55"></script>
+<script src="game.js?v=1.2.55"></script>
 </body></html>

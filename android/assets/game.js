@@ -246,7 +246,7 @@ function applyTheme(){const g=`linear-gradient(${AR().bg},#14162c)`;document.bod
  $("awn").style.setProperty("--awimg",awnImg(AWN.find(a=>a.k===S.awn).c));
  const ds=DECO.filter(d=>S.own["de_"+d.k]&&(!d.a||d.a===S.area)),im=d=>`<img src="img/d_${d.k}.webp" alt="">`;
  setHTML($("decs"), ds.filter(d=>DECUP.includes(d.k)).map(im).join(""));setHTML($("decd"), ds.filter(d=>!DECUP.includes(d.k)).map(im).join(""));
- $("boss").src=`img/su_${S.suit}.webp`;const st=setNow();$("bossW").classList.toggle("set",!!st);$("bossT").textContent=st?st.n:"";$("ctr").classList.toggle("set",!!st);fxLook();$("app").dataset.fv=S.fvc;$("app").dataset.tra=S.tra;petSet(0);$("app").classList.toggle("pet",S.pet!=="none");$("boxWrap").style.backgroundImage=`url(img/${bxImg(S.box)}.webp)`;$("gar").classList.toggle("on",setOn(S.area));$("scene").classList.toggle("night",night());octoGone();$("scene").style.backgroundImage=`url(img/bg_${night()?"night":S.area}.webp)`;$("ctr").style.backgroundImage=`url(img/st_${STAGES.indexOf(stage())}.webp)`}
+ $("boss").src=`img/su_${S.suit}.webp`;const st=setNow();$("bossW").classList.toggle("set",!!st);$("bossT").textContent=st?st.n:"";$("ctr").classList.toggle("set",!!st);fxLook();$("app").dataset.fv=S.fvc;$("app").dataset.tra=S.tra;petSet(0);$("app").classList.toggle("pet",S.pet!=="none");$("boxWrap").style.backgroundImage=`url(img/${bxImg(S.box)}.webp)`;$("gar").classList.toggle("on",setOn(S.area));$("scene").classList.toggle("night",night());octoGone(1);$("scene").style.backgroundImage=`url(img/bg_${night()?"night":S.area}.webp)`;$("ctr").style.backgroundImage=`url(img/st_${STAGES.indexOf(stage())}.webp)`}
 function startDay(){
  dropRun();
  G={t:DAY_LEN,h:Array.from({length:holes()},()=>({s:0,t:0,q:0,f:null})),tray:[],c:Array(seats()).fill(null),spawn:1.5,box:null,ab:0,abx:0,asv:0,earn:0,served:0,lost:0,perfect:0,combo:0,fv:0,best:0,fever:0,rush:false,fx:0,fn:0,fe:0,on:0};
@@ -308,7 +308,7 @@ function buildGrill(){
  const avH=innerHeight-42-34-50-rows*7-(drinks().length?34:0)-(fils().length>5?6:0),avW=innerWidth*0.46-22-cols*7;
  const h0=Math.max(innerHeight<330?33:38,Math.min(avH/rows,avW/cols,92)),fr=S.gri!=="iron",hs=fr?h0-7/rows:h0,sz=fr?(hs+7)*GRZ[S.gri]:hs;
  g.style.setProperty("--hs",sz+"px");g.style.setProperty("--fm",(hs+7-sz)/2+"px");g.classList.toggle("fr",fr);
- G.h.forEach((h,i)=>{const d=document.createElement("div");d.className="hole";d.dataset.i=i;setHTML(d, '<div class="ring"></div><img class="fi" alt="" hidden><img class="fi f2" alt="" hidden>'+(fr?`<img class="fr" src="img/gr_${S.gri}.webp" alt="">`:""));g.appendChild(d);h.el=d;drawHole(h)});if(G.oc)octoAt();
+ G.h.forEach((h,i)=>{const d=document.createElement("div");d.className="hole";d.dataset.i=i;setHTML(d, '<div class="ring"></div><img class="fi" alt="" hidden><img class="fi f2" alt="" hidden>'+(fr?`<img class="fr" src="img/gr_${S.gri}.webp" alt="">`:""));g.appendChild(d);h.el=d;drawHole(h)});octoAt();
 }
 function buildFils(){const b=$("fils");b.classList.toggle("many",fils().length>5);setHTML(b, fils().map(k=>`<div class="chip${k===selF?" on":""}" data-f="${k}"><img class="ico" src="img/f_${k}.webp" alt="">${FIL[k].n}</div>`).join(""));
  b.querySelectorAll(".chip").forEach(c=>c.addEventListener("pointerdown",()=>{selF=c.dataset.f;setDel(false);buildFils()}))}
@@ -348,7 +348,7 @@ const W1=[3.2,5.7,7.2],W2=[2.5,4.5,6.5];
 const POPT=Object.create(null);
 let yetT=0;const yet=el=>{const n=performance.now();if(n-yetT>700){yetT=n;pop(el,"아직이에요")}};
 function tapHole(i){
- const h=G.h[i],el=h.el;
+ const h=G.h[i],el=h.el;if(h.bl)return;
  if(h.s===0){h.s=1;h.t=0;h.q=0;h.f=null;sfx("tap")}
  else if(h.s===1){
   const mx=h.f&&h.f!==selF&&!has(MN,h.f)&&h.t<W1[0]?mixOf(h.f,selF):null;
@@ -557,9 +557,9 @@ function step(dt){
  const cook=(G.fever?dt*1.3:dt)*(S.own.fire3?1.25:S.own.fire2?1.2:S.own.fire?1.15:1);
  // 집게 알바: 내가 방금(3초 안) 불판을 만졌으면 '완벽'을 뺏지 않게 타기 직전까지 기다리고, 손을 떼면 바로 옮겨요
  G.hand=Math.max(0,(G.hand||0)-dt);const pickAt=G.hand?5.6:on("a_pro")?3.4:4.2;
- for(const [i,h] of G.h.entries()){if(h.s===9&&on("a_burn")){h.t+=dt;if(h.t>.8/spd("a_burn")){tapHole(i);}continue}if(!h.s||h.s===9)continue;const t0=h.t,WL=(h.s===1?W1:W2)[1];h.t+=cook;if(t0<=WL&&h.t>WL)hiss();
-  if(h.s===1&&h.f&&on("helper")&&h.t>=3.8-.12*lx("helper")){h.q=2;h.s=2;h.t=0}
-  if(h.s===2&&on("a_pick")&&h.t>=pickAt&&G.tray.length<cap()){const q=h.q+(on("a_pro")||Math.random()<.1*lx("a_pick")?2:1);G.tray.push({f:h.f,q});if(q===4){G.ap=(G.ap||0)+1;G.best=Math.max(G.best,G.ap);mis("perf",1);mis("combo",G.ap,1)}else G.ap=0;h.s=0;h.t=0;h.f=null;drawHole(h);renderTray();continue}
+ for(const [i,h] of G.h.entries()){if(h.s===9&&!h.bl&&on("a_burn")){h.t+=dt;if(h.t>.8/spd("a_burn")){tapHole(i);}continue}if(!h.s||h.s===9)continue;const t0=h.t,WL=(h.s===1?W1:W2)[1];h.t+=cook;if(t0<=WL&&h.t>WL)hiss();
+  if(!h.bl&&h.s===1&&h.f&&on("helper")&&h.t>=3.8-.12*lx("helper")){h.q=2;h.s=2;h.t=0}
+  if(!h.bl&&h.s===2&&on("a_pick")&&h.t>=pickAt&&G.tray.length<cap()){const q=h.q+(on("a_pro")||Math.random()<.1*lx("a_pick")?2:1);G.tray.push({f:h.f,q});if(q===4){G.ap=(G.ap||0)+1;G.best=Math.max(G.best,G.ap);mis("perf",1);mis("combo",G.ap,1)}else G.ap=0;h.s=0;h.t=0;h.f=null;drawHole(h);renderTray();continue}
   if(h.s===1&&h.t>W1[2]||h.s===2&&h.t>W2[2]){h.s=9;h.t=0;sfx("burn");if(G.combo){G.combo=0;renderCombo()}}
   drawHole(h)}
  autoRun(dt);autoStaff(dt);
@@ -643,14 +643,28 @@ function fvMore(v){const a=Math.min(v,FXM-G.fx);if(a>0){G.fx+=a;G.fever+=a}}
 function fvServe(st,tot){if(chNow()==="nofev")return;if(!G.fever){if(st===3){G.fv++;feverUp()}renderCombo();return}
  G.fe+=tot;if(st>=2){G.fn++;fvMore(.8);if(G.fn===supN()){banner(UI("fire")+" 슈퍼 피버! 코인 3배");sfx("fever")}}renderCombo()}
 let fvL=-1;function fvLook(){const v=G&&G.fever>0?fvX()-1:0;if(v===fvL)return;fvL=v;gw.classList.toggle("fever",v>0);const c=$("scene").classList;c.toggle("fv",v>0);c.toggle("sf",v>1);$("combo").classList.toggle("sf",v>1)}
-// 문어의 복수: 7일차부터 문어가 불판을 뛰어다녀요. 누르면 잡고, 놓치면 타코야끼를 하나 들고 가요
-const OCN=()=>D()<7?0:Math.min(4,1+Math.floor((D()-1)/15))+(night()?1:0),oc=$("octo");
-function octoGone(){oc.className="";oc.hidden=true;if(G)G.oc=null}
-function octoGo(){const L=G.h.map((h,i)=>i).filter(i=>i!==G.oc.i),b=L.filter(i=>G.h[i].s===1||G.h[i].s===2),p=b.length?b:L;G.oc.i=p[Math.random()*p.length|0];G.oc.t=1.05-.35*heat();octoAt()}
-function octoAt(){const e=G.h[G.oc.i].el.getBoundingClientRect(),w=gw.getBoundingClientRect(),z=Math.max(46,e.width*1.05);oc.style.width=oc.style.height=z+"px";oc.style.left=e.left+e.width/2-w.left-gw.clientLeft-z/2+"px";oc.style.top=e.top+e.height/2-w.top-gw.clientTop-z/2+"px"}
-function octoStep(dt){const n=OCN();if(!G.oc){if(G.on<n&&G.t>8&&G.t<DAY_LEN*(1-(G.on+.7)/(n+.8))&&G.h.some(h=>h.s===2)){G.on++;G.oc={i:-1,t:0,n:6,hp:D()<20?1:2};octoGo();oc.hidden=false;sfx("tap")}return}
+// 문어의 복수: 7일차부터 문어가 와요. 도둑 문어는 불판을 뛰어다니다 다 된 타코야끼를 훔치고, 눌러앉는 문어는 굽는 칸을 깔고 앉아 못 뒤집게 해서 태워요(자동화도 막혀요)
+// 한 번 올 때 [훔치는 수, 깔고 앉는 칸]: 둘을 더해 4까지만. 하루에 오는 횟수(OCN)도 날마다 늘어요
+const OCP=()=>D()<16?[1,0]:D()<31?[1,1]:D()<46?[2,1]:[2,2];
+const OCN=()=>D()<7?0:Math.min(4,1+Math.floor((D()-1)/15))+(night()?1:0),oc=$("octo");new Image().src="img/n_sit.webp";
+function octoGone(all){oc.hidden=true;if(G)G.oc=null;if(all){document.querySelectorAll(".sit").forEach(e=>e.remove());if(G)G.sit=[]}}
+function octoGo(){const L=G.h.map((h,i)=>i).filter(i=>i!==G.oc.i&&!G.h[i].bl),b=L.filter(i=>G.h[i].s===1||G.h[i].s===2),p=b.length?b:L;if(!p.length)return;G.oc.i=p[Math.random()*p.length|0];G.oc.t=1.05-.35*heat();octoAt()}
+function octoPut(el,i){const e=G.h[i].el.getBoundingClientRect(),w=gw.getBoundingClientRect(),z=Math.max(46,e.width*1.05);el.style.width=el.style.height=z+"px";el.style.left=e.left+e.width/2-w.left-gw.clientLeft-z/2+"px";el.style.top=e.top+e.height/2-w.top-gw.clientTop-z/2+"px"}
+function octoAt(){if(G.oc&&G.oc.i>=0)octoPut(oc,G.oc.i);for(const x of G.sit||[])octoPut(x.el,x.i)}
+// 눌러앉는 문어: 잘 익고 있는 칸에 앉아서, 쫓아내지 않으면 탈 때까지 안 비켜요
+function sitDown(){const L=G.h.map((h,i)=>i).filter(i=>{const h=G.h[i];return!h.bl&&i!==G.oc.i&&(h.s===1&&h.f&&h.t>.6&&h.t<W1[0]||h.s===2&&h.t>.4&&h.t<W2[0])});if(!L.length)return false;
+ const i=L[Math.random()*L.length|0],el=document.createElement("button"),x={i,el};el.type="button";el.className="oct sit";el.setAttribute("aria-label","문어 쫓아내기");setHTML(el,'<img src="img/n_sit.webp" alt="">');
+ el.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();sitHit(x)});G.h[i].bl=true;G.sit.push(x);gw.appendChild(el);octoPut(el,i);sfx("tap");return true}
+function sitOff(x){G.h[x.i].bl=false;x.el.remove();G.sit=G.sit.filter(y=>y!==x)}
+function sitHit(x){if(!G||paused||!G.sit.includes(x))return;pop(x.el,"쫓아냈다!");sitOff(x);sfx("ok");if(G.fever)fvMore(.7);else{G.fv++;feverUp()}renderCombo()}
+function octoStep(dt){G.sit=G.sit||[];for(const x of G.sit){const k=G.h[x.i].s;if(k===9){pop(x.el,"문어 때문에 탔어요");sitOff(x)}else if(!k)sitOff(x)}
+ const n=OCN();if(!G.oc){if(!G.sit.length&&G.on<n&&G.t>8&&G.t<DAY_LEN*(1-(G.on+.7)/(n+.8))&&G.h.some(h=>h.s===2)){G.on++;G.oc={i:-1,t:0,n:6,hp:D()<20?1:2,b:OCP()[1],bt:.5};octoGo();oc.hidden=false;sfx("tap")}return}
+ if(G.oc.b>0&&(G.oc.bt-=dt)<=0){G.oc.bt=.9;if(sitDown())G.oc.b--}
  G.oc.t-=dt;if(G.oc.t>0)return;if(--G.oc.n>0){octoGo();return}
- const h=G.h.find(h=>h.s===2)||null;if(h){h.s=0;h.t=0;h.f=null;drawHole(h)}else if(G.tray.length){G.tray.pop();renderTray()}pop(oc,"문어가 하나 들고 갔어요");sfx("bad");octoGone()}
+ // 다 된 것만 훔쳐요: 쟁반에 담긴 것부터, 없으면 불판에서 다 익은 것
+ let k=0;const m=OCP()[0];while(k<m&&G.tray.length){G.tray.pop();k++}if(k)renderTray();
+ for(const h of G.h)if(k<m&&!h.bl&&h.s===2&&h.t>=W2[0]){h.s=0;h.t=0;h.f=null;drawHole(h);k++}
+ pop(oc,k?`문어가 ${k}개 훔쳐 갔어요`:"문어가 빈손으로 갔어요");sfx(k?"bad":"tap");octoGone()}
 function octoHit(){const o=G&&G.oc;if(!o||paused)return;if(--o.hp>0){sfx("tap");octoGo();return}
  const v=Math.max(15,Math.round(goal()*.012));G.earn+=v;S.coins+=RD?Math.round(v/2):v;pop(oc,`잡았다! ${CN} +${cm(v)}`);sfx("ok");if(G.fever)fvMore(2);else{G.fv+=3;feverUp()}renderCombo();renderTop();octoGone()}
 oc.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();octoHit()});

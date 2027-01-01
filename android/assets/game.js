@@ -432,6 +432,12 @@ function tapCust(i){
 }
 // 상자 & 토핑
 const cv=$("boxC"),cx=cv.getContext("2d");let rub=null;
+// 소스·마요·와사비 선: 어두운 테두리 → 본색 → 윤기 순서로 겹쳐 도톰하게. 긋는 동안은 긋기 전 그림(base) 위에 선 전체를 다시 그려 이음새가 안 보이게 해요
+const SHN={sauce:["#36190a","#b0703f"],mayo:["#d8c592","#ffffff"],wasabi:["#6d9428","#dcf29a"]},base=document.createElement("canvas");
+function sauceLine(k,P){const w=TOP[k].w*2,path=o=>{cx.beginPath();cx.moveTo(P[0][0]+o,P[0][1]+o);for(let i=1;i<P.length-1;i++)cx.quadraticCurveTo(P[i][0]+o,P[i][1]+o,(P[i][0]+P[i+1][0])/2+o,(P[i][1]+P[i+1][1])/2+o);const e=P[P.length-1];cx.lineTo(e[0]+o,e[1]+o)};
+ cx.save();cx.lineCap=cx.lineJoin="round";for(const [c,lw,o,al] of [[SHN[k][0],w+4,1,1],[TOP[k].c,w,0,1],[SHN[k][1],Math.max(1.5,w*.24),-w*.2,.75]]){cx.globalAlpha=al;cx.strokeStyle=c;cx.lineWidth=lw;path(o);cx.stroke()}cx.restore()}
+function sauceStart(x,y){base.width=cv.width;base.height=cv.height;base.getContext("2d").drawImage(cv,0,0);rub.k=selT;rub.P=[[x,y]]}
+function sauceTo(x,y){if(rub.k!==selT||rub.P.length>250)sauceStart(rub.x,rub.y);rub.P.push([x,y]);cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(base,0,0);sauceLine(selT,rub.P)}
 function sizeBox(){const r=$("boxWrap").getBoundingClientRect();cv.width=Math.round(r.width-6)*2;cv.height=Math.round(r.height-6)*2}
 function ballPos(n){const cols=n<=4?2:n<=6?3:4,rows=Math.ceil(n/cols),W=cv.width,H=cv.height,s=Math.min(W/cols,H/rows)*.86,out=[];
  for(let i=0;i<n;i++){const r=i/cols|0,c=i%cols;out.push([W/2+(c-(cols-1)/2)*s,H/2+(r-(rows-1)/2)*s,s*.45])}return out}
@@ -444,9 +450,9 @@ function clearBox(){G.box=null;drawBox();setHTML($("boxMsg"), "손님을 누르�
 function renderMeters(){document.querySelectorAll(".tc").forEach(c=>{const k=c.dataset.t,a=G&&G.box?G.box.amt[k]:0;c.querySelector(".m i").style.width=Math.min(100,a/2)+"%";
  const cu=G&&G.box?G.c[G.box.ci]:null;c.classList.toggle("req",!!(cu&&cu.top.includes(k)))})}
 const bw=$("boxWrap");
-bw.addEventListener("pointerdown",e=>{if(paused||!G||!G.box)return;const r=cv.getBoundingClientRect();rub={x:(e.clientX-r.left)*2,y:(e.clientY-r.top)*2,acc:0,id:e.pointerId};addTop(rub.x,rub.y,0)});
+bw.addEventListener("pointerdown",e=>{if(paused||!G||!G.box)return;const r=cv.getBoundingClientRect();rub={x:(e.clientX-r.left)*2,y:(e.clientY-r.top)*2,acc:0,id:e.pointerId};sauceStart(rub.x,rub.y);addTop(rub.x,rub.y,0)});
 bw.addEventListener("pointermove",e=>{if(!rub||rub.id!==e.pointerId||paused||!G||!G.box)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*2,y=(e.clientY-r.top)*2,d=Math.hypot(x-rub.x,y-rub.y);if(d<4)return;
- const T=TOP[selT];if(T.m==="line"){cx.strokeStyle=T.c;cx.lineWidth=T.w*2;cx.lineCap="round";cx.beginPath();cx.moveTo(rub.x,rub.y);cx.lineTo(x,y);cx.stroke()}
+ const T=TOP[selT];if(T.m==="line")sauceTo(x,y);
  addTop(x,y,d);rub.x=x;rub.y=y});
 function addTop(x,y,d){const T=TOP[selT],a=G.box.amt;
  if(T.m==="line")a[selT]+=d/cv.width*18;
@@ -616,7 +622,7 @@ function autoStaff(dt){
   if(c){c.calm=true;c.ang=false;c.pat=Math.min(1,c.pat+.25+.04*lx("a_calm"));G.cm=5;renderC();if(c.el)pop(c.el,"조금만 기다려 주세요")}}}}
 function autoBox(){const c=G.c[G.box.ci];if(!c)return;
  for(const k of c.top){if(!S.own[k]||!(k==="sauce"?on("a_sauce"):on("a_top")))continue;const T=TOP[k],W=cv.width,H=cv.height;
-  if(T.m==="line"){cx.strokeStyle=T.c;cx.lineWidth=T.w*2;cx.lineCap="round";cx.beginPath();for(let j=0;j<=8;j++){const x=W*.15+W*.7*j/8,y=H/2+(j%2?-1:1)*H*.22;j?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke()}
+  if(T.m==="line"){const P=[];for(let j=0;j<=8;j++)P.push([W*.15+W*.7*j/8,H/2+((j+(k==="mayo"?1:0))%2?-1:1)*H*(k==="wasabi"?.12:j%8?.3:.22)]);sauceLine(k,P)}
   else{cx.fillStyle=T.c;for(let j=0;j<36;j++){const x=W*(.15+.7*Math.random()),y=H*(.15+.7*Math.random());if(T.m==="flake"){cx.save();cx.translate(x,y);cx.rotate(Math.random()*3);cx.fillRect(-5,-3,10,6);cx.restore()}else{cx.beginPath();cx.arc(x,y,2.5,0,7);cx.fill()}}}
   G.box.amt[k]=100}
  if(c.dr&&on("a_drink"))G.box.dr={k:c.dr,q:1};renderMeters();renderDrk()}

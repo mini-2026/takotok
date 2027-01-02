@@ -32,6 +32,7 @@ ap.add_argument('--ablate', type=int, default=0, help='1=다 산 채로 하나�
 ap.add_argument('--buy', default='', help='all 또는 a_pick,a_pro처럼: 자동화를 살 때마다, 사기 바로 전과 후를 비교')
 ap.add_argument('--ch', default='', help='날마다 이 도전을 고른다: g9, fast, tray, nofev')
 ap.add_argument('--xtra', type=int, default=0, help='1=신메뉴와 지역 세트를 다 가진 채로')
+ap.add_argument('--noq', type=int, default=0, help="1='?' 주문을 안 누르고 그냥 둔다")
 ap.add_argument('--out', default='')
 ap.add_argument('--base', default='')
 
@@ -70,13 +71,14 @@ function shop(o,log){
 /* 숨은 타이머: 게임 안 시간으로 돌린다 */
 let VT=0,TQ=[];
 const run=()=>{for(;;){let m=-1;TQ.forEach((q,i)=>{if(q[0]<=VT&&(m<0||q[0]<TQ[m][0]))m=i});if(m<0)return;TQ.splice(m,1)[0][1]()}};
-function bot(k){
+function bot(k,o){
  let busy=0,lastI=-9;const tg=new WeakMap();
  const spend=t=>{busy=t*(1+Math.abs(N())*.25)};
  const plan=(h,W)=>{let p=tg.get(h);if(!p||p.s!==h.s||h.t<p.t){p={s:h.s,at:br()<k.early?W[0]-.35:W[0]+.1+Math.abs(N())*k.late,t:0};tg.set(h,p)}p.t=h.t;return p.at};
  const tap=i=>{spend(Math.abs(i-lastI)===1?k.swp:k.act);lastI=i;G.hand=3;tapHole(i)};
- const want=new WeakMap();let ocT=0,siT=0;return dt=>{
+ const want=new WeakMap();let ocT=0,siT=0;const qT=new Map();return dt=>{
   if(G&&typeof octoHit!=="undefined"){ocT=G.oc?ocT+dt:0;siT=G.sit&&G.sit.length?siT+dt:0}   // 손이 바빠도 눈에는 보인다
+  if(G)for(const c of G.c)if(c&&c.fg)qT.set(c,(qT.get(c)||0)+dt);
   busy-=dt;
   if(pour){if(pour.v>=pour.aim)endPour();return}
   if(busy>0||!G)return;
@@ -85,6 +87,8 @@ function bot(k){
    const st=(G.sit||[])[0];if(st){if(siT>.5+k.late){siT=-.3;spend(k.act*1.3);if(br()<.85-k.early)sitHit(st);return}}
    const lf=G.c.find(c=>c&&c.lf&&c.lf.L.includes(1)&&c.lf.t<LEAFT-.4-k.late);if(lf){spend(k.act);leafTap(lf,br()<k.early?lf.lf.L.findIndex(x=>x!==1):lf.lf.L.indexOf(1));return}}
   const H=G.h,act=[];
+  // '?' 주문: 알아채고 눌러서 메뉴를 본다 (--noq 1이면 그냥 둔다)
+  if(!o.noq){const q=G.c.findIndex(c=>c&&!c.leaving&&c.fg&&(qT.get(c)||0)>.5+k.late);if(q>=0){qT.delete(G.c[q]);spend(k.act);tapCust(q);return}}
   // 1) 익은 칸: 뒤집거나 담기 — 탈 것 같은 칸부터
   let hi=-1,hv=-1;const lim=cap();
   H.forEach((h,i)=>{if((h.s!==1||!h.f)&&h.s!==2)return;const W=h.s===1?W1:W2;if(h.s===2&&G.tray.length>=lim)return;
@@ -102,11 +106,11 @@ function bot(k){
   // 신메뉴: 익기 전에 두 번째 속재료 넣기
   {const i=H.findIndex(h=>h.s===1&&h.f&&want.has(h)&&h.f===MN[want.get(h)].a);if(i>=0){if(H[i].t<W1[0]-.2){selF=MN[want.get(H[i])].b;spend(k.act*.5);tap(i)}want.delete(H[i]);return}}
   // 3) 다 모인 손님 담기 — 급한 손님부터
-  const can=G.c.map((c,i)=>[c,i]).filter(([c])=>c&&!c.leaving&&canFill(c)).sort((a,b)=>a[0].pat-b[0].pat);
+  const can=G.c.map((c,i)=>[c,i]).filter(([c])=>c&&!c.leaving&&!c.fg&&canFill(c)).sort((a,b)=>a[0].pat-b[0].pat);
   if(can.length){spend(k.act);tapCust(can[0][1]);return}
   if(hi>=0){tap(hi);return}
   // 4) 반죽만 있는 칸에 속 넣기, 빈 칸에 반죽 — 모자란 속부터, 남으면 문어를 조금 미리
-  const need={};G.c.forEach(c=>{if(c&&!c.leaving)for(const f in c.fil)need[f]=(need[f]||0)+c.fil[f]});
+  const need={};G.c.forEach(c=>{if(c&&!c.leaving&&!c.fg)for(const f in c.fil)need[f]=(need[f]||0)+c.fil[f]});
   if(G.t>9)need.oct=(need.oct||0)+4;
   G.tray.forEach(b=>{if(need[b.f])need[b.f]--});H.forEach(h=>{const f=h.s===1&&want.get(h)||h.f;if(f&&h.s<9&&need[f])need[f]--});
   let bk=null;for(const f in need)if(need[f]>0&&S.own[f]&&(!bk||need[f]>need[bk]))bk=f;
@@ -129,7 +133,7 @@ function play(o){
   for(let d=1;d<=o.days;d++){
    if((d-1)%o.perday===0){const y=new Date();y.setDate(y.getDate()-1);S.att.d=S.att.n?ymd(y):""}
    if(o.flat){S.gm=o.flat;S.ez=S.fl=0}const c0=S.coins,s0=S.stars,day=S.day;if(o.ch&&S.day>=CHDAY)S.ch={d:S.day,k:o.ch};if(o.xtra){for(const m of MENUS)if(S.own[m.a]&&S.own[m.b])S.own[m.k]=true;for(const x of AWN)if(x.a)S.own['aw_'+x.k]=true;for(const x of DECO)if(x.a)S.own['de_'+x.k]=true}startDay();paused=false;
-   const g=G,ev=G.ev?Object.keys(EVT).find(k=>EVT[k]===G.ev):"",gl=goal(),k=SK[o.sk],b=k?bot(k):()=>{};
+   const g=G,ev=G.ev?Object.keys(EVT).find(k=>EVT[k]===G.ev):"",gl=goal(),k=SK[o.sk],b=k?bot(k,o):()=>{};
    const area=S.area,ez=S.ez,wage=AUTO.filter(t=>on(t.k)).reduce((a,t)=>a+t.w,0);let burn=0,t=0,occ=0,fvt=0,fvn=0,pf=0,cu=0;const seen=new WeakSet();const DT=1/30,s9=H=>H.filter(h=>h.s===9).length;
    while(G===g&&t<200){const n9=s9(g.h);b(DT);if(G!==g)break;step(DT);if(G===g)burn+=Math.max(0,s9(g.h)-n9);VT+=DT;t+=DT;run();if(G===g){occ+=g.c.filter(c=>c&&!c.leaving).length*DT;for(const c of g.c)if(c&&!seen.has(c)){seen.add(c);cu++}if(g.fever){fvt+=DT;if(!pf)fvn++}pf=g.fever}}
    log.days.push({d:day,ev,area,ez,goal:gl,earn:g.earn,star:S.ds[day],gain:S.coins-c0,wage,served:g.served,lost:g.lost,perf:g.perfect,burn,mis:g.m.filter(m=>m.done).length,stars:S.stars,seats:g.c.length,occ:occ/t,fvt,fvn,cu});
@@ -167,7 +171,7 @@ def run(A):
     js = patched(os.path.join(A.dir, 'game.js'))
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=A.dir))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    jobs = [dict(sk=s, seed=A.seed * 1000 + i, days=A.days, auto=A.auto, perday=A.perday, maxlv=A.maxlv, flat=4 if A.ablate else 1 if A.buy else 0, unown=1 if A.buy else 0, full=A.full, day=A.day, ch=A.ch, xtra=A.xtra, off=[k for k in A.off.split(',') if k])
+    jobs = [dict(sk=s, seed=A.seed * 1000 + i, days=A.days, auto=A.auto, perday=A.perday, maxlv=A.maxlv, flat=4 if A.ablate else 1 if A.buy else 0, unown=1 if A.buy else 0, full=A.full, day=A.day, ch=A.ch, noq=A.noq, xtra=A.xtra, off=[k for k in A.off.split(',') if k])
             for s in A.skills.split(',') for i in range(A.n)]
     res, errs, t0 = [], [], time.time()
     with sync_playwright() as p:
